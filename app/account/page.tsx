@@ -1,5 +1,6 @@
 "use client";
 
+import { Playfair_Display } from "next/font/google";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -26,6 +27,16 @@ import {
   IconTruck,
   IconUser,
 } from "@/components/icons";
+
+/** The reference's serif display face, loaded for this page
+ *  only: its variable scopes the elegance to .acct-ref (the
+ *  account root below) — no other page pays for or wears it. */
+const acctSerif = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-acct-serif",
+  display: "swap",
+});
 
 const emptyAddress: CustomerAddress = {
   street: "", city: "", state: "", zipCode: "", country: "Pakistan", isDefault: false,
@@ -78,15 +89,16 @@ function CardHead({
   );
 }
 
-/** Order status as the reference's soft-tinted pill: the palette
- *  primary for anything in flight, semantic tints for the two
- *  terminal families (delivered / cancelled-refunded). */
+/** Order status as the reference's soft-tinted pill: sage green
+ *  for delivered, warm amber for anything in flight, a soft red
+ *  for the cancelled/refunded family (.acct-status--* in
+ *  globals.css, both modes). */
 function statusPillCls(status: string) {
   const s = status.toLowerCase();
-  if (s.includes("deliver") || s.includes("complete")) return "bg-emerald-400/15 text-emerald-500";
+  if (s.includes("deliver") || s.includes("complete")) return "acct-status--ok";
   if (s.includes("cancel") || s.includes("refund") || s.includes("fail"))
-    return "bg-red-400/10 text-red-400";
-  return "bg-primary/15 text-primary";
+    return "acct-status--bad";
+  return "acct-status--warn";
 }
 
 /** My Account — rebuilt 2026-11-29 to Ahsan's reference design
@@ -96,10 +108,13 @@ function statusPillCls(status: string) {
  *  cards in the reference's order and language: "Account
  *  Details" (profile column with camera badge | details),
  *  "Password & Security", "Recent Orders" as a table, and "My
- *  Collection" as product tiles. Colours come from the theme
- *  tokens (the reference's green is var(--sf-primary) here; its
- *  cream is the theme's panel/input surfaces) — nothing is
- *  hardcoded, both modes follow the admin palette.
+ *  Collection" as product tiles. The page carries the
+ *  reference's OWN visual identity, scoped under .acct-ref in
+ *  globals.css (Ahsan's verdict on the palette-token build was
+ *  "sara different hai"): warm cream ground, ivory-white cards,
+ *  deep-green primary, sage tints, the orange hero tick, and a
+ *  serif display face for the headings. The rest of the
+ *  storefront keeps following the admin palette untouched.
  *
  *  Everything functional is the page Ahsan already had: the
  *  avatar's eye fills the profile block it lives in (and only
@@ -422,36 +437,24 @@ export default function AccountPage() {
   ];
 
   return (
-    <div className="wrap py-10 md:py-14">
+    <div className={`wrap py-10 md:py-14 acct-ref ${acctSerif.variable}`}>
       {/* ── HERO BAND ──────────────────────────────────────── */}
       <div className="relative overflow-hidden">
-        {/* Decorative element: an abstract organic blob in the
-            palette primary's tints — the reference's plant photo
-            translated into the theme, no stock imagery. */}
-        <svg
-          aria-hidden
-          className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 md:-right-8 md:h-96 md:w-96"
-          viewBox="0 0 200 200"
-        >
-          <path
-            fill="color-mix(in srgb, var(--sf-primary) 16%, transparent)"
-            transform="translate(100 100)"
-            d="M42.7,-62.9C55.9,-52.1,67.6,-40.4,73.3,-26.4C79,-12.4,78.7,3.9,73.6,17.6C68.5,31.3,58.6,42.4,45.9,51.5C33.2,60.6,17.7,67.7,1.9,66.1C-13.9,64.5,-29.9,54.2,-43.5,42.7C-57.1,31.2,-68.3,18.5,-71.9,3.4C-75.5,-11.7,-71.5,-29.2,-62.3,-42.1C-53.1,-55,-38.7,-63.3,-23.9,-67.9C-9.1,-72.5,6.1,-73.4,20.3,-70.6C34.5,-67.8,42.7,-62.9,42.7,-62.9Z"
-          />
-          <path
-            fill="color-mix(in srgb, var(--sf-primary) 30%, transparent)"
-            transform="translate(118 92) scale(0.55)"
-            d="M42.7,-62.9C55.9,-52.1,67.6,-40.4,73.3,-26.4C79,-12.4,78.7,3.9,73.6,17.6C68.5,31.3,58.6,42.4,45.9,51.5C33.2,60.6,17.7,67.7,1.9,66.1C-13.9,64.5,-29.9,54.2,-43.5,42.7C-57.1,31.2,-68.3,18.5,-71.9,3.4C-75.5,-11.7,-71.5,-29.2,-62.3,-42.1C-53.1,-55,-38.7,-63.3,-23.9,-67.9C-9.1,-72.5,6.1,-73.4,20.3,-70.6C34.5,-67.8,42.7,-62.9,42.7,-62.9Z"
-          />
-          <circle cx="168" cy="150" r="26" fill="color-mix(in srgb, var(--sf-primary) 22%, transparent)" />
-        </svg>
+        {/* Decorative element: the reference's arched plant
+            panel translated into layered organic shapes in sage
+            and deep green (CSS only — no stock imagery). */}
+        <div aria-hidden className="acct-hero-art">
+          <div className="acct-hero-arch" />
+          <div className="acct-hero-orb" />
+          <div className="acct-hero-ring" />
+        </div>
         <div className="relative flex flex-wrap items-start justify-between gap-4 pb-2 pt-2">
           <div>
             <h1 className="font-display text-[42px] font-bold leading-[1.05] text-cream md:text-6xl">
               My Account
             </h1>
             <p className="mt-3 text-muted">Manage your account details, orders and preferences.</p>
-            <span aria-hidden className="mt-4 block h-1 w-14 rounded-full bg-primary" />
+            <span aria-hidden className="acct-tick mt-4 block h-1 w-14 rounded-full" />
           </div>
           <button
             type="button"
@@ -482,7 +485,7 @@ export default function AccountPage() {
       {profile && (
         <>
           {/* ── QUICK LINKS: a slim row of soft pills ──────── */}
-          <nav className="mt-8" aria-label="Account shortcuts">
+          <nav className="acct-pills mt-8" aria-label="Account shortcuts">
             <ul className="flex flex-wrap gap-3">
               {quickLinks.map((link) => (
                 <li key={link.href}>
@@ -543,9 +546,29 @@ export default function AccountPage() {
               <section
                 data-profile-card
                 aria-label="Your profile"
-                className="relative flex flex-col items-center rounded-[var(--radius)] bg-[color-mix(in_srgb,var(--sf-primary)_7%,transparent)] px-6 py-7 text-center"
+                className="relative flex flex-col items-center rounded-[var(--radius)] px-6 py-7 text-center"
               >
                 <div className="relative">
+                  {/* The reference's soft sage blob behind the
+                      disc; it fades with the block's content
+                      while the photo fills the block. */}
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 200 200"
+                    className="acct-blob"
+                    style={{ opacity: cardFill ? 0 : 1 }}
+                  >
+                    <path
+                      fill="var(--acct-sage-2)"
+                      transform="translate(100 100)"
+                      d="M42.7,-62.9C55.9,-52.1,67.6,-40.4,73.3,-26.4C79,-12.4,78.7,3.9,73.6,17.6C68.5,31.3,58.6,42.4,45.9,51.5C33.2,60.6,17.7,67.7,1.9,66.1C-13.9,64.5,-29.9,54.2,-43.5,42.7C-57.1,31.2,-68.3,18.5,-71.9,3.4C-75.5,-11.7,-71.5,-29.2,-62.3,-42.1C-53.1,-55,-38.7,-63.3,-23.9,-67.9C-9.1,-72.5,6.1,-73.4,20.3,-70.6C34.5,-67.8,42.7,-62.9,42.7,-62.9Z"
+                    />
+                    <path
+                      fill="var(--acct-sage)"
+                      transform="translate(118 92) scale(0.55)"
+                      d="M42.7,-62.9C55.9,-52.1,67.6,-40.4,73.3,-26.4C79,-12.4,78.7,3.9,73.6,17.6C68.5,31.3,58.6,42.4,45.9,51.5C33.2,60.6,17.7,67.7,1.9,66.1C-13.9,64.5,-29.9,54.2,-43.5,42.7C-57.1,31.2,-68.3,18.5,-71.9,3.4C-75.5,-11.7,-71.5,-29.2,-62.3,-42.1C-53.1,-55,-38.7,-63.3,-23.9,-67.9C-9.1,-72.5,6.1,-73.4,20.3,-70.6C34.5,-67.8,42.7,-62.9,42.7,-62.9Z"
+                    />
+                  </svg>
                   <AccountAvatar name={fullName} avatar={profile.avatar} onFillChange={setCardFill} />
                   <button
                     type="button"
@@ -577,7 +600,7 @@ export default function AccountPage() {
                     returns. Only this block is affected. */}
                 <div
                   aria-hidden={cardFill}
-                  className="flex w-full flex-col items-center transition-opacity duration-300"
+                  className="relative flex w-full flex-col items-center transition-opacity duration-300"
                   style={{ opacity: cardFill ? 0 : 1, pointerEvents: cardFill ? "none" : "auto" }}
                 >
                   <h2 className="mt-5 font-display text-2xl font-semibold text-cream">{fullName}</h2>
@@ -1135,7 +1158,7 @@ export default function AccountPage() {
                   return (
                     <article
                       key={entry.productId}
-                      className="flex flex-col rounded-[18px] border border-line bg-[color-mix(in_srgb,var(--sf-text)_3%,transparent)] p-3"
+                      className="acct-tile flex flex-col rounded-[18px] border border-line p-3"
                     >
                       <div className="relative overflow-hidden rounded-xl">
                         <Link
