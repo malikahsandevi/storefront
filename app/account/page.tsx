@@ -381,12 +381,18 @@ export default function AccountPage() {
       {!profile && !error && <p className="mt-10 text-muted">Loading your profile…</p>}
 
       {profile && (
-        <>
-          {/* ── Top row: profile card + details card ─────────── */}
-          <div className="mt-8 grid gap-[18px] lg:grid-cols-5">
+        <div className="panel panel--pad mt-8">
+          {/* ── ONE SHEET (Ahsan's new idea, 2026-11-29: "sara
+              karo ui sara set karo new idea lagwo"): the whole
+              page is ONE panel; every section lives inside it,
+              divided by hairlines — no scattered cards floating
+              on the page background. ─────────────────────────── */}
+          {/* ── Top zone: profile block | details, one vertical
+              hairline between (a horizontal one when stacked) ── */}
+          <div className="grid lg:grid-cols-5">
             <section
               data-profile-card
-              className="panel panel--pad relative flex flex-col items-center text-center lg:col-span-2"
+              className="relative flex flex-col items-center rounded-[var(--radius)] text-center lg:col-span-2 lg:pr-[26px]"
               aria-label="Your profile"
             >
               <AccountAvatar name={fullName} avatar={profile.avatar} onFillChange={setCardFill} />
@@ -430,7 +436,10 @@ export default function AccountPage() {
               </div>
             </section>
 
-            <section className="panel panel--pad lg:col-span-3" aria-labelledby="details-h">
+            <section
+              className="mt-[26px] border-t border-line pt-[26px] lg:col-span-3 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-[26px] lg:pt-0"
+              aria-labelledby="details-h"
+            >
               {/* Editing is INLINE (Ahsan's order): Edit Profile
                   swaps the grid for a labelled form in this same
                   card — no popup anywhere on this page. */}
@@ -571,7 +580,11 @@ export default function AccountPage() {
                   one address in the same labelled two-column form
                   as before. Drafts stay drafts until the book's
                   Save; Cancel/Close discards them, exactly as the
-                  book has always behaved. */}
+                  book has always behaved. Rows and forms carry NO
+                  background of their own (recreate, 2026-11-29):
+                  they sit directly on the card's surface with only
+                  a hairline border — the old bg-ink-2 slab read as
+                  a white box pasted onto the card in light mode. */}
               {addrExpanded && (
                 <form
                   onSubmit={saveAddresses}
@@ -587,7 +600,7 @@ export default function AccountPage() {
                   <div className="mt-4 space-y-3">
                     {draftAddresses.map((address, i) =>
                       addrEditing === i ? (
-                        <fieldset key={i} className="rounded-2xl border border-line bg-ink-2 p-5">
+                        <fieldset key={i} className="rounded-2xl border border-line p-5">
                           <div className="grid gap-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
                               <label className="flabel" htmlFor={`addr-${i}-street`}>
@@ -683,7 +696,7 @@ export default function AccountPage() {
                       ) : (
                         <div
                           key={i}
-                          className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line bg-ink-2 px-5 py-4"
+                          className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line px-5 py-4"
                         >
                           <div className="min-w-0 flex-1 basis-52">
                             <p className="font-medium leading-snug text-cream">
@@ -770,26 +783,41 @@ export default function AccountPage() {
           </div>
 
           {/* ── Quick links ──────────────────────────────────── */}
-          <nav className="mt-[18px] grid grid-cols-2 gap-[18px] lg:grid-cols-4" aria-label="Account shortcuts">
-            <Link href="/track-order" className="panel flex items-center gap-3.5 px-5 py-4">
+          <nav
+            className="mt-[26px] grid grid-cols-2 gap-[18px] border-t border-line pt-[26px] lg:grid-cols-4"
+            aria-label="Account shortcuts"
+          >
+            <Link
+              href="/track-order"
+              className="flex items-center gap-3.5 rounded-2xl border border-line px-5 py-4 transition hover:border-primary/50"
+            >
               <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
                 <IconTruck className="h-5 w-5" />
               </span>
               <span className="font-display font-medium text-cream">Track Order</span>
             </Link>
-            <Link href="/account/orders" className="panel flex items-center gap-3.5 px-5 py-4">
+            <Link
+              href="/account/orders"
+              className="flex items-center gap-3.5 rounded-2xl border border-line px-5 py-4 transition hover:border-primary/50"
+            >
               <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
                 <IconBox className="h-5 w-5" />
               </span>
               <span className="font-display font-medium text-cream">My Orders</span>
             </Link>
-            <Link href="/wishlist" className="panel flex items-center gap-3.5 px-5 py-4">
+            <Link
+              href="/wishlist"
+              className="flex items-center gap-3.5 rounded-2xl border border-line px-5 py-4 transition hover:border-primary/50"
+            >
               <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
                 <IconHeart className="h-5 w-5" />
               </span>
               <span className="font-display font-medium text-cream">Wishlist</span>
             </Link>
-            <Link href="/shop" className="panel flex items-center gap-3.5 px-5 py-4">
+            <Link
+              href="/shop"
+              className="flex items-center gap-3.5 rounded-2xl border border-line px-5 py-4 transition hover:border-primary/50"
+            >
               <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
                 <IconBag className="h-5 w-5" />
               </span>
@@ -798,7 +826,7 @@ export default function AccountPage() {
           </nav>
 
           {/* ── My Orders ────────────────────────────────────── */}
-          <section className="mt-12" aria-labelledby="my-orders-h">
+          <section className="mt-[26px] border-t border-line pt-[26px]" aria-labelledby="my-orders-h">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <h2 id="my-orders-h" className="font-display text-2xl font-semibold text-cream">
                 My Orders
@@ -809,7 +837,7 @@ export default function AccountPage() {
             </div>
             {recentOrders === null && <p className="mt-6 text-muted">Loading your orders…</p>}
             {recentOrders !== null && recentOrders.length === 0 && (
-              <div className="panel panel--pad mt-6 text-center">
+              <div className="mt-6 rounded-2xl border border-line px-6 py-8 text-center">
                 <p className="font-semibold text-cream">No orders yet.</p>
                 <p className="mt-2 text-sm text-muted">
                   When you place an order it will appear here.
@@ -825,7 +853,7 @@ export default function AccountPage() {
                   <li key={order._id}>
                     <Link
                       href={`/account/orders/${order._id}`}
-                      className="panel flex flex-wrap items-center justify-between gap-3 px-6 py-5 transition hover:border-primary/50"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-6 py-5 transition hover:border-primary/50"
                     >
                       <span className="flex min-w-0 items-center gap-4">
                         {order.items[0]?.image ? (
@@ -872,7 +900,7 @@ export default function AccountPage() {
           </section>
 
           {/* ── My Collection (wishlist) ─────────────────────── */}
-          <section className="mt-12" aria-labelledby="my-collection-h">
+          <section className="mt-[26px] border-t border-line pt-[26px]" aria-labelledby="my-collection-h">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <h2 id="my-collection-h" className="font-display text-2xl font-semibold text-cream">
                 My Collection
@@ -882,7 +910,7 @@ export default function AccountPage() {
               </Link>
             </div>
             {wishlist.length === 0 && (
-              <div className="panel panel--pad mt-6 text-center">
+              <div className="mt-6 rounded-2xl border border-line px-6 py-8 text-center">
                 <p className="font-semibold text-cream">Your collection is empty.</p>
                 <p className="mt-2 text-sm text-muted">
                   Products you save to your wishlist will appear here.
@@ -956,71 +984,79 @@ export default function AccountPage() {
               </div>
             )}
           </section>
-        </>
-      )}
 
-      {/* ── Password ─────────────────────────────────────────── */}
-      <form onSubmit={changePassword} className="mt-12">
-        <section className="panel panel--pad" aria-labelledby="pw-h">
-          <h2 id="pw-h" className="font-display text-xl font-medium text-cream">
-            Password
-          </h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            <div>
-              <label htmlFor="ac-pw-current" className="flabel">
-                Current password
-              </label>
-              <input
-                id="ac-pw-current"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                className="input"
-                autoComplete="current-password"
-              />
-            </div>
-            <div>
-              <label htmlFor="ac-pw-new" className="flabel">
-                New password
-              </label>
-              <input
-                id="ac-pw-new"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="input"
-                autoComplete="new-password"
-              />
-            </div>
-            <div>
-              <label htmlFor="ac-pw-confirm" className="flabel">
-                Confirm new password
-              </label>
-              <input
-                id="ac-pw-confirm"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="input"
-                autoComplete="new-password"
-              />
-            </div>
-          </div>
-          {pwError && (
-            <p className="mt-4 text-sm text-primary" role="alert">
-              {pwError}
-            </p>
-          )}
-          {pwMessage && (
-            <p className="mt-4 text-sm text-emerald-400" role="status">
-              {pwMessage}
-            </p>
-          )}
-          <button type="submit" disabled={pwSaving} className="btn btn--primary mt-5 disabled:opacity-60">
-            {pwSaving ? "Changing…" : "Change Password"}
-          </button>
-        </section>
-      </form>
+          {/* ── Security: the change-password form as the
+              sheet's last section, under its own hairline ──── */}
+          <form
+            onSubmit={changePassword}
+            className="mt-[26px] border-t border-line pt-[26px]"
+          >
+            <section aria-labelledby="pw-h">
+              <h2 id="pw-h" className="font-display text-xl font-medium text-cream">
+                Password
+              </h2>
+              <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label htmlFor="ac-pw-current" className="flabel">
+                    Current password
+                  </label>
+                  <input
+                    id="ac-pw-current"
+                    type="password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="input"
+                    autoComplete="current-password"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="ac-pw-new" className="flabel">
+                    New password
+                  </label>
+                  <input
+                    id="ac-pw-new"
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="input"
+                    autoComplete="new-password"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="ac-pw-confirm" className="flabel">
+                    Confirm new password
+                  </label>
+                  <input
+                    id="ac-pw-confirm"
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="input"
+                    autoComplete="new-password"
+                  />
+                </div>
+              </div>
+              {pwError && (
+                <p className="mt-4 text-sm text-primary" role="alert">
+                  {pwError}
+                </p>
+              )}
+              {pwMessage && (
+                <p className="mt-4 text-sm text-emerald-400" role="status">
+                  {pwMessage}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={pwSaving}
+                className="btn btn--primary mt-5 disabled:opacity-60"
+              >
+                {pwSaving ? "Changing…" : "Change Password"}
+              </button>
+            </section>
+          </form>
+        </div>
+      )}
 
       {/* ── Photo cropper (1:1 only) ─────────────────────────── */}
       <ImageCropper imageSrc={cropSrc} onClose={closeCrop} onConfirm={confirmCrop} />
