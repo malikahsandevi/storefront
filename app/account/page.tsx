@@ -39,8 +39,9 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
  *  follow-up order): Edit Profile turns the grid's fields into
  *  inputs right where they sit, and Manage Addresses expands the
  *  address book inside the same card — no popups on this page.
- *  The eye on the photo fills the WHOLE profile region (top row,
- *  quick links, orders, collection) in the page flow. The password
+ *  The eye on the photo fills the profile CARD it lives in (and
+ *  only that card — Ahsan's final word, 2026-11-29: back to how it
+ *  was first built). The password
  *  form is unchanged, and the sign-in guard behaves exactly as
  *  before. */
 export default function AccountPage() {
@@ -55,10 +56,10 @@ export default function AccountPage() {
   // cropped square ever uploads.
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
-  // True while the profile photo fills the whole profile region
-  // (eye view): every section in the region fades out/in in sync
-  // with the morph.
-  const [regionFill, setRegionFill] = useState(false);
+  // True while the profile photo fills its card (eye view): the
+  // card's own details fade out/in in sync with the morph. Nothing
+  // else on the page is touched.
+  const [cardFill, setCardFill] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoMessage, setPhotoMessage] = useState("");
   const [photoError, setPhotoError] = useState("");
@@ -362,27 +363,15 @@ export default function AccountPage() {
       {!profile && !error && <p className="mt-10 text-muted">Loading your profile…</p>}
 
       {profile && (
-        <div data-profile-region className="relative">
-          {/* Every section of the profile area lives in this layer:
-              while the photo fills the region (eye view) it fades
-              out in place — the layout never moves, so the region
-              keeps its height and the fill can scroll with the
-              page. The fill layer itself is portaled into the
-              region, outside this fading layer. */}
-          <div
-            data-profile-region-content
-            aria-hidden={regionFill}
-            className="flow-root transition-opacity duration-300"
-            style={{ opacity: regionFill ? 0 : 1, pointerEvents: regionFill ? "none" : "auto" }}
-          >
+        <>
           {/* ── Top row: profile card + details card ─────────── */}
           <div className="mt-8 grid gap-[18px] lg:grid-cols-5">
             <section
               data-profile-card
-              className="panel panel--pad flex flex-col items-center text-center lg:col-span-2"
+              className="panel panel--pad relative flex flex-col items-center text-center lg:col-span-2"
               aria-label="Your profile"
             >
-              <AccountAvatar name={fullName} avatar={profile.avatar} onFillChange={setRegionFill} />
+              <AccountAvatar name={fullName} avatar={profile.avatar} onFillChange={setCardFill} />
               <input
                 ref={photoInputRef}
                 type="file"
@@ -391,26 +380,36 @@ export default function AccountPage() {
                 className="hidden"
                 aria-label="Choose a new profile photo"
               />
-              <h2 className="mt-5 font-display text-2xl font-semibold text-cream">{fullName}</h2>
-              <p className="mt-3 text-sm text-muted">Member since {memberSince}</p>
-              <button
-                type="button"
-                disabled={photoBusy}
-                onClick={() => photoInputRef.current?.click()}
-                className="btn btn--ghost btn--sm mt-6 disabled:opacity-60"
+              {/* Everything else on the card: fades out while the
+                  photo fills the card, back in as it returns. Only
+                  this card is affected — the rest of the page stays
+                  fully visible and usable. */}
+              <div
+                aria-hidden={cardFill}
+                className="flex w-full flex-col items-center transition-opacity duration-300"
+                style={{ opacity: cardFill ? 0 : 1, pointerEvents: cardFill ? "none" : "auto" }}
               >
-                {photoBusy ? "Uploading…" : "Change Photo"}
-              </button>
-              {photoMessage && (
-                <p className="mt-3 text-sm text-emerald-400" role="status">
-                  {photoMessage}
-                </p>
-              )}
-              {photoError && (
-                <p className="mt-3 text-sm text-primary" role="alert">
-                  {photoError}
-                </p>
-              )}
+                <h2 className="mt-5 font-display text-2xl font-semibold text-cream">{fullName}</h2>
+                <p className="mt-3 text-sm text-muted">Member since {memberSince}</p>
+                <button
+                  type="button"
+                  disabled={photoBusy}
+                  onClick={() => photoInputRef.current?.click()}
+                  className="btn btn--ghost btn--sm mt-6 disabled:opacity-60"
+                >
+                  {photoBusy ? "Uploading…" : "Change Photo"}
+                </button>
+                {photoMessage && (
+                  <p className="mt-3 text-sm text-emerald-400" role="status">
+                    {photoMessage}
+                  </p>
+                )}
+                {photoError && (
+                  <p className="mt-3 text-sm text-primary" role="alert">
+                    {photoError}
+                  </p>
+                )}
+              </div>
             </section>
 
             <section className="panel panel--pad lg:col-span-3" aria-labelledby="details-h">
@@ -854,8 +853,7 @@ export default function AccountPage() {
               </div>
             )}
           </section>
-          </div>
-        </div>
+        </>
       )}
 
       {/* ── Password ─────────────────────────────────────────── */}

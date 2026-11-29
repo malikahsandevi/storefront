@@ -17,20 +17,14 @@ const EASING = "cubic-bezier(0.22, 0.61, 0.36, 1)";
 const MORPH_TRANSITION = `left ${MORPH_MS}ms ${EASING}, top ${MORPH_MS}ms ${EASING}, width ${MORPH_MS}ms ${EASING}, height ${MORPH_MS}ms ${EASING}, border-radius ${MORPH_MS}ms ${EASING}`;
 
 interface FillState {
-  /** Disc rect, in the profile region's own coordinate space. */
+  /** Disc rect, in the profile card's own coordinate space. */
   from: Rect;
-  /** Region rect, same space: always {0, 0, region.w, region.h}
-   *  at measure time. */
+  /** Card rect, same space: the card's border box expressed
+   *  against its own padding box (left/top = −border width). */
   frame: Rect;
   stage: "from" | "to";
   closing: boolean;
-  /** After the open morph lands, the image switches to a fluid
-   *  inset-0 rect in region space, so it IS the region's box —
-   *  if the region's height shifts while filled (lazy images
-   *  loading in the sections below), the photo tracks it exactly
-   *  instead of freezing at the open-time measurement. */
-  settled: boolean;
-  /** The profile region element the fill layer is portaled into. */
+  /** The profile card element the fill layer is portaled into. */
   host: HTMLElement;
 }
 
@@ -42,24 +36,23 @@ interface FillState {
  *
  *  The disc always wears a primary-colour ring. When a real photo
  *  is showing, an eye badge pinned to the rim at the 4 o'clock
- *  position opens the fill view (Ahsan's design, 2026-11-28): the
- *  whole profile region's content fades out (the page does that
- *  via onFillChange) while the photo — ring and all — morphs out
- *  of the circle to fill the ENTIRE profile area (the top row,
- *  quick links, My Orders and My Collection — the
- *  [data-profile-region] wrapper), cover-fit, corners rounding to
- *  the card radius.
+ *  position opens the fill view (Ahsan's design, 2026-11-28; set
+ *  back to the card for good by his final word, 2026-11-29:
+ *  "phely ki tharah banwo, usi block me set krna hai"): the card's
+ *  other content fades out (the page does that via onFillChange)
+ *  while the photo — ring and all — morphs out of the circle to
+ *  fill THE PROFILE CARD it lives in, cover-fit, corners rounding
+ *  to the card's own radius. The cross at the card's top-right (or
+ *  Escape) morphs it back into the circle and the card's details
+ *  fade back in.
  *
- *  The filled photo lives INSIDE its block (Ahsan's correction,
- *  2026-11-29): it is positioned in the region's own coordinate
- *  space and nowhere else — no sticky, no fixed, no
- *  viewport-derived size. When the page scrolls, the photo
- *  scrolls with the block like any part of it. The cross at the
- *  filled block's top-right (or Escape) morphs it back into the
- *  circle and every section fades back in. (The round-4 sticky
- *  frame is gone: it sized the photo from a separate sticky box's
- *  client size in a second coordinate space, which displaced the
- *  photo out of its block on the live site.) */
+ *  The block is the card, and only the card: the details card,
+ *  quick links, My Orders and My Collection are never touched,
+ *  hidden or covered. The fill layer is portaled into the card
+ *  itself and positioned in the card's own coordinate space — no
+ *  sticky, no fixed, no viewport-derived size, no scroll lock.
+ *  The page scrolls normally and the filled card scrolls with it,
+ *  like any other card. */
 export default function AccountAvatar({
   name,
   avatar,
@@ -69,9 +62,8 @@ export default function AccountAvatar({
   name: string;
   avatar?: string;
   size?: number;
-  /** Told when the fill view opens/closes so the page can fade the
-   *  whole profile region's content out and back in, in sync with
-   *  the morph. */
+  /** Told when the fill view opens/closes so the card can fade its
+   *  other content out and back in, in sync with the morph. */
   onFillChange?: (active: boolean) => void;
 }) {
   const [failed, setFailed] = useState(false);
@@ -98,67 +90,67 @@ export default function AccountAvatar({
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
 
-  /** A viewport rect expressed in the region's coordinate space —
-   *  both rects are read in the same instant, so the scroll offset
-   *  cancels out of the subtraction wherever the page is scrolled
-   *  to. This is the ONLY coordinate space the fill ever uses. */
-  const inRegionSpace = useCallback((region: HTMLElement, box: DOMRect): Rect => {
-    const g = region.getBoundingClientRect();
+  /** A viewport rect expressed in the card's coordinate space —
+   *  the space an absolutely positioned child of the card lives in
+   *  (origin at the card's padding box, so the card's border width
+   *  is subtracted too). Both rects are read in the same instant,
+   *  so the scroll offset cancels out of the subtraction wherever
+   *  the page is scrolled to. This is the ONLY coordinate space
+   *  the fill ever uses. */
+  const inCardSpace = useCallback((card: HTMLElement, box: DOMRect): Rect => {
+    const g = card.getBoundingClientRect();
     return {
-      left: box.left - g.left,
-      top: box.top - g.top,
+      left: box.left - g.left - card.clientLeft,
+      top: box.top - g.top - card.clientTop,
       width: box.width,
       height: box.height,
       radius: 0,
     };
   }, []);
 
-  const measureDiscInRegion = useCallback(
-    (region: HTMLElement): Rect | null => {
+  const measureDiscInCard = useCallback(
+    (card: HTMLElement): Rect | null => {
       const el = wrapRef.current;
       if (!el || !el.isConnected) return null;
-      const r = inRegionSpace(region, el.getBoundingClientRect());
+      const r = inCardSpace(card, el.getBoundingClientRect());
       return { ...r, radius: r.width / 2 };
     },
-    [inRegionSpace],
+    [inCardSpace],
   );
 
-  const regionFrame = useCallback(
-    (region: HTMLElement): Rect => {
-      const card = wrapRef.current?.closest("[data-profile-card]");
-      const radius = card
-        ? parseFloat(getComputedStyle(card).borderTopLeftRadius) || 24
-        : 24;
-      const g = region.getBoundingClientRect();
-      return { left: 0, top: 0, width: g.width, height: g.height, radius };
-    },
-    [],
-  );
+  /** The card's own box in card space: sized to the card's border
+   *  box, offset by −border so the landed photo covers the card
+   *  exactly, edge to edge, corners at the card's radius. */
+  const cardFrame = useCallback((card: HTMLElement): Rect => {
+    const g = card.getBoundingClientRect();
+    const radius = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 24;
+    return {
+      left: -card.clientLeft,
+      top: -card.clientTop,
+      width: g.width,
+      height: g.height,
+      radius,
+    };
+  }, []);
 
   const openFill = () => {
     const el = wrapRef.current;
     if (!el || !el.isConnected) return;
-    const region = el.closest("[data-profile-region]");
-    if (!(region instanceof HTMLElement)) return;
-    const from = measureDiscInRegion(region);
+    const card = el.closest("[data-profile-card]");
+    if (!(card instanceof HTMLElement)) return;
+    const from = measureDiscInCard(card);
     if (!from) return;
-    const frame = regionFrame(region);
+    const frame = cardFrame(card);
     setPrimed(false);
-    setFill({ from, frame, stage: "from", closing: false, settled: false, host: region });
-    // The whole region's content fades out as the photo fills it.
+    setFill({ from, frame, stage: "from", closing: false, host: card });
+    // The card's details fade out as the photo fills the card.
     onFillChange?.(true);
     // Two frames later the image sits at the disc; flipping the
-    // stage then morphs it into the region frame.
+    // stage then morphs it into the card frame.
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         setPrimed(true);
         setFill((f) => (f && !f.closing ? { ...f, stage: "to" } : f));
-        // Once the morph has landed, go fluid: the photo becomes
-        // the region's own box (inset 0), so it stays pixel-exact
-        // against the block even if the block's height moves.
-        later(() => {
-          setFill((f) => (f && !f.closing && f.stage === "to" ? { ...f, settled: true } : f));
-        }, MORPH_MS + 60);
       });
     });
   };
@@ -166,21 +158,19 @@ export default function AccountAvatar({
   const closeFill = useCallback(() => {
     setFill((current) => {
       if (!current || current.closing) return current;
-      const region = current.host;
-      // The morph back starts from the photo's CURRENT box (it may
-      // have tracked the region while settled) and ends at the
-      // disc — both re-measured now, in region space, so a page
-      // scrolled since opening cannot displace either end.
+      const card = current.host;
+      // The morph back starts from the photo's CURRENT box and
+      // ends at the disc — both re-measured now, in card space, so
+      // a page scrolled since opening cannot displace either end.
       const img = imgRef.current;
       const start = img
-        ? { ...inRegionSpace(region, img.getBoundingClientRect()), radius: current.frame.radius }
+        ? { ...inCardSpace(card, img.getBoundingClientRect()), radius: current.frame.radius }
         : current.frame;
-      const disc = measureDiscInRegion(region);
+      const disc = measureDiscInCard(card);
       return {
         ...current,
         from: disc ?? current.from,
         frame: start,
-        settled: false,
         closing: true,
       };
     });
@@ -193,16 +183,16 @@ export default function AccountAvatar({
         setFill((f) => (f && f.closing ? { ...f, stage: "from" } : f));
       });
     });
-    // Every section fades back in as the photo returns to the circle.
+    // The card's details fade back in as the photo returns.
     onFillChange?.(false);
     later(() => {
       setFill(null);
       setPrimed(false);
     }, MORPH_MS + 80);
-  }, [inRegionSpace, later, measureDiscInRegion, onFillChange]);
+  }, [inCardSpace, later, measureDiscInCard, onFillChange]);
 
   // Esc closes. The page is NOT scroll-locked: the fill lives in
-  // the region's flow and scrolls away with the page, by design.
+  // the card's own space and scrolls with the page, by design.
   useEffect(() => {
     if (!fill) return;
     const onKey = (e: KeyboardEvent) => {
@@ -213,7 +203,6 @@ export default function AccountAvatar({
   }, [fill, closeFill]);
 
   const rect = fill ? (fill.stage === "from" ? fill.from : fill.frame) : null;
-  const fluid = Boolean(fill && fill.stage === "to" && fill.settled && !fill.closing);
 
   return (
     <span
@@ -268,12 +257,11 @@ export default function AccountAvatar({
         avatar &&
         createPortal(
           <>
-            {/* The morphing photo itself: disc <-> the whole profile
-                region, primary ring on it the whole way. Absolutely
-                positioned inside the region, in the region's own
-                coordinates, so it scrolls with the page like any
-                other part of the block. Once settled it is inset 0 —
-                literally the block's box. */}
+            {/* The morphing photo itself: disc <-> the profile
+                card's own box, primary ring on it the whole way.
+                Absolutely positioned inside the card, in the card's
+                own coordinates, so it scrolls with the page like
+                any other part of the card. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               ref={imgRef}
@@ -281,24 +269,19 @@ export default function AccountAvatar({
               alt={name}
               data-avatar-fill-image
               className="absolute z-[90] border-4 border-primary object-cover shadow-2xl"
-              style={
-                fluid
-                  ? {
-                      left: 0,
-                      top: 0,
-                      width: "100%",
-                      height: "100%",
-                      borderRadius: fill.frame.radius,
-                    }
-                  : {
-                      left: rect.left,
-                      top: rect.top,
-                      width: rect.width,
-                      height: rect.height,
-                      borderRadius: rect.radius,
-                      transition: primed ? MORPH_TRANSITION : undefined,
-                    }
-              }
+              style={{
+                left: rect.left,
+                top: rect.top,
+                width: rect.width,
+                height: rect.height,
+                borderRadius: rect.radius,
+                // Preflight's img max-width:100% would clamp the
+                // photo to the card's padding box — 2px short of
+                // the card's edge. The fill must be the card's box
+                // exactly, border to border.
+                maxWidth: "none",
+                transition: primed ? MORPH_TRANSITION : undefined,
+              }}
             />
             {fill.stage === "to" && !fill.closing && (
               <button
