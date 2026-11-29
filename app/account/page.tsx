@@ -16,15 +16,9 @@ import AccountAvatar from "@/components/AccountAvatar";
 import ImageCropper from "@/components/ImageCropper";
 import {
   IconArrow,
-  IconBag,
-  IconBox,
   IconCamera,
-  IconCheck,
   IconHeart,
   IconLock,
-  IconShield,
-  IconTruck,
-  IconUser,
 } from "@/components/icons";
 
 const emptyAddress: CustomerAddress = {
@@ -34,86 +28,93 @@ const emptyAddress: CustomerAddress = {
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 /** Small-caps micro-label — the page's label language, for form
- *  fields and read-only details alike. */
+ *  fields and read-only detail rows alike. */
 const labelCls =
-  "mb-2 block text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-2";
+  "mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-2";
 
-function Detail({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-2">
-        {label}
-      </p>
-      <p className="mt-1.5 font-medium leading-snug text-cream">{value}</p>
-    </div>
-  );
-}
+/** Quiet text action — the page's button language outside the
+ *  one or two solid primary actions. */
+const linkCls =
+  "inline-flex cursor-pointer items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.16em] text-muted transition hover:text-primary";
+const linkPrimaryCls =
+  "inline-flex cursor-pointer items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.16em] text-primary transition hover:text-cream";
 
-/** Bento card header: a soft primary-tint icon disc, a display
- *  title with a quiet subtitle under it, and the card's actions
- *  at the far right. */
-function CardHead({
-  icon,
+/** Editorial section header: a full-width hairline, the section
+ *  number in mono primary, the title in small caps, and the
+ *  section's actions as quiet text links at the right. */
+function SectionHead({
+  no,
   title,
-  sub,
   id,
   children,
 }: {
-  icon: React.ReactNode;
+  no: string;
   title: string;
-  sub: string;
   id: string;
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <span className="acct-icondisc flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-primary/15 text-primary">
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <h2 id={id} className="font-display text-xl font-semibold text-cream">
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-t border-line pt-5">
+      <h2 id={id} className="flex items-baseline gap-4">
+        <span className="mono-label text-primary">{no}</span>
+        <span className="text-sm font-semibold uppercase tracking-[0.24em] text-cream">
           {title}
-        </h2>
-        <p className="mt-0.5 text-sm text-muted">{sub}</p>
-      </div>
-      {children && <div className="ml-auto flex flex-wrap gap-2.5">{children}</div>}
+        </span>
+      </h2>
+      {children && (
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-2">{children}</div>
+      )}
     </div>
   );
 }
 
-/** Order status as a soft-tinted pill in theme tokens: green for
- *  delivered, red for the cancelled/refunded family, the palette
- *  primary for anything in flight. */
-function statusPillCls(status: string) {
-  const s = status.toLowerCase();
-  if (s.includes("deliver") || s.includes("complete")) return "bg-emerald-400/15 text-emerald-500";
-  if (s.includes("cancel") || s.includes("refund") || s.includes("fail"))
-    return "bg-red-400/10 text-red-400";
-  return "bg-primary/15 text-primary";
+/** One read-only detail: small-caps label left, value right, a
+ *  hairline under the row. No box, no panel. */
+function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-8 border-b border-line py-[18px]">
+      <p className="flex-none text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-2">
+        {label}
+      </p>
+      <p className="min-w-0 text-right font-medium leading-snug text-cream">{value}</p>
+    </div>
+  );
 }
 
-/** My Account — rebuilt FROM ZERO 2026-11-29 (Ahsan: "is page ko
- *  delete karo or zero se new structure or ui se design karo"):
- *  a greeting header (eyebrow + "Hello, {FirstName}") with quiet
- *  text quick links, a PROFILE HERO (photo zone | identity +
- *  real quick stats + actions), then a BENTO GRID — Account
- *  Details (7) beside Password & Security (5), Recent Orders (7)
- *  beside My Collection (5). Colours are the admin palette again
- *  (the site's theme tokens); the previous reference-identity
- *  detour is deleted with the old page.
+/** Order status as coloured TEXT with a small dot (no pill):
+ *  green for delivered, red for the cancelled/refunded family,
+ *  the palette primary for anything in flight. */
+function statusTextCls(status: string) {
+  const s = status.toLowerCase();
+  if (s.includes("deliver") || s.includes("complete")) return "text-emerald-500";
+  if (s.includes("cancel") || s.includes("refund") || s.includes("fail"))
+    return "text-red-400";
+  return "text-primary";
+}
+
+/** My Account — EDITORIAL rebuild 2026-11-30 (Ahsan: no profile
+ *  page he found pleased him, our boxed UI is "ugly" — "ap koi
+ *  modern sa design version use krky kuch bna do"): the boxes
+ *  are GONE. No cards, no panels, no glass, no glow — the page
+ *  is one open column in the storefront's own hodl language:
+ *  content sits directly on the page background, organised by
+ *  oversized display type, numbered section headers (01–05)
+ *  over 1px hairlines, label/value rows on hairlines, underline
+ *  form fields, and bare product imagery for the collection.
  *
- *  Everything functional is unchanged underneath: the photo
- *  zone's eye fills the ENTIRE HERO card (the fill idea at hero
- *  scale), Change Photo / the camera badge run the 1:1 cropper,
- *  editing is INLINE (Edit Profile swaps the details grid for a
- *  labelled form in the same card; the address book expands
- *  below it as mini-rows with per-address forms — same PUT /me
- *  draft model, no popups), the password form posts to its own
- *  endpoint, and the sign-in guard behaves exactly as before.
- *  Nothing is invented: no membership pill, no verified badge,
- *  no country-flag phone dropdown, no log-out-everywhere
- *  checkbox — and the hero stats are real counts from the loaded
- *  data (orders / wishlist / addresses). */
+ *  Everything functional is unchanged underneath: the photo in
+ *  01 Profile fills the ENTIRE profile band from its eye badge
+ *  (cross at the band's top-right, Esc closes), Change Photo /
+ *  the camera badge run the 1:1 cropper, editing is INLINE
+ *  (Edit Profile swaps the details rows for an underline form;
+ *  the address book expands below as hairline rows with
+ *  per-address underline forms — same PUT /me draft model, no
+ *  popups), the password form posts to its own endpoint, and
+ *  the sign-in guard behaves exactly as before. Nothing is
+ *  invented: no membership pill, no verified badge, no
+ *  country-flag phone dropdown, no log-out-everywhere checkbox
+ *  — and the band stats are real counts from the loaded data
+ *  (orders / wishlist / addresses). */
 export default function AccountPage() {
   const { user, ready, logout, expireSession, openAuth, wishlist, toggleWishlist, addToCart } =
     useShop();
@@ -127,14 +128,14 @@ export default function AccountPage() {
   // cropped square ever uploads.
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
-  // True while the profile photo fills the hero card (eye view):
-  // the hero's other content fades out/in in sync with the morph.
+  // True while the profile photo fills the band (eye view): the
+  // band's other content fades out/in in sync with the morph.
   // Nothing else on the page is touched.
-  const [heroFill, setHeroFill] = useState(false);
+  const [bandFill, setBandFill] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoMessage, setPhotoMessage] = useState("");
   const [photoError, setPhotoError] = useState("");
-  // Inline edit-profile drafts (the details grid itself edits)
+  // Inline edit-profile drafts (the details rows themselves edit)
   const [editing, setEditing] = useState(false);
   const [draftFirst, setDraftFirst] = useState("");
   const [draftLast, setDraftLast] = useState("");
@@ -142,13 +143,13 @@ export default function AccountPage() {
   const [editError, setEditError] = useState("");
   const [editSaving, setEditSaving] = useState(false);
   const detailsRef = useRef<HTMLElement>(null);
-  // Inline address-book drafts (expands inside the details card)
+  // Inline address-book drafts (expands inside the details section)
   const [addrExpanded, setAddrExpanded] = useState(false);
   const [draftAddresses, setDraftAddresses] = useState<CustomerAddress[]>([]);
   const [addrError, setAddrError] = useState("");
   const [addrSaving, setAddrSaving] = useState(false);
   // Which draft address is open in its edit form (null = all rows
-  // collapsed to their mini-row summaries).
+  // collapsed to their one-line summaries).
   const [addrEditing, setAddrEditing] = useState<number | null>(null);
   // Password form (its own endpoint, as before)
   const [currentPassword, setCurrentPassword] = useState("");
@@ -284,9 +285,9 @@ export default function AccountPage() {
     setEditing(true);
   };
 
-  /** The hero's Edit Profile: switch the details card into edit
-   *  mode and bring it into view. */
-  const editFromHero = () => {
+  /** The band's Edit Profile: switch the details section into
+   *  edit mode and bring it into view. */
+  const editFromBand = () => {
     startEdit();
     requestAnimationFrame(() => {
       detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -428,13 +429,13 @@ export default function AccountPage() {
   const recentOrders = orders ? orders.slice(0, 5) : null;
 
   const quickLinks = [
-    { href: "/track-order", label: "Track Order", icon: <IconTruck className="h-4 w-4" /> },
-    { href: "/account/orders", label: "My Orders", icon: <IconBox className="h-4 w-4" /> },
-    { href: "/wishlist", label: "Wishlist", icon: <IconHeart className="h-4 w-4" /> },
-    { href: "/shop", label: "Continue Shopping", icon: <IconBag className="h-4 w-4" /> },
+    { href: "/track-order", label: "Track Order" },
+    { href: "/account/orders", label: "My Orders" },
+    { href: "/wishlist", label: "Wishlist" },
+    { href: "/shop", label: "Continue Shopping" },
   ];
 
-  const heroStats = [
+  const bandStats = [
     {
       label: "Orders placed",
       value: orders === null ? "—" : String(orders.length),
@@ -447,7 +448,7 @@ export default function AccountPage() {
   ];
 
   return (
-    <div className="acct wrap py-10 md:py-14">
+    <div className="wrap py-12 md:py-16">
       {error && (
         <p className="text-sm text-red-400" role="alert">
           {error}
@@ -463,38 +464,37 @@ export default function AccountPage() {
 
       {profile && (
         <>
-          {/* ── HEADER ROW ─────────────────────────────────── */}
-          <header className="acct-rise">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="acct-eyebrow flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-2">
-                  <span aria-hidden className="h-px w-8 bg-primary" />
-                  My Account
-                </p>
-                <h1 className="acct-greet mt-3 font-display text-5xl font-bold leading-[1.02] tracking-tight text-cream md:text-6xl">
-                  Hello, {firstName}
-                </h1>
-              </div>
+          {/* ── HEADER ─────────────────────────────────────── */}
+          <header>
+            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-2">
+              <span aria-hidden className="h-px w-9 bg-primary" />
+              My Account
+            </p>
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+              <h1 className="font-display text-[54px] font-bold leading-[0.98] tracking-[-0.02em] text-cream md:text-[76px]">
+                Hello, {firstName}
+              </h1>
               <button
                 type="button"
                 onClick={() => {
                   logout();
                   router.push("/");
                 }}
-                className="btn btn--ghost btn--sm"
+                className={`${linkCls} pb-2`}
               >
                 Sign Out
+                <IconArrow className="h-4 w-4" />
               </button>
             </div>
-            <nav className="mt-6" aria-label="Account shortcuts">
-              <ul className="flex flex-wrap gap-x-7 gap-y-2">
-                {quickLinks.map((link) => (
-                  <li key={link.href}>
+            <nav className="mt-8" aria-label="Account shortcuts">
+              <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                {quickLinks.map((link, i) => (
+                  <li key={link.href} className="flex items-center gap-6">
+                    {i > 0 && <span aria-hidden className="hidden h-3 w-px bg-line sm:block" />}
                     <Link
                       href={link.href}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-primary"
+                      className="text-[12.5px] font-semibold uppercase tracking-[0.16em] text-muted transition hover:text-primary"
                     >
-                      <span className="text-primary/70">{link.icon}</span>
                       {link.label}
                     </Link>
                   </li>
@@ -503,27 +503,27 @@ export default function AccountPage() {
             </nav>
           </header>
 
-          {/* ── PROFILE HERO ───────────────────────────────── */}
-          <section
-            data-profile-card
-            aria-label="Your profile"
-            className="panel acct-card acct-hero acct-rise relative mt-8 p-5 md:p-7"
-            style={{ animationDelay: "70ms" }}
-          >
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,400px)_1fr] lg:gap-9">
-              {/* LEFT: the photo zone. The eye on it fills the
-                  ENTIRE hero with the photo; the camera badge at
-                  its corner opens the change-photo crop flow. */}
-              <div className="relative min-h-[270px] sm:min-h-[300px] lg:min-h-[320px]">
-                <AccountAvatar name={fullName} avatar={profile.avatar} onFillChange={setHeroFill} />
+          {/* ── 01 PROFILE ─────────────────────────────────── */}
+          <div className="mt-14 md:mt-20">
+            <SectionHead no="01" title="Profile" id="profile-h" />
+            <section
+              data-profile-card
+              aria-label="Your profile"
+              className="relative mt-9 grid gap-9 md:grid-cols-[minmax(0,340px)_1fr] md:gap-12 lg:grid-cols-[minmax(0,400px)_1fr]"
+            >
+              {/* LEFT: the photo as editorial imagery. The eye
+                  on it fills the ENTIRE band; the camera badge
+                  at its corner opens the change-photo crop flow. */}
+              <div className="relative aspect-[4/5] w-full">
+                <AccountAvatar name={fullName} avatar={profile.avatar} onFillChange={setBandFill} />
                 <button
                   type="button"
                   aria-label="Change photo"
                   title="Change photo"
                   disabled={photoBusy}
                   onClick={() => photoInputRef.current?.click()}
-                  className="acct-badge absolute bottom-3 left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white shadow-lg backdrop-blur-sm transition hover:bg-primary disabled:opacity-60"
-                  style={{ visibility: heroFill ? "hidden" : "visible" }}
+                  className="absolute bottom-3 left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white shadow-lg backdrop-blur-sm transition hover:bg-primary disabled:opacity-60"
+                  style={{ visibility: bandFill ? "hidden" : "visible" }}
                 >
                   <IconCamera className="h-[18px] w-[18px]" />
                 </button>
@@ -538,678 +538,636 @@ export default function AccountPage() {
               </div>
 
               {/* RIGHT: identity, real quick stats, actions.
-                  Fades out while the photo fills the hero. */}
+                  Fades out while the photo fills the band. */}
               <div
-                aria-hidden={heroFill}
+                aria-hidden={bandFill}
                 className="flex flex-col justify-center transition-opacity duration-300"
-                style={{ opacity: heroFill ? 0 : 1, pointerEvents: heroFill ? "none" : "auto" }}
+                style={{ opacity: bandFill ? 0 : 1, pointerEvents: bandFill ? "none" : "auto" }}
               >
-                <h2 className="font-display text-4xl font-bold leading-tight text-cream md:text-5xl">
+                <h2 className="font-display text-[40px] font-bold leading-[1.05] tracking-[-0.01em] text-cream md:text-[44px]">
                   {fullName}
                 </h2>
-                <p className="mt-2 text-[15px] text-muted">{profile.email}</p>
+                <p className="mt-3 text-[15px] text-muted">{profile.email}</p>
                 <p className="mt-1 text-sm text-muted-2">Member since {memberSince}</p>
 
-                <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-5">
-                  {heroStats.map((stat) => (
-                    <div key={stat.label}>
-                      <dd className="acct-stat-num font-display font-semibold leading-none">
+                <dl className="mt-10 flex flex-wrap gap-y-6">
+                  {bandStats.map((stat, i) => (
+                    <div
+                      key={stat.label}
+                      className={
+                        i === 0
+                          ? "pr-8"
+                          : "border-l border-line px-8"
+                      }
+                    >
+                      <dd className="font-display text-[34px] font-semibold leading-none text-cream">
                         {stat.value}
                       </dd>
-                      <dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-2">
+                      <dt className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-2">
                         {stat.label}
                       </dt>
                     </div>
                   ))}
                 </dl>
 
-                <div className="mt-8 flex flex-wrap gap-2.5">
-                  <button type="button" onClick={editFromHero} className="btn btn--primary btn--sm">
+                <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+                  <button type="button" onClick={editFromBand} className="btn btn--primary">
                     Edit Profile
                   </button>
                   <button
                     type="button"
                     disabled={photoBusy}
                     onClick={() => photoInputRef.current?.click()}
-                    className="btn btn--ghost btn--sm disabled:opacity-60"
+                    className={`${linkCls} disabled:opacity-60`}
                   >
                     {photoBusy ? "Uploading…" : "Change Photo"}
+                    {!photoBusy && <IconArrow className="h-4 w-4" />}
                   </button>
                 </div>
                 {photoMessage && (
-                  <p className="mt-4 text-sm text-emerald-400" role="status">
+                  <p className="mt-5 text-sm text-emerald-400" role="status">
                     {photoMessage}
                   </p>
                 )}
                 {photoError && (
-                  <p className="mt-4 text-sm text-red-400" role="alert">
+                  <p className="mt-5 text-sm text-red-400" role="alert">
                     {photoError}
                   </p>
                 )}
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
 
-          {/* ── BENTO GRID ─────────────────────────────────── */}
-          <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
-            {/* DETAILS (span 7) */}
-            <section
-              ref={detailsRef}
-              data-account-card
-              aria-labelledby="details-h"
-              className="panel panel--pad acct-card acct-lift acct-rise scroll-mt-28 lg:col-span-7"
-              style={{ animationDelay: "140ms" }}
-            >
-              <CardHead
-                icon={<IconUser className="h-5 w-5" />}
-                title="Account Details"
-                sub="Update your personal information"
-                id="details-h"
-              >
+          {/* ── 02 ACCOUNT DETAILS ─────────────────────────── */}
+          <section
+            ref={detailsRef}
+            data-account-card
+            aria-labelledby="details-h"
+            className="mt-16 scroll-mt-28 md:mt-24"
+          >
+            <SectionHead no="02" title="Account Details" id="details-h">
+              {editing ? (
+                <>
+                  <button type="button" onClick={cancelEdit} className={linkCls}>
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    form="profile-form"
+                    disabled={editSaving}
+                    className={`${linkPrimaryCls} disabled:opacity-60`}
+                  >
+                    {editSaving ? "Saving…" : "Save Changes"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" onClick={startEdit} className={linkCls}>
+                    Edit Profile
+                  </button>
+                  <button type="button" onClick={toggleAddresses} className={linkCls}>
+                    {addrExpanded ? "Close Addresses" : "Manage Addresses"}
+                  </button>
+                </>
+              )}
+            </SectionHead>
+
+            <div className="mt-4" data-details-col>
+              <form id="profile-form" onSubmit={saveProfile}>
                 {editing ? (
                   <>
-                    <button type="button" onClick={cancelEdit} className="btn btn--ghost btn--sm">
+                    <div className="grid gap-x-10 gap-y-7 pt-5 sm:grid-cols-2">
+                      <div>
+                        <label className={labelCls} htmlFor="ac-first">
+                          First name
+                        </label>
+                        <input
+                          id="ac-first"
+                          value={draftFirst}
+                          onChange={(e) => setDraftFirst(e.target.value)}
+                          className="uline"
+                          autoComplete="given-name"
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls} htmlFor="ac-last">
+                          Last name
+                        </label>
+                        <input
+                          id="ac-last"
+                          value={draftLast}
+                          onChange={(e) => setDraftLast(e.target.value)}
+                          className="uline"
+                          autoComplete="family-name"
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls} htmlFor="ac-phone">
+                          Phone
+                        </label>
+                        <input
+                          id="ac-phone"
+                          value={draftPhone}
+                          onChange={(e) => setDraftPhone(e.target.value)}
+                          className="uline"
+                          autoComplete="tel"
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls} htmlFor="ac-email">
+                          Email
+                        </label>
+                        <input
+                          id="ac-email"
+                          value={profile.email}
+                          disabled
+                          className="uline cursor-not-allowed"
+                        />
+                        <p className="mt-2 text-xs text-muted-2">
+                          Your email is your sign-in and cannot be changed here.
+                        </p>
+                      </div>
+                    </div>
+                    <p className="mt-7 text-xs text-muted-2">
+                      Member since {memberSinceFull}
+                      {" · "}
+                      {orders === null
+                        ? "Orders placed —"
+                        : `${orders.length} order${orders.length === 1 ? "" : "s"} placed`}
+                    </p>
+                  </>
+                ) : (
+                  <div className="grid gap-x-14 sm:grid-cols-2">
+                    <DetailRow label="Full name" value={fullName} />
+                    <DetailRow label="Email" value={profile.email} />
+                    <DetailRow label="Phone" value={profile.phone || "Not set"} />
+                    <DetailRow
+                      label="Default address"
+                      value={
+                        defaultAddress
+                          ? `${defaultAddress.street}, ${defaultAddress.city}, ${defaultAddress.country}`
+                          : "Not set"
+                      }
+                    />
+                    <DetailRow label="Member since" value={memberSinceFull} />
+                    <DetailRow
+                      label="Orders placed"
+                      value={orders === null ? "—" : String(orders.length)}
+                    />
+                  </div>
+                )}
+                {editing && editError && (
+                  <p className="mt-4 text-sm text-red-400" role="alert">
+                    {editError}
+                  </p>
+                )}
+              </form>
+
+              {/* The address book, expanded INLINE below the
+                  details (hairline rows with per-address edit
+                  forms; drafts stay drafts until the book's
+                  Save). Rows and forms carry NO background of
+                  their own — they sit on the open page with only
+                  hairlines between them. */}
+              {addrExpanded && (
+                <form
+                  onSubmit={saveAddresses}
+                  className="mt-10 border-t border-line pt-7"
+                  aria-label="Address book"
+                >
+                  <h3 className="font-display text-[22px] font-semibold text-cream">Addresses</h3>
+                  {draftAddresses.length === 0 && (
+                    <p className="mt-4 text-sm text-muted">
+                      No saved addresses yet — add one to check out faster.
+                    </p>
+                  )}
+                  <div className="mt-2 space-y-3">
+                    {draftAddresses.map((address, i) =>
+                      addrEditing === i ? (
+                        <fieldset key={i} className="border-b border-line py-6">
+                          <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+                            <div className="sm:col-span-2">
+                              <label className={labelCls} htmlFor={`addr-${i}-street`}>
+                                Street address
+                              </label>
+                              <input
+                                id={`addr-${i}-street`}
+                                value={address.street}
+                                onChange={(e) => updateDraftAddress(i, { street: e.target.value })}
+                                className="uline"
+                              />
+                            </div>
+                            <div>
+                              <label className={labelCls} htmlFor={`addr-${i}-city`}>
+                                City
+                              </label>
+                              <input
+                                id={`addr-${i}-city`}
+                                value={address.city}
+                                onChange={(e) => updateDraftAddress(i, { city: e.target.value })}
+                                className="uline"
+                              />
+                            </div>
+                            <div>
+                              <label className={labelCls} htmlFor={`addr-${i}-state`}>
+                                State / Province
+                              </label>
+                              <input
+                                id={`addr-${i}-state`}
+                                value={address.state}
+                                onChange={(e) => updateDraftAddress(i, { state: e.target.value })}
+                                className="uline"
+                              />
+                            </div>
+                            <div>
+                              <label className={labelCls} htmlFor={`addr-${i}-zip`}>
+                                ZIP / Postal code
+                              </label>
+                              <input
+                                id={`addr-${i}-zip`}
+                                value={address.zipCode}
+                                onChange={(e) => updateDraftAddress(i, { zipCode: e.target.value })}
+                                className="uline"
+                              />
+                            </div>
+                            <div>
+                              <label className={labelCls} htmlFor={`addr-${i}-country`}>
+                                Country
+                              </label>
+                              <input
+                                id={`addr-${i}-country`}
+                                value={address.country}
+                                onChange={(e) => updateDraftAddress(i, { country: e.target.value })}
+                                className="uline"
+                              />
+                            </div>
+                          </div>
+                          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+                            <label className="flex items-center gap-2 text-sm text-muted">
+                              <input
+                                type="checkbox"
+                                checked={address.isDefault}
+                                onChange={(e) =>
+                                  setDraftAddresses((prev) =>
+                                    prev.map((a, j) => ({
+                                      ...a,
+                                      isDefault: e.target.checked ? j === i : a.isDefault && j !== i,
+                                    })),
+                                  )
+                                }
+                                className="chk"
+                              />
+                              Default address
+                            </label>
+                            <span className="flex items-center gap-6">
+                              <button
+                                type="button"
+                                onClick={() => removeDraftAddress(i)}
+                                className="text-sm text-muted-2 transition hover:text-red-400"
+                              >
+                                Remove
+                              </button>
+                              <button type="button" onClick={() => setAddrEditing(null)} className={linkCls}>
+                                Done
+                              </button>
+                            </span>
+                          </div>
+                        </fieldset>
+                      ) : (
+                        <div
+                          key={i}
+                          className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line py-5"
+                        >
+                          <div className="min-w-0 flex-1 basis-52">
+                            <p className="font-medium leading-snug text-cream">
+                              {address.street || "New address"}
+                            </p>
+                            <p className="mt-1 text-sm text-muted">
+                              {[address.city, address.state].filter(Boolean).join(", ")}
+                              {address.zipCode ? ` ${address.zipCode}` : ""}
+                              {address.country ? ` · ${address.country}` : ""}
+                            </p>
+                          </div>
+                          {address.isDefault && (
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                              Default
+                            </span>
+                          )}
+                          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                            {!address.isDefault && (
+                              <button
+                                type="button"
+                                onClick={() => setDefaultAddress(i)}
+                                className={linkCls}
+                              >
+                                Set as default
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setAddrEditing(i)}
+                              className={linkCls}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeDraftAddress(i)}
+                              className="text-sm text-muted-2 transition hover:text-red-400"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                  {addrError && (
+                    <p className="mt-4 text-sm text-red-400" role="alert">
+                      {addrError}
+                    </p>
+                  )}
+                  <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddrEditing(draftAddresses.length);
+                        setDraftAddresses((prev) => [...prev, { ...emptyAddress }]);
+                      }}
+                      className={linkCls}
+                    >
+                      + Add Address
+                    </button>
+                    <span className="flex-1" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddrExpanded(false);
+                        setAddrEditing(null);
+                      }}
+                      className={linkCls}
+                    >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      form="profile-form"
-                      disabled={editSaving}
+                      disabled={addrSaving}
                       className="btn btn--primary btn--sm disabled:opacity-60"
                     >
-                      {editSaving ? "Saving…" : "Save Changes"}
-                      {!editSaving && <IconCheck className="h-4 w-4" />}
+                      {addrSaving ? "Saving…" : "Save Changes"}
                     </button>
-                  </>
-                ) : (
-                  <>
-                    <button type="button" onClick={startEdit} className="btn btn--ghost btn--sm">
-                      Edit Profile
-                    </button>
-                    <button
-                      type="button"
-                      onClick={toggleAddresses}
-                      className="btn btn--ghost btn--sm"
-                    >
-                      {addrExpanded ? "Close Addresses" : "Manage Addresses"}
-                    </button>
-                  </>
-                )}
-              </CardHead>
-
-              <div className="mt-7" data-details-col>
-                <form id="profile-form" onSubmit={saveProfile}>
-                  {editing ? (
-                    <>
-                      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-                        <div>
-                          <label className={labelCls} htmlFor="ac-first">
-                            First name
-                          </label>
-                          <input
-                            id="ac-first"
-                            value={draftFirst}
-                            onChange={(e) => setDraftFirst(e.target.value)}
-                            className="input"
-                            autoComplete="given-name"
-                          />
-                        </div>
-                        <div>
-                          <label className={labelCls} htmlFor="ac-last">
-                            Last name
-                          </label>
-                          <input
-                            id="ac-last"
-                            value={draftLast}
-                            onChange={(e) => setDraftLast(e.target.value)}
-                            className="input"
-                            autoComplete="family-name"
-                          />
-                        </div>
-                        <div>
-                          <label className={labelCls} htmlFor="ac-phone">
-                            Phone
-                          </label>
-                          <input
-                            id="ac-phone"
-                            value={draftPhone}
-                            onChange={(e) => setDraftPhone(e.target.value)}
-                            className="input"
-                            autoComplete="tel"
-                          />
-                        </div>
-                        <div>
-                          <label className={labelCls} htmlFor="ac-email">
-                            Email
-                          </label>
-                          <input
-                            id="ac-email"
-                            value={profile.email}
-                            disabled
-                            className="input cursor-not-allowed opacity-60"
-                          />
-                          <p className="mt-2 text-xs text-muted-2">
-                            Your email is your sign-in and cannot be changed here.
-                          </p>
-                        </div>
-                      </div>
-                      <p className="mt-6 text-xs text-muted-2">
-                        Member since {memberSinceFull}
-                        {" · "}
-                        {orders === null
-                          ? "Orders placed —"
-                          : `${orders.length} order${orders.length === 1 ? "" : "s"} placed`}
-                      </p>
-                    </>
-                  ) : (
-                    <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
-                      <Detail label="Full name" value={fullName} />
-                      <Detail label="Email" value={profile.email} />
-                      <Detail label="Phone" value={profile.phone || "Not set"} />
-                      <Detail
-                        label="Default address"
-                        value={
-                          defaultAddress
-                            ? `${defaultAddress.street}, ${defaultAddress.city}, ${defaultAddress.country}`
-                            : "Not set"
-                        }
-                      />
-                      <Detail label="Member since" value={memberSinceFull} />
-                      <Detail
-                        label="Orders placed"
-                        value={orders === null ? "—" : String(orders.length)}
-                      />
-                    </div>
-                  )}
-                  {editing && editError && (
-                    <p className="mt-4 text-sm text-red-400" role="alert">
-                      {editError}
-                    </p>
-                  )}
+                  </div>
                 </form>
+              )}
+            </div>
+          </section>
 
-                {/* The address book, expanded INLINE below the
-                    details (mini-rows with per-address edit forms;
-                    drafts stay drafts until the book's Save). Rows
-                    and forms carry NO background of their own —
-                    they sit on the card's surface with only a
-                    hairline border. */}
-                {addrExpanded && (
-                  <form
-                    onSubmit={saveAddresses}
-                    className="mt-8 border-t border-line pt-6"
-                    aria-label="Address book"
-                  >
-                    <h3 className="font-display text-lg font-medium text-cream">Addresses</h3>
-                    {draftAddresses.length === 0 && (
-                      <p className="mt-4 text-sm text-muted">
-                        No saved addresses yet — add one to check out faster.
-                      </p>
-                    )}
-                    <div className="mt-4 space-y-3">
-                      {draftAddresses.map((address, i) =>
-                        addrEditing === i ? (
-                          <fieldset key={i} className="rounded-2xl border border-line p-5">
-                            <div className="grid gap-4 sm:grid-cols-2">
-                              <div className="sm:col-span-2">
-                                <label className={labelCls} htmlFor={`addr-${i}-street`}>
-                                  Street address
-                                </label>
-                                <input
-                                  id={`addr-${i}-street`}
-                                  value={address.street}
-                                  onChange={(e) => updateDraftAddress(i, { street: e.target.value })}
-                                  className="input"
-                                />
-                              </div>
-                              <div>
-                                <label className={labelCls} htmlFor={`addr-${i}-city`}>
-                                  City
-                                </label>
-                                <input
-                                  id={`addr-${i}-city`}
-                                  value={address.city}
-                                  onChange={(e) => updateDraftAddress(i, { city: e.target.value })}
-                                  className="input"
-                                />
-                              </div>
-                              <div>
-                                <label className={labelCls} htmlFor={`addr-${i}-state`}>
-                                  State / Province
-                                </label>
-                                <input
-                                  id={`addr-${i}-state`}
-                                  value={address.state}
-                                  onChange={(e) => updateDraftAddress(i, { state: e.target.value })}
-                                  className="input"
-                                />
-                              </div>
-                              <div>
-                                <label className={labelCls} htmlFor={`addr-${i}-zip`}>
-                                  ZIP / Postal code
-                                </label>
-                                <input
-                                  id={`addr-${i}-zip`}
-                                  value={address.zipCode}
-                                  onChange={(e) => updateDraftAddress(i, { zipCode: e.target.value })}
-                                  className="input"
-                                />
-                              </div>
-                              <div>
-                                <label className={labelCls} htmlFor={`addr-${i}-country`}>
-                                  Country
-                                </label>
-                                <input
-                                  id={`addr-${i}-country`}
-                                  value={address.country}
-                                  onChange={(e) => updateDraftAddress(i, { country: e.target.value })}
-                                  className="input"
-                                />
-                              </div>
-                            </div>
-                            <div className="mt-4 flex items-center justify-between">
-                              <label className="flex items-center gap-2 text-sm text-muted">
-                                <input
-                                  type="checkbox"
-                                  checked={address.isDefault}
-                                  onChange={(e) =>
-                                    setDraftAddresses((prev) =>
-                                      prev.map((a, j) => ({
-                                        ...a,
-                                        isDefault: e.target.checked ? j === i : a.isDefault && j !== i,
-                                      })),
-                                    )
-                                  }
-                                  className="chk"
-                                />
-                                Default address
-                              </label>
-                              <span className="flex items-center gap-4">
-                                <button
-                                  type="button"
-                                  onClick={() => removeDraftAddress(i)}
-                                  className="text-sm text-muted-2 transition hover:text-red-400"
-                                >
-                                  Remove
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setAddrEditing(null)}
-                                  className="btn btn--ghost btn--sm"
-                                >
-                                  Done
-                                </button>
-                              </span>
-                            </div>
-                          </fieldset>
-                        ) : (
-                          <div
-                            key={i}
-                            className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line px-5 py-4"
-                          >
-                            <div className="min-w-0 flex-1 basis-52">
-                              <p className="font-medium leading-snug text-cream">
-                                {address.street || "New address"}
-                              </p>
-                              <p className="mt-0.5 text-sm text-muted">
-                                {[address.city, address.state].filter(Boolean).join(", ")}
-                                {address.zipCode ? ` ${address.zipCode}` : ""}
-                                {address.country ? ` · ${address.country}` : ""}
-                              </p>
-                            </div>
-                            {address.isDefault && (
-                              <span className="rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary">
-                                Default
-                              </span>
-                            )}
-                            <div className="flex flex-wrap items-center gap-2">
-                              {!address.isDefault && (
-                                <button
-                                  type="button"
-                                  onClick={() => setDefaultAddress(i)}
-                                  className="btn btn--ghost btn--sm"
-                                >
-                                  Set as default
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => setAddrEditing(i)}
-                                className="btn btn--ghost btn--sm"
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => removeDraftAddress(i)}
-                                className="px-1 text-sm text-muted-2 transition hover:text-red-400"
-                              >
-                                Remove
-                              </button>
-                            </div>
-                          </div>
-                        ),
-                      )}
-                    </div>
-                    {addrError && (
-                      <p className="mt-4 text-sm text-red-400" role="alert">
-                        {addrError}
-                      </p>
-                    )}
-                    <div className="mt-5 flex flex-wrap gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAddrEditing(draftAddresses.length);
-                          setDraftAddresses((prev) => [...prev, { ...emptyAddress }]);
-                        }}
-                        className="btn btn--ghost"
-                      >
-                        + Add Address
-                      </button>
-                      <span className="flex-1" />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAddrExpanded(false);
-                          setAddrEditing(null);
-                        }}
-                        className="btn btn--ghost"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={addrSaving}
-                        className="btn btn--primary disabled:opacity-60"
-                      >
-                        {addrSaving ? "Saving…" : "Save Changes"}
-                      </button>
-                    </div>
-                  </form>
-                )}
+          {/* ── 03 PASSWORD & SECURITY ─────────────────────── */}
+          <section aria-labelledby="pw-h" className="mt-16 md:mt-24">
+            <SectionHead no="03" title="Password & Security" id="pw-h" />
+            <form onSubmit={changePassword} className="mt-9 max-w-xl">
+              <div className="grid gap-7">
+                <div>
+                  <label htmlFor="ac-pw-current" className={labelCls}>
+                    Current Password
+                  </label>
+                  <div className="relative">
+                    <IconLock className="pointer-events-none absolute left-0 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
+                    <input
+                      id="ac-pw-current"
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className="uline"
+                      style={{ paddingLeft: 30 }}
+                      autoComplete="current-password"
+                      placeholder="Enter current password"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="ac-pw-new" className={labelCls}>
+                    New Password
+                  </label>
+                  <div className="relative">
+                    <IconLock className="pointer-events-none absolute left-0 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
+                    <input
+                      id="ac-pw-new"
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="uline"
+                      style={{ paddingLeft: 30 }}
+                      autoComplete="new-password"
+                      placeholder="Enter new password"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="ac-pw-confirm" className={labelCls}>
+                    Confirm New Password
+                  </label>
+                  <div className="relative">
+                    <IconLock className="pointer-events-none absolute left-0 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
+                    <input
+                      id="ac-pw-confirm"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="uline"
+                      style={{ paddingLeft: 30 }}
+                      autoComplete="new-password"
+                      placeholder="Confirm new password"
+                    />
+                  </div>
+                </div>
               </div>
-            </section>
-
-            {/* SECURITY (span 5) */}
-            <section
-              aria-labelledby="pw-h"
-              className="panel panel--pad acct-card acct-lift acct-rise lg:col-span-5"
-              style={{ animationDelay: "200ms" }}
-            >
-              <form onSubmit={changePassword}>
-                <CardHead
-                  icon={<IconShield className="h-5 w-5" />}
-                  title="Password & Security"
-                  sub="Keep your account safe and secure"
-                  id="pw-h"
-                />
-                <div className="mt-7 grid gap-5">
-                  <div>
-                    <label htmlFor="ac-pw-current" className={labelCls}>
-                      Current Password
-                    </label>
-                    <div className="relative">
-                      <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
-                      <input
-                        id="ac-pw-current"
-                        type="password"
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        className="input"
-                        style={{ paddingLeft: 44 }}
-                        autoComplete="current-password"
-                        placeholder="Enter current password"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label htmlFor="ac-pw-new" className={labelCls}>
-                      New Password
-                    </label>
-                    <div className="relative">
-                      <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
-                      <input
-                        id="ac-pw-new"
-                        type="password"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        className="input"
-                        style={{ paddingLeft: 44 }}
-                        autoComplete="new-password"
-                        placeholder="Enter new password"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label htmlFor="ac-pw-confirm" className={labelCls}>
-                      Confirm New Password
-                    </label>
-                    <div className="relative">
-                      <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
-                      <input
-                        id="ac-pw-confirm"
-                        type="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="input"
-                        style={{ paddingLeft: 44 }}
-                        autoComplete="new-password"
-                        placeholder="Confirm new password"
-                      />
-                    </div>
-                  </div>
-                </div>
-                {pwError && (
-                  <p className="mt-4 text-sm text-red-400" role="alert">
-                    {pwError}
-                  </p>
-                )}
-                {pwMessage && (
-                  <p className="mt-4 text-sm text-emerald-400" role="status">
-                    {pwMessage}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  disabled={pwSaving}
-                  className="btn btn--primary mt-6 w-full disabled:opacity-60"
-                >
-                  {pwSaving ? "Updating…" : "Update Password"}
-                  {!pwSaving && <IconArrow className="h-4 w-4" />}
-                </button>
-              </form>
-            </section>
-
-            {/* RECENT ORDERS (span 7) */}
-            <section
-              aria-labelledby="my-orders-h"
-              className="panel panel--pad acct-card acct-lift acct-rise lg:col-span-7"
-              style={{ animationDelay: "260ms" }}
-            >
-              <CardHead
-                icon={<IconBag className="h-5 w-5" />}
-                title="Recent Orders"
-                sub="Track and view your latest orders"
-                id="my-orders-h"
-              >
-                <Link href="/account/orders" className="btn btn--ghost btn--sm">
-                  View All Orders
-                  <IconArrow className="h-4 w-4" />
-                </Link>
-              </CardHead>
-              {recentOrders === null && <p className="mt-6 text-muted">Loading your orders…</p>}
-              {recentOrders !== null && recentOrders.length === 0 && (
-                <div className="mt-6 rounded-2xl border border-line px-6 py-8 text-center">
-                  <p className="font-semibold text-cream">No orders yet.</p>
-                  <p className="mt-2 text-sm text-muted">
-                    When you place an order it will appear here.
-                  </p>
-                  <Link href="/shop" className="btn btn--primary btn--sm mt-5">
-                    Start Shopping
-                  </Link>
-                </div>
+              {pwError && (
+                <p className="mt-5 text-sm text-red-400" role="alert">
+                  {pwError}
+                </p>
               )}
-              {recentOrders !== null && recentOrders.length > 0 && (
-                <ul className="mt-2">
-                  {recentOrders.map((order) => (
-                    <li
-                      key={order._id}
-                      className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line/60 py-4 last:border-0 last:pb-0"
+              {pwMessage && (
+                <p className="mt-5 text-sm text-emerald-400" role="status">
+                  {pwMessage}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={pwSaving}
+                className="btn btn--primary mt-8 disabled:opacity-60"
+              >
+                {pwSaving ? "Updating…" : "Update Password"}
+                {!pwSaving && <IconArrow className="arr h-4 w-4" />}
+              </button>
+            </form>
+          </section>
+
+          {/* ── 04 RECENT ORDERS ───────────────────────────── */}
+          <section aria-labelledby="my-orders-h" className="mt-16 md:mt-24">
+            <SectionHead no="04" title="Recent Orders" id="my-orders-h">
+              <Link href="/account/orders" className={linkCls}>
+                View All Orders
+                <IconArrow className="h-4 w-4" />
+              </Link>
+            </SectionHead>
+            {recentOrders === null && <p className="mt-8 text-muted">Loading your orders…</p>}
+            {recentOrders !== null && recentOrders.length === 0 && (
+              <div className="mt-9">
+                <p className="font-display text-[22px] font-semibold text-cream">No orders yet.</p>
+                <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">
+                  When you place an order it will appear here.
+                </p>
+                <Link href="/shop" className="btn btn--primary btn--sm mt-6">
+                  Start Shopping
+                </Link>
+              </div>
+            )}
+            {recentOrders !== null && recentOrders.length > 0 && (
+              <ul>
+                {recentOrders.map((order) => (
+                  <li
+                    key={order._id}
+                    className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line py-5"
+                  >
+                    {order.items[0]?.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={order.items[0].image}
+                        alt=""
+                        loading="lazy"
+                        className="h-14 w-14 flex-none rounded-[10px] object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-14 w-14 flex-none items-center justify-center rounded-[10px] bg-primary/15 font-display text-lg text-primary">
+                        {(order.items[0]?.name || order.orderNumber).charAt(0)}
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1 basis-44">
+                      <span className="block truncate font-display text-[17px] font-semibold text-cream">
+                        {order.orderNumber}
+                      </span>
+                      <span className="mt-0.5 block text-[13px] text-muted">
+                        {new Date(order.createdAt).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })}
+                        {" · "}
+                        {order.items.reduce((sum, item) => sum + item.quantity, 0)} item(s)
+                      </span>
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-2 text-[13px] font-semibold ${statusTextCls(order.status)}`}
                     >
-                      {order.items[0]?.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={order.items[0].image}
-                          alt=""
-                          loading="lazy"
-                          className="h-12 w-12 flex-none rounded-xl object-cover"
-                        />
-                      ) : (
-                        <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-primary/15 font-display text-lg text-primary">
-                          {(order.items[0]?.name || order.orderNumber).charAt(0)}
-                        </span>
-                      )}
-                      <span className="min-w-0 flex-1 basis-44">
-                        <span className="block truncate font-display font-semibold text-cream">
-                          {order.orderNumber}
-                        </span>
-                        <span className="mt-0.5 block text-xs text-muted">
-                          {new Date(order.createdAt).toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          })}
-                          {" · "}
-                          {order.items.reduce((sum, item) => sum + item.quantity, 0)} item(s)
-                        </span>
-                      </span>
-                      <span
-                        className={`acct-pill inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusPillCls(order.status)}`}
-                      >
-                        {order.status}
-                      </span>
-                      <span className="font-display font-semibold text-cream">
-                        {formatMoney(order.total, currency)}
-                      </span>
-                      <Link
-                        href={`/account/orders/${order._id}`}
-                        className="btn btn--ghost btn--sm"
-                      >
-                        View Details
-                        <IconArrow className="h-4 w-4" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+                      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" />
+                      {order.status}
+                    </span>
+                    <span className="font-display text-[17px] font-semibold text-cream">
+                      {formatMoney(order.total, currency)}
+                    </span>
+                    <Link href={`/account/orders/${order._id}`} className={linkCls}>
+                      View Details
+                      <IconArrow className="h-4 w-4" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-            {/* MY COLLECTION (span 5) */}
-            <section
-              aria-labelledby="my-collection-h"
-              className="panel panel--pad acct-card acct-lift acct-rise lg:col-span-5"
-              style={{ animationDelay: "320ms" }}
-            >
-              <CardHead
-                icon={<IconHeart className="h-5 w-5" />}
-                title="My Collection"
-                sub="Your favorite products"
-                id="my-collection-h"
-              >
-                <Link href="/wishlist" className="btn btn--ghost btn--sm">
-                  View All Collection
-                  <IconArrow className="h-4 w-4" />
+          {/* ── 05 MY COLLECTION ───────────────────────────── */}
+          <section aria-labelledby="my-collection-h" className="mt-16 md:mt-24">
+            <SectionHead no="05" title="My Collection" id="my-collection-h">
+              <Link href="/wishlist" className={linkCls}>
+                View All Collection
+                <IconArrow className="h-4 w-4" />
+              </Link>
+            </SectionHead>
+            {wishlist.length === 0 && (
+              <div className="mt-9">
+                <p className="font-display text-[22px] font-semibold text-cream">
+                  Your collection is empty.
+                </p>
+                <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">
+                  Products you save to your wishlist will appear here.
+                </p>
+                <Link href="/shop" className="btn btn--primary btn--sm mt-6">
+                  Browse Products
                 </Link>
-              </CardHead>
-              {wishlist.length === 0 && (
-                <div className="mt-6 rounded-2xl border border-line px-6 py-8 text-center">
-                  <p className="font-semibold text-cream">Your collection is empty.</p>
-                  <p className="mt-2 text-sm text-muted">
-                    Products you save to your wishlist will appear here.
-                  </p>
-                  <Link href="/shop" className="btn btn--primary btn--sm mt-5">
-                    Browse Products
-                  </Link>
-                </div>
-              )}
-              {wishlist.length > 0 && (
-                <div className="mt-6 grid grid-cols-2 gap-3">
-                  {wishlist.map((entry) => {
-                    const like: ProductLike = {
-                      _id: entry.productId,
-                      slug: entry.slug,
-                      name: entry.name,
-                      image: entry.image,
-                      price: entry.price,
-                      comparePrice: entry.comparePrice,
-                      stock: entry.stock,
-                    };
-                    return (
-                      <article
-                        key={entry.productId}
-                        className="acct-tile flex flex-col rounded-[20px] border border-line bg-ink-2/50 p-3"
+              </div>
+            )}
+            {wishlist.length > 0 && (
+              <div className="mt-9 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+                {wishlist.map((entry) => {
+                  const like: ProductLike = {
+                    _id: entry.productId,
+                    slug: entry.slug,
+                    name: entry.name,
+                    image: entry.image,
+                    price: entry.price,
+                    comparePrice: entry.comparePrice,
+                    stock: entry.stock,
+                  };
+                  return (
+                    <article key={entry.productId} className="group">
+                      <div className="relative overflow-hidden rounded-[14px]">
+                        <Link
+                          href={`/product/${entry.slug}`}
+                          className="relative block aspect-square"
+                          aria-label={entry.name}
+                        >
+                          {entry.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={entry.image}
+                              alt={entry.name}
+                              loading="lazy"
+                              className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                            />
+                          ) : (
+                            <span className="absolute inset-0 flex items-center justify-center bg-surface font-display text-4xl text-line">
+                              {entry.name.charAt(0)}
+                            </span>
+                          )}
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => toggleWishlist(like)}
+                          aria-label={`Remove ${entry.name} from your collection`}
+                          title="Remove from collection"
+                          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-primary backdrop-blur-sm transition hover:bg-primary hover:text-white"
+                        >
+                          <IconHeart className="h-[18px] w-[18px] fill-current" />
+                        </button>
+                      </div>
+                      <h3 className="mt-4 font-display text-[16px] font-medium leading-snug text-cream">
+                        <Link href={`/product/${entry.slug}`}>{entry.name}</Link>
+                      </h3>
+                      <p className="mt-1.5 font-display font-semibold text-cream">
+                        {formatMoney(entry.price, currency)}
+                        {entry.comparePrice && entry.comparePrice > entry.price && (
+                          <s className="ml-2 text-sm font-normal text-muted-2">
+                            {formatMoney(entry.comparePrice, currency)}
+                          </s>
+                        )}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => addToCart(like)}
+                        disabled={entry.stock <= 0}
+                        aria-label={`Add ${entry.name} to cart`}
+                        title={entry.stock <= 0 ? "Out of stock" : "Add to cart"}
+                        className={`${linkCls} mt-2.5 disabled:opacity-40`}
                       >
-                        <div className="relative overflow-hidden rounded-xl">
-                          <Link
-                            href={`/product/${entry.slug}`}
-                            className="relative block aspect-[4/3]"
-                            aria-label={entry.name}
-                          >
-                            {entry.image ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={entry.image}
-                                alt={entry.name}
-                                loading="lazy"
-                                className="absolute inset-0 h-full w-full object-cover"
-                              />
-                            ) : (
-                              <span className="absolute inset-0 flex items-center justify-center font-display text-4xl text-line">
-                                {entry.name.charAt(0)}
-                              </span>
-                            )}
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => toggleWishlist(like)}
-                            aria-label={`Remove ${entry.name} from your collection`}
-                            title="Remove from collection"
-                            className="acct-heart absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-ink-2 text-primary shadow-md transition hover:scale-105"
-                          >
-                            <IconHeart className="h-[18px] w-[18px] fill-current" />
-                          </button>
-                        </div>
-                        <h3 className="mt-3 font-display text-[15px] font-medium leading-snug text-cream">
-                          <Link href={`/product/${entry.slug}`}>{entry.name}</Link>
-                        </h3>
-                        <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
-                          <p className="font-display font-semibold text-cream">
-                            {formatMoney(entry.price, currency)}
-                            {entry.comparePrice && entry.comparePrice > entry.price && (
-                              <s className="ml-2 text-sm font-normal text-muted-2">
-                                {formatMoney(entry.comparePrice, currency)}
-                              </s>
-                            )}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => addToCart(like)}
-                            disabled={entry.stock <= 0}
-                            aria-label={`Add ${entry.name} to cart`}
-                            title={entry.stock <= 0 ? "Out of stock" : "Add to cart"}
-                            className="acct-addbtn flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary text-white shadow-md transition hover:bg-primary-dark disabled:opacity-40"
-                          >
-                            <IconBag className="h-[18px] w-[18px]" />
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-          </div>
+                        {entry.stock <= 0 ? "Out of Stock" : "Add to Cart"}
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
         </>
       )}
 

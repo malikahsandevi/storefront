@@ -3984,307 +3984,38 @@ a.tick__fact:hover {
 }
 
 
-/* ── Account page — "dark premium glow" reskin (2026-11-29) ─────
-   A visual-language layer over the round-11 /account structure,
-   scoped to .acct (the page root) so nothing else on the site
-   moves: aurora glows fixed behind the page, glass cards with a
-   gradient hairline, a mesh-washed hero with a glowing photo
-   zone, gradient stat numerals, glowing status dots and a
-   staggered entrance. Every colour derives from the admin
-   palette tokens; light mode translates the same language warm
-   (ivory glass, peach glows) instead of the flat gray panels. */
-.acct {
-  position: relative;
-  isolation: isolate;
-  --acct-amber: color-mix(in srgb, var(--sf-primary) 52%, #ffb340);
+/* ── Account page — editorial underline fields (2026-11-30) ────
+   The /account page's form language in its boxless editorial
+   design: no input boxes anywhere — a field is just text over a
+   1px hairline that warms to the palette primary on focus. Used
+   by the details edit form, the address book and the password
+   form on that page only. */
+.uline {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--sf-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 10px 0;
+  font-size: 15px;
+  color: var(--sf-text);
+  outline: none;
+  transition: border-color 0.25s ease;
 }
-/* Aurora glows + vignette, fixed behind the whole page. */
-.acct::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(940px 640px at 4% -10%, color-mix(in srgb, var(--sf-primary) 21%, transparent), transparent 62%),
-    radial-gradient(860px 660px at 100% 32%, color-mix(in srgb, var(--acct-amber) 13%, transparent), transparent 60%),
-    radial-gradient(130% 105% at 50% 0%, transparent 52%, rgb(0 0 0 / 0.38) 100%);
+.uline::placeholder {
+  color: var(--sf-muted-2);
 }
-:root[data-mode="light"] .acct::before {
-  background:
-    radial-gradient(900px 620px at 6% -8%, color-mix(in srgb, var(--sf-primary) 15%, transparent), transparent 62%),
-    radial-gradient(820px 640px at 98% 30%, color-mix(in srgb, var(--acct-amber) 15%, transparent), transparent 60%),
-    linear-gradient(180deg, color-mix(in srgb, var(--sf-primary) 5%, transparent), transparent 460px);
+.uline:focus,
+.uline:focus-visible {
+  border-bottom-color: var(--sf-primary);
+  outline: none;
 }
-
-/* Glass cards: translucent surface + blur, a gradient hairline
-   ring (masked ::before), deep soft shadow, top highlight. */
-.acct-card {
-  position: relative;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--sf-surface) 86%, transparent),
-    color-mix(in srgb, var(--sf-surface-2) 82%, transparent)
-  );
-  -webkit-backdrop-filter: blur(16px) saturate(1.25);
-  backdrop-filter: blur(16px) saturate(1.25);
-  border-color: color-mix(in srgb, var(--sf-text) 10%, transparent);
-  box-shadow:
-    0 30px 60px -30px rgb(0 0 0 / 0.55),
-    inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent);
+.uline:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
-.acct-card::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--sf-primary) 60%, transparent),
-    color-mix(in srgb, var(--sf-text) 10%, transparent) 38%,
-    transparent 62%,
-    color-mix(in srgb, var(--acct-amber) 32%, transparent)
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-}
-:root[data-mode="light"] .acct-card {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, #fffdf8 88%, transparent),
-    color-mix(in srgb, #fff6e9 85%, transparent)
-  );
-  border-color: color-mix(in srgb, var(--sf-primary) 16%, transparent);
-  box-shadow:
-    0 30px 55px -28px rgb(146 84 20 / 0.3),
-    inset 0 1px 0 #fff;
-}
-/* Hover lift for the bento cards (the hero keeps its box still —
-   the photo fill measures against it). */
-.acct-lift {
-  transition:
-    transform 0.45s var(--ease),
-    box-shadow 0.45s ease,
-    border-color 0.3s ease;
-}
-.acct-lift:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 38px 70px -30px rgb(0 0 0 / 0.6),
-    0 24px 44px -22px var(--sf-glow),
-    inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent);
-}
-:root[data-mode="light"] .acct-lift:hover {
-  box-shadow:
-    0 38px 65px -28px rgb(146 84 20 / 0.38),
-    0 22px 40px -20px var(--sf-glow),
-    inset 0 1px 0 #fff;
-}
-
-/* Hero: a gradient mesh wash over the glass, strongest at the
-   photo side. The fill layer (z-90, portaled into the hero)
-   still lands above the mesh, edge to edge. */
-.acct-hero {
-  background:
-    radial-gradient(720px 430px at 6% -12%, color-mix(in srgb, var(--sf-primary) 27%, transparent), transparent 62%),
-    radial-gradient(660px 470px at 103% 118%, color-mix(in srgb, var(--acct-amber) 17%, transparent), transparent 60%),
-    linear-gradient(160deg, color-mix(in srgb, var(--sf-surface) 88%, transparent), color-mix(in srgb, var(--sf-surface-2) 84%, transparent));
-}
-:root[data-mode="light"] .acct-hero {
-  background:
-    radial-gradient(720px 430px at 6% -12%, color-mix(in srgb, var(--sf-primary) 16%, transparent), transparent 62%),
-    radial-gradient(660px 470px at 103% 118%, color-mix(in srgb, var(--acct-amber) 13%, transparent), transparent 60%),
-    linear-gradient(160deg, color-mix(in srgb, #fffdf8 90%, transparent), color-mix(in srgb, #fff6e9 86%, transparent));
-}
-
-/* Greeting glow + the eyebrow's lit rule. */
-.acct-greet {
-  text-shadow: 0 0 38px color-mix(in srgb, var(--sf-primary) 32%, transparent);
-}
-:root[data-mode="light"] .acct-greet {
-  text-shadow: none;
-}
-.acct-eyebrow > span {
-  box-shadow: 0 0 12px var(--sf-glow);
-}
-
-/* Hero stats: large gradient numerals. */
-.acct-stat-num {
-  font-size: 34px;
-  background: linear-gradient(115deg, var(--sf-primary) 5%, var(--acct-amber) 95%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Card-head icon discs: gradient tint + glow. */
-.acct-icondisc {
-  background: linear-gradient(
-    140deg,
-    color-mix(in srgb, var(--sf-primary) 30%, transparent),
-    color-mix(in srgb, var(--acct-amber) 15%, transparent)
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
-    0 12px 24px -12px var(--sf-glow);
-  color: color-mix(in srgb, var(--sf-primary) 76%, var(--sf-text));
-}
-
-/* Buttons inside the account scope: richer primary glow. */
-.acct .btn--primary {
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.12),
-    0 18px 42px -12px var(--sf-glow),
-    0 0 26px -6px var(--sf-glow);
-}
-.acct .btn--ghost:hover {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--sf-primary) 60%, transparent),
-    0 10px 24px -14px var(--sf-glow);
-}
-
-/* Status pills: a small glowing dot before the label. */
-.acct-pill {
-  display: inline-flex;
-  align-items: center;
-}
-.acct-pill::before {
-  content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
-  margin-right: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 8px currentColor;
-}
-
-/* Photo zone: a soft primary aura behind it (::before) and a
-   gradient ring on its edge (::after) — the badges (z-10) and
-   the fill (z-90) stay above both. */
-.acct-zone::before {
-  content: "";
-  position: absolute;
-  inset: -26px;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--sf-primary) 30%, transparent), transparent 70%);
-  filter: blur(16px);
-}
-.acct-zone::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 20px;
-  padding: 1.5px;
-  pointer-events: none;
-  background: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--sf-primary) 75%, transparent),
-    color-mix(in srgb, var(--acct-amber) 45%, transparent) 55%,
-    color-mix(in srgb, var(--sf-primary) 25%, transparent)
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-}
-/* The zone's round badges (camera / eye): deeper glass + a
-   primary glow on hover. */
-.acct-badge {
-  box-shadow:
-    0 12px 26px -10px rgb(0 0 0 / 0.65),
-    inset 0 0 0 1px rgb(255 255 255 / 0.14);
-}
-.acct-badge:hover {
-  box-shadow:
-    0 12px 26px -10px rgb(0 0 0 / 0.65),
-    0 0 22px -4px var(--sf-glow),
-    inset 0 0 0 1px color-mix(in srgb, var(--sf-primary) 55%, transparent);
-}
-
-/* Collection tiles: glass, hover lift, image zoom, a bottom
-   scrim behind the price row, glassy heart, glowing add button. */
-.acct-tile {
-  position: relative;
-  background: color-mix(in srgb, var(--sf-surface) 55%, transparent);
-  transition:
-    transform 0.45s var(--ease),
-    box-shadow 0.45s ease,
-    border-color 0.3s ease;
-}
-:root[data-mode="light"] .acct-tile {
-  background: color-mix(in srgb, #fffdf8 72%, transparent);
-}
-.acct-tile::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 48%;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--sf-bg) 42%, transparent));
-}
-.acct-tile > * {
-  position: relative;
-  z-index: 1;
-}
-.acct-tile:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--sf-primary) 45%, var(--sf-line));
-  box-shadow:
-    0 26px 46px -22px rgb(0 0 0 / 0.55),
-    0 18px 36px -18px var(--sf-glow);
-}
-.acct-tile img {
-  transition: transform 0.9s var(--ease);
-}
-.acct-tile:hover img {
-  transform: scale(1.07);
-}
-.acct-heart {
-  background: color-mix(in srgb, var(--sf-bg) 55%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  border-color: color-mix(in srgb, var(--sf-primary) 38%, var(--sf-line));
-  box-shadow: 0 10px 22px -10px rgb(0 0 0 / 0.55);
-}
-.acct-addbtn {
-  background: var(--grad-btn);
-  box-shadow: 0 12px 26px -10px var(--sf-glow);
-}
-.acct-addbtn:hover {
-  background: var(--grad-btn);
-  filter: brightness(1.07);
-}
-
-/* Entrance: a gentle fade + rise, staggered by inline delay.
-   Backwards fill only — once landed, hover transforms own the
-   transform again. Reduced motion gets no movement at all. */
-@keyframes acct-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .acct-rise {
-    animation: acct-rise 0.7s var(--ease) backwards;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .acct-rise {
-    animation: none;
+@media (max-width: 749px) {
+  .uline {
+    font-size: 16px;
   }
 }
