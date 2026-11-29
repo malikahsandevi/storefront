@@ -1129,7 +1129,7 @@ export default function AccountPage() {
                   className="mt-8 border-t border-line pt-6"
                 >
                   <h3 className="font-display text-[17px] font-semibold text-cream">Password</h3>
-                  <div className="mt-4 grid gap-5">
+                  <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
                       <label htmlFor="ac-pw-current" className={labelCls}>
                         Current Password
