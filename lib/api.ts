@@ -178,6 +178,18 @@ export interface CustomerProfile {
   wishlist: CatalogProduct[];
 }
 
+/** One of the signed-in customer's own reviews (every status),
+ *  shaped by GET /api/storefront/me/reviews. */
+export interface MyReview {
+  _id: string;
+  rating: number;
+  title: string;
+  content: string;
+  status: string;
+  createdAt: string;
+  product: { name: string; slug: string; image: string };
+}
+
 export interface MyOrder {
   _id: string;
   orderNumber: string;

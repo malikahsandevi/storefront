@@ -38,34 +38,33 @@ interface FillState {
   host: HTMLElement;
 }
 
-/** The profile band's PHOTO (editorial /account structure,
- *  2026-11-30): a large rectangle filling the band's left
- *  column — the customer's photo full-bleed (cover) when there
- *  is a loadable one; their initials as art on a primary-tinted
- *  field when there is not (a stored placeholder value,
- *  "default-avatar.png", or a failed load must never paint the
- *  browser's broken-image glyph — same fallback contract as
- *  ReviewAvatar). Flat imagery, no glow, no ring: the photo is
- *  editorial content on the open page, not a card.
+/** The profile PHOTO (Block 1's left section, Ahsan's block
+ *  spec 2026-11-30): a large rectangle filling the section's
+ *  photo box — the customer's photo full-bleed (cover) when
+ *  there is a loadable one; their initials as art on a
+ *  primary-tinted field when there is not (a stored placeholder
+ *  value, "default-avatar.png", or a failed load must never
+ *  paint the browser's broken-image glyph — same fallback
+ *  contract as ReviewAvatar).
  *
  *  The EYE badge on the photo opens the fill view (Ahsan's fill
- *  idea, 2026-11-28, at band scale in the editorial structure):
- *  the band's other content fades out (the page does that via
- *  onFillChange) while the photo morphs out of its column to
- *  fill THE ENTIRE PROFILE BAND — the band's content box (photo
- *  column + info column) — cover-fit. The cross at the band's
- *  top-right (or Escape) morphs it back into the column and the
- *  band's content fades back in.
+ *  idea, 2026-11-28): the section's action row fades out (the
+ *  page does that via onFillChange) while the photo morphs out
+ *  of its box to fill THE ENTIRE LEFT SECTION ([data-profile-
+ *  card]) — cover-fit. The cross at the section's top-right (or
+ *  Escape) morphs it back into the box and the actions fade
+ *  back in. The details section beside it is never covered.
  *
- *  The fill layer is portaled into the band itself and
- *  positioned in the band's own coordinate space — no sticky, no
- *  fixed, no viewport-derived size, no scroll lock. The page
- *  scrolls normally and the filled band scrolls with it, like
- *  any other part of the page. And the landed fill is FLUID:
- *  sized by calc() percentages of the band (100% + its borders),
- *  so it has no fixed size of its own and tracks the band's box
- *  exactly. Closing re-measures the photo's then-current box, so
- *  the morph back starts from the true size even after a resize. */
+ *  The fill layer is portaled into the section itself and
+ *  positioned in the section's own coordinate space — no
+ *  sticky, no fixed, no viewport-derived size, no scroll lock.
+ *  The page scrolls normally and the filled section scrolls
+ *  with it, like any other part of the page. And the landed
+ *  fill is FLUID: sized by calc() percentages of the section
+ *  (100% + its borders), so it has no fixed size of its own and
+ *  tracks the section's box exactly. Closing re-measures the
+ *  photo's then-current box, so the morph back starts from the
+ *  true size even after a resize. */
 export default function AccountAvatar({
   name,
   avatar,
