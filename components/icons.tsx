@@ -178,3 +178,21 @@ export function IconChat({ className }: P) {
     </svg>
   );
 }
+
+export function IconCamera({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4 8h2.6l2-2.5h6.8L17.4 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+      <circle cx="12" cy="13" r="3.2" />
+    </svg>
+  );
+}
+
+export function IconLock({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+    </svg>
+  );
+}

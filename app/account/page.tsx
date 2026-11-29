@@ -14,7 +14,18 @@ import {
 import { useShop, type ProductLike } from "@/lib/store";
 import AccountAvatar from "@/components/AccountAvatar";
 import ImageCropper from "@/components/ImageCropper";
-import { IconBag, IconBox, IconHeart, IconTruck } from "@/components/icons";
+import {
+  IconArrow,
+  IconBag,
+  IconBox,
+  IconCamera,
+  IconCheck,
+  IconHeart,
+  IconLock,
+  IconShield,
+  IconTruck,
+  IconUser,
+} from "@/components/icons";
 
 const emptyAddress: CustomerAddress = {
   street: "", city: "", state: "", zipCode: "", country: "Pakistan", isDefault: false,
@@ -22,39 +33,88 @@ const emptyAddress: CustomerAddress = {
 
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
+/** The reference design's form language: a small semibold label
+ *  above a soft-filled rounded input (the house .input). */
+const labelCls = "mb-2 block text-[13px] font-semibold text-cream";
+
 function Detail({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-2">{label}</p>
-      <p className="mt-1.5 font-medium leading-snug text-cream">{value}</p>
+      <p className="text-[13px] font-semibold text-muted">{label}</p>
+      <p className="mt-1 font-medium leading-snug text-cream">{value}</p>
     </div>
   );
 }
 
-/** My Account — the profile page in the layout Ahsan picked
- *  (2026-11-28), living since 2026-11-29 inside ONE SHEET (a
- *  single panel, sections divided by hairlines). The sheet's
- *  TOP ZONE was redesigned the same evening at his pick: the
- *  left column holds the profile block as its own sub-surface
- *  (exactly as tall as its content — it no longer stretches to
- *  match the details side) with the quick links as a compact
- *  vertical list under it, and "Account & other details" sits
- *  in the right column; below the top zone come recent orders
- *  as "My Orders", the wishlist as "My Collection", and the
- *  password form. Editing happens INLINE in the details card (Ahsan's
- *  follow-up order): Edit Profile swaps the details grid for a
- *  labelled form in the same card (recreated 2026-11-29 — every
- *  field labelled, first/last side by side, email a locked input,
- *  member-since/orders as one quiet info row), and Manage
- *  Addresses expands the address book inside the same card as
- *  mini-rows with per-address edit forms — no popups on this page.
- *  The eye on the photo fills the profile CARD it lives in (and
- *  only that card — Ahsan's final word, 2026-11-29: back to how it
- *  was first built). The password
- *  form is unchanged, and the sign-in guard behaves exactly as
- *  before. */
+/** Card header in the reference's language: a soft primary-tint
+ *  icon disc, a display title with a quiet subtitle under it, and
+ *  the card's actions at the far right. */
+function CardHead({
+  icon,
+  title,
+  sub,
+  id,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  sub: string;
+  id: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-primary/15 text-primary">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <h2 id={id} className="font-display text-xl font-semibold text-cream">
+          {title}
+        </h2>
+        <p className="mt-0.5 text-sm text-muted">{sub}</p>
+      </div>
+      {children && <div className="ml-auto flex flex-wrap gap-2.5">{children}</div>}
+    </div>
+  );
+}
+
+/** Order status as the reference's soft-tinted pill: the palette
+ *  primary for anything in flight, semantic tints for the two
+ *  terminal families (delivered / cancelled-refunded). */
+function statusPillCls(status: string) {
+  const s = status.toLowerCase();
+  if (s.includes("deliver") || s.includes("complete")) return "bg-emerald-400/15 text-emerald-500";
+  if (s.includes("cancel") || s.includes("refund") || s.includes("fail"))
+    return "bg-red-400/10 text-red-400";
+  return "bg-primary/15 text-primary";
+}
+
+/** My Account — rebuilt 2026-11-29 to Ahsan's reference design
+ *  ("mujhy pasand hai isko ap lagwo"): a hero band (big "My
+ *  Account" heading, subtitle, an abstract primary-tint blob —
+ *  no stock imagery), quick links as soft pills, then separate
+ *  cards in the reference's order and language: "Account
+ *  Details" (profile column with camera badge | details),
+ *  "Password & Security", "Recent Orders" as a table, and "My
+ *  Collection" as product tiles. Colours come from the theme
+ *  tokens (the reference's green is var(--sf-primary) here; its
+ *  cream is the theme's panel/input surfaces) — nothing is
+ *  hardcoded, both modes follow the admin palette.
+ *
+ *  Everything functional is the page Ahsan already had: the
+ *  avatar's eye fills the profile block it lives in (and only
+ *  that block), Change Photo runs the 1:1 cropper, editing is
+ *  INLINE (Edit Profile swaps the details grid for a labelled
+ *  form in the same card; the address book expands below it as
+ *  mini-rows with per-address forms — same PUT /me draft model,
+ *  no popups), the password form posts to its own endpoint, and
+ *  the sign-in guard behaves exactly as before. Nothing from
+ *  the reference that this system does not have was invented:
+ *  no membership pill, no verified badge, no country-flag phone
+ *  dropdown, no log-out-everywhere checkbox. */
 export default function AccountPage() {
-  const { user, ready, logout, expireSession, openAuth, wishlist, toggleWishlist } = useShop();
+  const { user, ready, logout, expireSession, openAuth, wishlist, toggleWishlist, addToCart } =
+    useShop();
   const router = useRouter();
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [orders, setOrders] = useState<MyOrder[] | null>(null);
@@ -65,9 +125,9 @@ export default function AccountPage() {
   // cropped square ever uploads.
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
-  // True while the profile photo fills its card (eye view): the
-  // card's own details fade out/in in sync with the morph. Nothing
-  // else on the page is touched.
+  // True while the profile photo fills its block (eye view): the
+  // block's own details fade out/in in sync with the morph.
+  // Nothing else on the page is touched.
   const [cardFill, setCardFill] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoMessage, setPhotoMessage] = useState("");
@@ -87,7 +147,7 @@ export default function AccountPage() {
   // Which draft address is open in its edit form (null = all rows
   // collapsed to their mini-row summaries).
   const [addrEditing, setAddrEditing] = useState<number | null>(null);
-  // Password form (unchanged from the previous page)
+  // Password form (its own endpoint, as before)
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -354,23 +414,56 @@ export default function AccountPage() {
 
   const recentOrders = orders ? orders.slice(0, 5) : null;
 
+  const quickLinks = [
+    { href: "/track-order", label: "Track Order", icon: <IconTruck className="h-5 w-5" /> },
+    { href: "/account/orders", label: "My Orders", icon: <IconBox className="h-5 w-5" /> },
+    { href: "/wishlist", label: "Wishlist", icon: <IconHeart className="h-5 w-5" /> },
+    { href: "/shop", label: "Continue Shopping", icon: <IconBag className="h-5 w-5" /> },
+  ];
+
   return (
-    <div className="wrap py-12 md:py-16">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="h1-page">Profile</h1>
-          <p className="mt-2 text-sm text-muted">View and manage your account details.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            logout();
-            router.push("/");
-          }}
-          className="btn btn--ghost btn--sm"
+    <div className="wrap py-10 md:py-14">
+      {/* ── HERO BAND ──────────────────────────────────────── */}
+      <div className="relative overflow-hidden">
+        {/* Decorative element: an abstract organic blob in the
+            palette primary's tints — the reference's plant photo
+            translated into the theme, no stock imagery. */}
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 md:-right-8 md:h-96 md:w-96"
+          viewBox="0 0 200 200"
         >
-          Sign Out
-        </button>
+          <path
+            fill="color-mix(in srgb, var(--sf-primary) 16%, transparent)"
+            transform="translate(100 100)"
+            d="M42.7,-62.9C55.9,-52.1,67.6,-40.4,73.3,-26.4C79,-12.4,78.7,3.9,73.6,17.6C68.5,31.3,58.6,42.4,45.9,51.5C33.2,60.6,17.7,67.7,1.9,66.1C-13.9,64.5,-29.9,54.2,-43.5,42.7C-57.1,31.2,-68.3,18.5,-71.9,3.4C-75.5,-11.7,-71.5,-29.2,-62.3,-42.1C-53.1,-55,-38.7,-63.3,-23.9,-67.9C-9.1,-72.5,6.1,-73.4,20.3,-70.6C34.5,-67.8,42.7,-62.9,42.7,-62.9Z"
+          />
+          <path
+            fill="color-mix(in srgb, var(--sf-primary) 30%, transparent)"
+            transform="translate(118 92) scale(0.55)"
+            d="M42.7,-62.9C55.9,-52.1,67.6,-40.4,73.3,-26.4C79,-12.4,78.7,3.9,73.6,17.6C68.5,31.3,58.6,42.4,45.9,51.5C33.2,60.6,17.7,67.7,1.9,66.1C-13.9,64.5,-29.9,54.2,-43.5,42.7C-57.1,31.2,-68.3,18.5,-71.9,3.4C-75.5,-11.7,-71.5,-29.2,-62.3,-42.1C-53.1,-55,-38.7,-63.3,-23.9,-67.9C-9.1,-72.5,6.1,-73.4,20.3,-70.6C34.5,-67.8,42.7,-62.9,42.7,-62.9Z"
+          />
+          <circle cx="168" cy="150" r="26" fill="color-mix(in srgb, var(--sf-primary) 22%, transparent)" />
+        </svg>
+        <div className="relative flex flex-wrap items-start justify-between gap-4 pb-2 pt-2">
+          <div>
+            <h1 className="font-display text-[42px] font-bold leading-[1.05] text-cream md:text-6xl">
+              My Account
+            </h1>
+            <p className="mt-3 text-muted">Manage your account details, orders and preferences.</p>
+            <span aria-hidden className="mt-4 block h-1 w-14 rounded-full bg-primary" />
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              router.push("/");
+            }}
+            className="btn btn--ghost btn--sm relative"
+          >
+            Sign Out
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -387,480 +480,536 @@ export default function AccountPage() {
       {!profile && !error && <p className="mt-10 text-muted">Loading your profile…</p>}
 
       {profile && (
-        <div className="panel panel--pad mt-8">
-          {/* ── ONE SHEET (Ahsan's new idea, 2026-11-29: "sara
-              karo ui sara set karo new idea lagwo"): the whole
-              page is ONE panel; every section lives inside it,
-              divided by hairlines — no scattered cards floating
-              on the page background. ─────────────────────────── */}
-          {/* ── Top zone (redesigned 2026-11-29, Ahsan's pick:
-              "Sirf upar wala hisa (profile + details) dobara
-              design karo"): two columns that are NOT glued to
-              equal height. LEFT column: the profile block as its
-              own defined sub-surface (inset tone, hairline
-              border, radius) — exactly as tall as its content,
-              however long the details side grows — with the
-              quick links as a compact vertical list under it.
-              RIGHT: the details, across the vertical hairline
-              (a horizontal one when stacked). ──────────────── */}
-          <div className="grid lg:grid-cols-5">
-            <div className="lg:col-span-2 lg:pr-[26px]">
+        <>
+          {/* ── QUICK LINKS: a slim row of soft pills ──────── */}
+          <nav className="mt-8" aria-label="Account shortcuts">
+            <ul className="flex flex-wrap gap-3">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="flex items-center gap-3 rounded-full border border-line bg-[color-mix(in_srgb,var(--sf-text)_4%,transparent)] py-2 pl-2 pr-5 transition hover:border-primary/50"
+                  >
+                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
+                      {link.icon}
+                    </span>
+                    <span className="font-display text-sm font-medium text-cream">{link.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* ── ACCOUNT DETAILS ────────────────────────────── */}
+          <div className="panel panel--pad mt-6" data-account-card>
+            <CardHead
+              icon={<IconUser className="h-5 w-5" />}
+              title="Account Details"
+              sub="Update your personal information"
+              id="details-h"
+            >
+              {editing ? (
+                <>
+                  <button type="button" onClick={cancelEdit} className="btn btn--ghost btn--sm">
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    form="profile-form"
+                    disabled={editSaving}
+                    className="btn btn--primary btn--sm disabled:opacity-60"
+                  >
+                    {editSaving ? "Saving…" : "Save Changes"}
+                    {!editSaving && <IconCheck className="h-4 w-4" />}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" onClick={startEdit} className="btn btn--ghost btn--sm">
+                    Edit Profile
+                  </button>
+                  <button type="button" onClick={toggleAddresses} className="btn btn--ghost btn--sm">
+                    {addrExpanded ? "Close Addresses" : "Manage Addresses"}
+                  </button>
+                </>
+              )}
+            </CardHead>
+
+            <div className="mt-7 grid items-start gap-6 lg:grid-cols-[300px_1fr] lg:gap-8">
+              {/* LEFT: the profile column — the photo's block.
+                  The eye fills THIS block (and only this block);
+                  the camera badge at the disc's bottom-right
+                  opens the same change-photo crop flow. */}
               <section
                 data-profile-card
-                className="relative flex flex-col items-center rounded-[var(--radius)] border border-line bg-ink-2 p-[26px] text-center"
                 aria-label="Your profile"
+                className="relative flex flex-col items-center rounded-[var(--radius)] bg-[color-mix(in_srgb,var(--sf-primary)_7%,transparent)] px-6 py-7 text-center"
               >
-              <AccountAvatar name={fullName} avatar={profile.avatar} onFillChange={setCardFill} />
-              <input
-                ref={photoInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={onPhotoPicked}
-                className="hidden"
-                aria-label="Choose a new profile photo"
-              />
-              {/* Everything else on the card: fades out while the
-                  photo fills the card, back in as it returns. Only
-                  this card is affected — the rest of the page stays
-                  fully visible and usable. */}
-              <div
-                aria-hidden={cardFill}
-                className="flex w-full flex-col items-center transition-opacity duration-300"
-                style={{ opacity: cardFill ? 0 : 1, pointerEvents: cardFill ? "none" : "auto" }}
-              >
-                <h2 className="mt-5 font-display text-2xl font-semibold text-cream">{fullName}</h2>
-                <p className="mt-3 text-sm text-muted">Member since {memberSince}</p>
-                <button
-                  type="button"
-                  disabled={photoBusy}
-                  onClick={() => photoInputRef.current?.click()}
-                  className="btn btn--ghost btn--sm mt-6 disabled:opacity-60"
-                >
-                  {photoBusy ? "Uploading…" : "Change Photo"}
-                </button>
-                {photoMessage && (
-                  <p className="mt-3 text-sm text-emerald-400" role="status">
-                    {photoMessage}
-                  </p>
-                )}
-                {photoError && (
-                  <p className="mt-3 text-sm text-primary" role="alert">
-                    {photoError}
-                  </p>
-                )}
-              </div>
-              </section>
-
-              {/* ── Quick links: moved up into this column from
-                  their old full-width band below the top zone —
-                  a compact vertical list of icon + label rows
-                  with hairlines between, same 4 destinations. ── */}
-              <nav className="mt-[26px]" aria-label="Account shortcuts">
-                <ul className="divide-y divide-line">
-                  <li>
-                    <Link
-                      href="/track-order"
-                      className="flex items-center gap-3.5 rounded-xl px-3 py-3 transition hover:bg-ink-2"
-                    >
-                      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
-                        <IconTruck className="h-5 w-5" />
-                      </span>
-                      <span className="font-display font-medium text-cream">Track Order</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/account/orders"
-                      className="flex items-center gap-3.5 rounded-xl px-3 py-3 transition hover:bg-ink-2"
-                    >
-                      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
-                        <IconBox className="h-5 w-5" />
-                      </span>
-                      <span className="font-display font-medium text-cream">My Orders</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/wishlist"
-                      className="flex items-center gap-3.5 rounded-xl px-3 py-3 transition hover:bg-ink-2"
-                    >
-                      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
-                        <IconHeart className="h-5 w-5" />
-                      </span>
-                      <span className="font-display font-medium text-cream">Wishlist</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/shop"
-                      className="flex items-center gap-3.5 rounded-xl px-3 py-3 transition hover:bg-ink-2"
-                    >
-                      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
-                        <IconBag className="h-5 w-5" />
-                      </span>
-                      <span className="font-display font-medium text-cream">Continue Shopping</span>
-                    </Link>
-                  </li>
-                </ul>
-              </nav>
-            </div>
-
-            <section
-              className="mt-[26px] border-t border-line pt-[26px] lg:col-span-3 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-[26px] lg:pt-0"
-              aria-labelledby="details-h"
-            >
-              {/* Editing is INLINE (Ahsan's order): Edit Profile
-                  swaps the grid for a labelled form in this same
-                  card — no popup anywhere on this page. */}
-              <form onSubmit={saveProfile}>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 id="details-h" className="font-display text-xl font-medium text-cream">
-                    Account &amp; other details
-                  </h2>
-                  <div className="flex flex-wrap gap-2.5">
-                    {editing ? (
-                      <>
-                        <button type="button" onClick={cancelEdit} className="btn btn--ghost btn--sm">
-                          Cancel
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={editSaving}
-                          className="btn btn--primary btn--sm disabled:opacity-60"
-                        >
-                          {editSaving ? "Saving…" : "Save Changes"}
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button type="button" onClick={startEdit} className="btn btn--ghost btn--sm">
-                          Edit Profile
-                        </button>
-                        <button type="button" onClick={toggleAddresses} className="btn btn--ghost btn--sm">
-                          {addrExpanded ? "Close Addresses" : "Manage Addresses"}
-                        </button>
-                      </>
-                    )}
-                  </div>
+                <div className="relative">
+                  <AccountAvatar name={fullName} avatar={profile.avatar} onFillChange={setCardFill} />
+                  <button
+                    type="button"
+                    aria-label="Change photo"
+                    title="Change photo"
+                    disabled={photoBusy}
+                    onClick={() => photoInputRef.current?.click()}
+                    className="absolute z-10 flex h-[34px] w-[34px] items-center justify-center rounded-full border border-line bg-ink-2 text-cream shadow-lg transition hover:text-primary disabled:opacity-60"
+                    style={{
+                      left: "76%",
+                      top: "94%",
+                      transform: "translate(-50%, -50%)",
+                      visibility: cardFill ? "hidden" : "visible",
+                    }}
+                  >
+                    <IconCamera className="h-4 w-4" />
+                  </button>
                 </div>
-                {editing ? (
-                  <>
-                    {/* Edit mode is a real FORM (the recreate Ahsan
-                        asked for, 2026-11-29): every field carries
-                        its own label, first/last name sit side by
-                        side, email is a locked input in the same box
-                        shape, and the two facts that cannot change
-                        (member since, orders placed) drop to one
-                        quiet info row — no half-form, half-text
-                        card. Same .flabel/.input look as checkout
-                        and the auth popup. */}
-                    <div className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-                      <div>
-                        <label className="flabel" htmlFor="ac-first">
-                          First name
-                        </label>
-                        <input
-                          id="ac-first"
-                          value={draftFirst}
-                          onChange={(e) => setDraftFirst(e.target.value)}
-                          className="input"
-                          autoComplete="given-name"
-                        />
-                      </div>
-                      <div>
-                        <label className="flabel" htmlFor="ac-last">
-                          Last name
-                        </label>
-                        <input
-                          id="ac-last"
-                          value={draftLast}
-                          onChange={(e) => setDraftLast(e.target.value)}
-                          className="input"
-                          autoComplete="family-name"
-                        />
-                      </div>
-                      <div>
-                        <label className="flabel" htmlFor="ac-phone">
-                          Phone
-                        </label>
-                        <input
-                          id="ac-phone"
-                          value={draftPhone}
-                          onChange={(e) => setDraftPhone(e.target.value)}
-                          className="input"
-                          autoComplete="tel"
-                        />
-                      </div>
-                      <div>
-                        <label className="flabel" htmlFor="ac-email">
-                          Email
-                        </label>
-                        <input
-                          id="ac-email"
-                          value={profile.email}
-                          disabled
-                          className="input cursor-not-allowed opacity-60"
-                        />
-                        <p className="mt-2 text-xs text-muted-2">
-                          Your email is your sign-in and cannot be changed here.
-                        </p>
-                      </div>
-                    </div>
-                    <p className="mt-6 text-xs text-muted-2">
-                      Member since {memberSinceFull}
-                      {" · "}
-                      {orders === null
-                        ? "Orders placed —"
-                        : `${orders.length} order${orders.length === 1 ? "" : "s"} placed`}
-                    </p>
-                  </>
-                ) : (
-                  <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-                    <Detail label="Full name" value={fullName} />
-                    <Detail label="Email" value={profile.email} />
-                    <Detail label="Phone" value={profile.phone || "Not set"} />
-                    <Detail
-                      label="Default address"
-                      value={
-                        defaultAddress
-                          ? `${defaultAddress.street}, ${defaultAddress.city}, ${defaultAddress.country}`
-                          : "Not set"
-                      }
-                    />
-                    <Detail label="Member since" value={memberSinceFull} />
-                    <Detail
-                      label="Orders placed"
-                      value={orders === null ? "—" : String(orders.length)}
-                    />
-                  </div>
-                )}
-                {editing && editError && (
-                  <p className="mt-4 text-sm text-primary" role="alert">
-                    {editError}
-                  </p>
-                )}
-              </form>
-
-              {/* The address book, expanded INLINE in the same card
-                  below a divider (recreated with the edit form,
-                  2026-11-29): saved addresses read as tidy
-                  mini-rows — summary, Default badge, Edit / Set as
-                  default / Remove — and Edit (or Add) opens that
-                  one address in the same labelled two-column form
-                  as before. Drafts stay drafts until the book's
-                  Save; Cancel/Close discards them, exactly as the
-                  book has always behaved. Rows and forms carry NO
-                  background of their own (recreate, 2026-11-29):
-                  they sit directly on the card's surface with only
-                  a hairline border — the old bg-ink-2 slab read as
-                  a white box pasted onto the card in light mode. */}
-              {addrExpanded && (
-                <form
-                  onSubmit={saveAddresses}
-                  className="mt-8 border-t border-line pt-6"
-                  aria-label="Address book"
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={onPhotoPicked}
+                  className="hidden"
+                  aria-label="Choose a new profile photo"
+                />
+                {/* Everything else in the block: fades out while
+                    the photo fills the block, back in as it
+                    returns. Only this block is affected. */}
+                <div
+                  aria-hidden={cardFill}
+                  className="flex w-full flex-col items-center transition-opacity duration-300"
+                  style={{ opacity: cardFill ? 0 : 1, pointerEvents: cardFill ? "none" : "auto" }}
                 >
-                  <h3 className="font-display text-lg font-medium text-cream">Addresses</h3>
-                  {draftAddresses.length === 0 && (
-                    <p className="mt-4 text-sm text-muted">
-                      No saved addresses yet — add one to check out faster.
+                  <h2 className="mt-5 font-display text-2xl font-semibold text-cream">{fullName}</h2>
+                  <p className="mt-2 text-sm text-muted">Member since {memberSince}</p>
+                  <button
+                    type="button"
+                    disabled={photoBusy}
+                    onClick={() => photoInputRef.current?.click()}
+                    className="btn btn--ghost btn--sm mt-5 disabled:opacity-60"
+                  >
+                    {photoBusy ? "Uploading…" : "Change Photo"}
+                  </button>
+                  {photoMessage && (
+                    <p className="mt-3 text-sm text-emerald-400" role="status">
+                      {photoMessage}
                     </p>
                   )}
-                  <div className="mt-4 space-y-3">
-                    {draftAddresses.map((address, i) =>
-                      addrEditing === i ? (
-                        <fieldset key={i} className="rounded-2xl border border-line p-5">
-                          <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="sm:col-span-2">
-                              <label className="flabel" htmlFor={`addr-${i}-street`}>
-                                Street address
-                              </label>
-                              <input
-                                id={`addr-${i}-street`}
-                                value={address.street}
-                                onChange={(e) => updateDraftAddress(i, { street: e.target.value })}
-                                className="input"
-                              />
+                  {photoError && (
+                    <p className="mt-3 text-sm text-primary" role="alert">
+                      {photoError}
+                    </p>
+                  )}
+                </div>
+              </section>
+
+              {/* RIGHT: details — view grid, or the inline edit
+                  form, with the address book below. Editing is
+                  INLINE (Ahsan's order): no popup on this page. */}
+              <section aria-labelledby="details-h" data-details-col>
+                <form id="profile-form" onSubmit={saveProfile}>
+                  {editing ? (
+                    <>
+                      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                        <div>
+                          <label className={labelCls} htmlFor="ac-first">
+                            First name
+                          </label>
+                          <input
+                            id="ac-first"
+                            value={draftFirst}
+                            onChange={(e) => setDraftFirst(e.target.value)}
+                            className="input"
+                            autoComplete="given-name"
+                          />
+                        </div>
+                        <div>
+                          <label className={labelCls} htmlFor="ac-last">
+                            Last name
+                          </label>
+                          <input
+                            id="ac-last"
+                            value={draftLast}
+                            onChange={(e) => setDraftLast(e.target.value)}
+                            className="input"
+                            autoComplete="family-name"
+                          />
+                        </div>
+                        <div>
+                          <label className={labelCls} htmlFor="ac-phone">
+                            Phone
+                          </label>
+                          <input
+                            id="ac-phone"
+                            value={draftPhone}
+                            onChange={(e) => setDraftPhone(e.target.value)}
+                            className="input"
+                            autoComplete="tel"
+                          />
+                        </div>
+                        <div>
+                          <label className={labelCls} htmlFor="ac-email">
+                            Email
+                          </label>
+                          <input
+                            id="ac-email"
+                            value={profile.email}
+                            disabled
+                            className="input cursor-not-allowed opacity-60"
+                          />
+                          <p className="mt-2 text-xs text-muted-2">
+                            Your email is your sign-in and cannot be changed here.
+                          </p>
+                        </div>
+                      </div>
+                      <p className="mt-6 text-xs text-muted-2">
+                        Member since {memberSinceFull}
+                        {" · "}
+                        {orders === null
+                          ? "Orders placed —"
+                          : `${orders.length} order${orders.length === 1 ? "" : "s"} placed`}
+                      </p>
+                    </>
+                  ) : (
+                    <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
+                      <Detail label="Full name" value={fullName} />
+                      <Detail label="Email" value={profile.email} />
+                      <Detail label="Phone" value={profile.phone || "Not set"} />
+                      <Detail
+                        label="Default address"
+                        value={
+                          defaultAddress
+                            ? `${defaultAddress.street}, ${defaultAddress.city}, ${defaultAddress.country}`
+                            : "Not set"
+                        }
+                      />
+                      <Detail label="Member since" value={memberSinceFull} />
+                      <Detail
+                        label="Orders placed"
+                        value={orders === null ? "—" : String(orders.length)}
+                      />
+                    </div>
+                  )}
+                  {editing && editError && (
+                    <p className="mt-4 text-sm text-primary" role="alert">
+                      {editError}
+                    </p>
+                  )}
+                </form>
+
+                {/* The address book, expanded INLINE below the
+                    details (mini-rows with per-address edit forms;
+                    drafts stay drafts until the book's Save). Rows
+                    and forms carry NO background of their own —
+                    they sit on the card's surface with only a
+                    hairline border. */}
+                {addrExpanded && (
+                  <form
+                    onSubmit={saveAddresses}
+                    className="mt-8 border-t border-line pt-6"
+                    aria-label="Address book"
+                  >
+                    <h3 className="font-display text-lg font-medium text-cream">Addresses</h3>
+                    {draftAddresses.length === 0 && (
+                      <p className="mt-4 text-sm text-muted">
+                        No saved addresses yet — add one to check out faster.
+                      </p>
+                    )}
+                    <div className="mt-4 space-y-3">
+                      {draftAddresses.map((address, i) =>
+                        addrEditing === i ? (
+                          <fieldset key={i} className="rounded-2xl border border-line p-5">
+                            <div className="grid gap-4 sm:grid-cols-2">
+                              <div className="sm:col-span-2">
+                                <label className={labelCls} htmlFor={`addr-${i}-street`}>
+                                  Street address
+                                </label>
+                                <input
+                                  id={`addr-${i}-street`}
+                                  value={address.street}
+                                  onChange={(e) => updateDraftAddress(i, { street: e.target.value })}
+                                  className="input"
+                                />
+                              </div>
+                              <div>
+                                <label className={labelCls} htmlFor={`addr-${i}-city`}>
+                                  City
+                                </label>
+                                <input
+                                  id={`addr-${i}-city`}
+                                  value={address.city}
+                                  onChange={(e) => updateDraftAddress(i, { city: e.target.value })}
+                                  className="input"
+                                />
+                              </div>
+                              <div>
+                                <label className={labelCls} htmlFor={`addr-${i}-state`}>
+                                  State / Province
+                                </label>
+                                <input
+                                  id={`addr-${i}-state`}
+                                  value={address.state}
+                                  onChange={(e) => updateDraftAddress(i, { state: e.target.value })}
+                                  className="input"
+                                />
+                              </div>
+                              <div>
+                                <label className={labelCls} htmlFor={`addr-${i}-zip`}>
+                                  ZIP / Postal code
+                                </label>
+                                <input
+                                  id={`addr-${i}-zip`}
+                                  value={address.zipCode}
+                                  onChange={(e) => updateDraftAddress(i, { zipCode: e.target.value })}
+                                  className="input"
+                                />
+                              </div>
+                              <div>
+                                <label className={labelCls} htmlFor={`addr-${i}-country`}>
+                                  Country
+                                </label>
+                                <input
+                                  id={`addr-${i}-country`}
+                                  value={address.country}
+                                  onChange={(e) => updateDraftAddress(i, { country: e.target.value })}
+                                  className="input"
+                                />
+                              </div>
                             </div>
-                            <div>
-                              <label className="flabel" htmlFor={`addr-${i}-city`}>
-                                City
+                            <div className="mt-4 flex items-center justify-between">
+                              <label className="flex items-center gap-2 text-sm text-muted">
+                                <input
+                                  type="checkbox"
+                                  checked={address.isDefault}
+                                  onChange={(e) =>
+                                    setDraftAddresses((prev) =>
+                                      prev.map((a, j) => ({
+                                        ...a,
+                                        isDefault: e.target.checked ? j === i : a.isDefault && j !== i,
+                                      })),
+                                    )
+                                  }
+                                  className="chk"
+                                />
+                                Default address
                               </label>
-                              <input
-                                id={`addr-${i}-city`}
-                                value={address.city}
-                                onChange={(e) => updateDraftAddress(i, { city: e.target.value })}
-                                className="input"
-                              />
+                              <span className="flex items-center gap-4">
+                                <button
+                                  type="button"
+                                  onClick={() => removeDraftAddress(i)}
+                                  className="text-sm text-muted-2 transition hover:text-primary"
+                                >
+                                  Remove
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setAddrEditing(null)}
+                                  className="btn btn--ghost btn--sm"
+                                >
+                                  Done
+                                </button>
+                              </span>
                             </div>
-                            <div>
-                              <label className="flabel" htmlFor={`addr-${i}-state`}>
-                                State / Province
-                              </label>
-                              <input
-                                id={`addr-${i}-state`}
-                                value={address.state}
-                                onChange={(e) => updateDraftAddress(i, { state: e.target.value })}
-                                className="input"
-                              />
+                          </fieldset>
+                        ) : (
+                          <div
+                            key={i}
+                            className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line px-5 py-4"
+                          >
+                            <div className="min-w-0 flex-1 basis-52">
+                              <p className="font-medium leading-snug text-cream">
+                                {address.street || "New address"}
+                              </p>
+                              <p className="mt-0.5 text-sm text-muted">
+                                {[address.city, address.state].filter(Boolean).join(", ")}
+                                {address.zipCode ? ` ${address.zipCode}` : ""}
+                                {address.country ? ` · ${address.country}` : ""}
+                              </p>
                             </div>
-                            <div>
-                              <label className="flabel" htmlFor={`addr-${i}-zip`}>
-                                ZIP / Postal code
-                              </label>
-                              <input
-                                id={`addr-${i}-zip`}
-                                value={address.zipCode}
-                                onChange={(e) => updateDraftAddress(i, { zipCode: e.target.value })}
-                                className="input"
-                              />
-                            </div>
-                            <div>
-                              <label className="flabel" htmlFor={`addr-${i}-country`}>
-                                Country
-                              </label>
-                              <input
-                                id={`addr-${i}-country`}
-                                value={address.country}
-                                onChange={(e) => updateDraftAddress(i, { country: e.target.value })}
-                                className="input"
-                              />
-                            </div>
-                          </div>
-                          <div className="mt-4 flex items-center justify-between">
-                            <label className="flex items-center gap-2 text-sm text-muted">
-                              <input
-                                type="checkbox"
-                                checked={address.isDefault}
-                                onChange={(e) =>
-                                  setDraftAddresses((prev) =>
-                                    prev.map((a, j) => ({
-                                      ...a,
-                                      isDefault: e.target.checked ? j === i : a.isDefault && j !== i,
-                                    })),
-                                  )
-                                }
-                                className="chk"
-                              />
-                              Default address
-                            </label>
-                            <span className="flex items-center gap-4">
+                            {address.isDefault && (
+                              <span className="rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary">
+                                Default
+                              </span>
+                            )}
+                            <div className="flex flex-wrap items-center gap-2">
+                              {!address.isDefault && (
+                                <button
+                                  type="button"
+                                  onClick={() => setDefaultAddress(i)}
+                                  className="btn btn--ghost btn--sm"
+                                >
+                                  Set as default
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setAddrEditing(i)}
+                                className="btn btn--ghost btn--sm"
+                              >
+                                Edit
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => removeDraftAddress(i)}
-                                className="text-sm text-muted-2 transition hover:text-primary"
+                                className="px-1 text-sm text-muted-2 transition hover:text-primary"
                               >
                                 Remove
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => setAddrEditing(null)}
-                                className="btn btn--ghost btn--sm"
-                              >
-                                Done
-                              </button>
-                            </span>
+                            </div>
                           </div>
-                        </fieldset>
-                      ) : (
-                        <div
-                          key={i}
-                          className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line px-5 py-4"
-                        >
-                          <div className="min-w-0 flex-1 basis-52">
-                            <p className="font-medium leading-snug text-cream">
-                              {address.street || "New address"}
-                            </p>
-                            <p className="mt-0.5 text-sm text-muted">
-                              {[address.city, address.state].filter(Boolean).join(", ")}
-                              {address.zipCode ? ` ${address.zipCode}` : ""}
-                              {address.country ? ` · ${address.country}` : ""}
-                            </p>
-                          </div>
-                          {address.isDefault && (
-                            <span className="rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary">
-                              Default
-                            </span>
-                          )}
-                          <div className="flex flex-wrap items-center gap-2">
-                            {!address.isDefault && (
-                              <button
-                                type="button"
-                                onClick={() => setDefaultAddress(i)}
-                                className="btn btn--ghost btn--sm"
-                              >
-                                Set as default
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => setAddrEditing(i)}
-                              className="btn btn--ghost btn--sm"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => removeDraftAddress(i)}
-                              className="px-1 text-sm text-muted-2 transition hover:text-primary"
-                            >
-                              Remove
-                            </button>
-                          </div>
-                        </div>
-                      ),
+                        ),
+                      )}
+                    </div>
+                    {addrError && (
+                      <p className="mt-4 text-sm text-primary" role="alert">
+                        {addrError}
+                      </p>
                     )}
-                  </div>
-                  {addrError && (
-                    <p className="mt-4 text-sm text-primary" role="alert">
-                      {addrError}
-                    </p>
-                  )}
-                  <div className="mt-5 flex flex-wrap gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAddrEditing(draftAddresses.length);
-                        setDraftAddresses((prev) => [...prev, { ...emptyAddress }]);
-                      }}
-                      className="btn btn--ghost"
-                    >
-                      + Add Address
-                    </button>
-                    <span className="flex-1" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAddrExpanded(false);
-                        setAddrEditing(null);
-                      }}
-                      className="btn btn--ghost"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={addrSaving}
-                      className="btn btn--primary disabled:opacity-60"
-                    >
-                      {addrSaving ? "Saving…" : "Save Changes"}
-                    </button>
-                  </div>
-                </form>
-              )}
-            </section>
+                    <div className="mt-5 flex flex-wrap gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAddrEditing(draftAddresses.length);
+                          setDraftAddresses((prev) => [...prev, { ...emptyAddress }]);
+                        }}
+                        className="btn btn--ghost"
+                      >
+                        + Add Address
+                      </button>
+                      <span className="flex-1" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAddrExpanded(false);
+                          setAddrEditing(null);
+                        }}
+                        className="btn btn--ghost"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={addrSaving}
+                        className="btn btn--primary disabled:opacity-60"
+                      >
+                        {addrSaving ? "Saving…" : "Save Changes"}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </section>
+            </div>
           </div>
 
-          {/* ── My Orders ────────────────────────────────────── */}
-          <section className="mt-[26px] border-t border-line pt-[26px]" aria-labelledby="my-orders-h">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 id="my-orders-h" className="font-display text-2xl font-semibold text-cream">
-                My Orders
-              </h2>
+          {/* ── PASSWORD & SECURITY ────────────────────────── */}
+          <div className="panel panel--pad mt-6">
+            <form onSubmit={changePassword}>
+              <section aria-labelledby="pw-h">
+                <div className="grid items-center gap-6 lg:grid-cols-[290px_1fr] lg:gap-10">
+                  <div className="flex items-center gap-4">
+                    <span className="flex h-16 w-16 flex-none items-center justify-center rounded-[26px] bg-primary/15 text-primary">
+                      <IconShield className="h-8 w-8" />
+                    </span>
+                    <div>
+                      <h2 id="pw-h" className="font-display text-xl font-semibold text-cream">
+                        Password &amp; Security
+                      </h2>
+                      <p className="mt-0.5 text-sm text-muted">Keep your account safe and secure</p>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      <div>
+                        <label htmlFor="ac-pw-current" className={labelCls}>
+                          Current Password
+                        </label>
+                        <div className="relative">
+                          <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
+                          <input
+                            id="ac-pw-current"
+                            type="password"
+                            value={currentPassword}
+                            onChange={(e) => setCurrentPassword(e.target.value)}
+                            className="input" style={{ paddingLeft: 44 }}
+                            autoComplete="current-password"
+                            placeholder="Enter current password"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label htmlFor="ac-pw-new" className={labelCls}>
+                          New Password
+                        </label>
+                        <div className="relative">
+                          <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
+                          <input
+                            id="ac-pw-new"
+                            type="password"
+                            value={newPassword}
+                            onChange={(e) => setNewPassword(e.target.value)}
+                            className="input" style={{ paddingLeft: 44 }}
+                            autoComplete="new-password"
+                            placeholder="Enter new password"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label htmlFor="ac-pw-confirm" className={labelCls}>
+                          Confirm New Password
+                        </label>
+                        <div className="relative">
+                          <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
+                          <input
+                            id="ac-pw-confirm"
+                            type="password"
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            className="input" style={{ paddingLeft: 44 }}
+                            autoComplete="new-password"
+                            placeholder="Confirm new password"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    {pwError && (
+                      <p className="mt-4 text-sm text-primary" role="alert">
+                        {pwError}
+                      </p>
+                    )}
+                    {pwMessage && (
+                      <p className="mt-4 text-sm text-emerald-400" role="status">
+                        {pwMessage}
+                      </p>
+                    )}
+                    <div className="mt-5 flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={pwSaving}
+                        className="btn btn--primary disabled:opacity-60"
+                      >
+                        {pwSaving ? "Updating…" : "Update Password"}
+                        {!pwSaving && <IconArrow className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </form>
+          </div>
+
+          {/* ── RECENT ORDERS ──────────────────────────────── */}
+          <section className="panel panel--pad mt-6" aria-labelledby="my-orders-h">
+            <CardHead
+              icon={<IconBag className="h-5 w-5" />}
+              title="Recent Orders"
+              sub="Track and view your latest orders"
+              id="my-orders-h"
+            >
               <Link href="/account/orders" className="btn btn--ghost btn--sm">
-                View all
+                View All Orders
+                <IconArrow className="h-4 w-4" />
               </Link>
-            </div>
+            </CardHead>
             {recentOrders === null && <p className="mt-6 text-muted">Loading your orders…</p>}
             {recentOrders !== null && recentOrders.length === 0 && (
               <div className="mt-6 rounded-2xl border border-line px-6 py-8 text-center">
@@ -874,67 +1023,92 @@ export default function AccountPage() {
               </div>
             )}
             {recentOrders !== null && recentOrders.length > 0 && (
-              <ul className="mt-6 space-y-4">
-                {recentOrders.map((order) => (
-                  <li key={order._id}>
-                    <Link
-                      href={`/account/orders/${order._id}`}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-6 py-5 transition hover:border-primary/50"
-                    >
-                      <span className="flex min-w-0 items-center gap-4">
-                        {order.items[0]?.image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={order.items[0].image}
-                            alt=""
-                            loading="lazy"
-                            className="h-12 w-12 flex-none rounded-xl object-cover"
-                          />
-                        ) : (
-                          <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-primary/15 font-display text-lg text-primary">
-                            {(order.items[0]?.name || order.orderNumber).charAt(0)}
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[660px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-2">
+                      <th className="py-3 pr-4">Order #</th>
+                      <th className="py-3 pr-4">Date</th>
+                      <th className="py-3 pr-4">Status</th>
+                      <th className="py-3 pr-4">Total</th>
+                      <th className="py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentOrders.map((order) => (
+                      <tr key={order._id} className="border-b border-line/60 last:border-0">
+                        <td className="py-4 pr-4">
+                          <span className="flex min-w-0 items-center gap-3">
+                            {order.items[0]?.image ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={order.items[0].image}
+                                alt=""
+                                loading="lazy"
+                                className="h-11 w-11 flex-none rounded-xl object-cover"
+                              />
+                            ) : (
+                              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-primary/15 font-display text-base text-primary">
+                                {(order.items[0]?.name || order.orderNumber).charAt(0)}
+                              </span>
+                            )}
+                            <span className="min-w-0">
+                              <span className="block font-display font-semibold text-cream">
+                                {order.orderNumber}
+                              </span>
+                              <span className="text-xs text-muted">
+                                {order.items.reduce((sum, item) => sum + item.quantity, 0)} item(s)
+                              </span>
+                            </span>
                           </span>
-                        )}
-                        <span className="min-w-0">
-                          <span className="block font-display text-lg font-medium text-cream">
-                            {order.orderNumber}
+                        </td>
+                        <td className="whitespace-nowrap py-4 pr-4 text-sm text-muted">
+                          {new Date(order.createdAt).toLocaleDateString("en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </td>
+                        <td className="py-4 pr-4">
+                          <span
+                            className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusPillCls(order.status)}`}
+                          >
+                            {order.status}
                           </span>
-                          <span className="text-sm text-muted">
-                            {new Date(order.createdAt).toLocaleDateString("en-US", {
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            })}
-                            {" · "}
-                            {order.items.reduce((sum, item) => sum + item.quantity, 0)} item(s)
-                          </span>
-                        </span>
-                      </span>
-                      <span className="flex items-center gap-3.5">
-                        <span className="rounded-full border border-line bg-ink-2 px-3 py-1 font-display text-xs font-semibold uppercase tracking-wide text-muted">
-                          {order.status}
-                        </span>
-                        <span className="font-display text-lg font-semibold text-cream">
+                        </td>
+                        <td className="whitespace-nowrap py-4 pr-4 font-display font-semibold text-cream">
                           {formatMoney(order.total, currency)}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                        </td>
+                        <td className="py-4 text-right">
+                          <Link
+                            href={`/account/orders/${order._id}`}
+                            className="btn btn--ghost btn--sm"
+                          >
+                            View Details
+                            <IconArrow className="h-4 w-4" />
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </section>
 
-          {/* ── My Collection (wishlist) ─────────────────────── */}
-          <section className="mt-[26px] border-t border-line pt-[26px]" aria-labelledby="my-collection-h">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 id="my-collection-h" className="font-display text-2xl font-semibold text-cream">
-                My Collection
-              </h2>
+          {/* ── MY COLLECTION (wishlist) ───────────────────── */}
+          <section className="panel panel--pad mt-6" aria-labelledby="my-collection-h">
+            <CardHead
+              icon={<IconHeart className="h-5 w-5" />}
+              title="My Collection"
+              sub="Your favorite products"
+              id="my-collection-h"
+            >
               <Link href="/wishlist" className="btn btn--ghost btn--sm">
-                View all
+                View All Collection
+                <IconArrow className="h-4 w-4" />
               </Link>
-            </div>
+            </CardHead>
             {wishlist.length === 0 && (
               <div className="mt-6 rounded-2xl border border-line px-6 py-8 text-center">
                 <p className="font-semibold text-cream">Your collection is empty.</p>
@@ -947,7 +1121,7 @@ export default function AccountPage() {
               </div>
             )}
             {wishlist.length > 0 && (
-              <div className="mt-6 grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-[18px] lg:grid-cols-4">
                 {wishlist.map((entry) => {
                   const like: ProductLike = {
                     _id: entry.productId,
@@ -959,50 +1133,62 @@ export default function AccountPage() {
                     stock: entry.stock,
                   };
                   return (
-                    <article key={entry.productId} className="card group">
-                      <div className="card__media">
+                    <article
+                      key={entry.productId}
+                      className="flex flex-col rounded-[18px] border border-line bg-[color-mix(in_srgb,var(--sf-text)_3%,transparent)] p-3"
+                    >
+                      <div className="relative overflow-hidden rounded-xl">
                         <Link
                           href={`/product/${entry.slug}`}
-                          className="absolute inset-0 block"
+                          className="relative block aspect-[4/3]"
                           aria-label={entry.name}
                         >
                           {entry.image ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={entry.image} alt={entry.name} loading="lazy" />
+                            <img
+                              src={entry.image}
+                              alt={entry.name}
+                              loading="lazy"
+                              className="absolute inset-0 h-full w-full object-cover"
+                            />
                           ) : (
-                            <span className="flex h-full w-full items-center justify-center font-display text-4xl text-line">
+                            <span className="absolute inset-0 flex items-center justify-center font-display text-4xl text-line">
                               {entry.name.charAt(0)}
                             </span>
                           )}
                         </Link>
+                        <button
+                          type="button"
+                          onClick={() => toggleWishlist(like)}
+                          aria-label={`Remove ${entry.name} from your collection`}
+                          title="Remove from collection"
+                          className="absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-ink-2 text-primary shadow-md transition hover:scale-105"
+                        >
+                          <IconHeart className="h-[18px] w-[18px] fill-current" />
+                        </button>
                       </div>
-                      <div className="card__body">
-                        <h3 className="card__name">
-                          <Link href={`/product/${entry.slug}`}>{entry.name}</Link>
-                        </h3>
-                        <div className="card__foot">
-                          <p className="card__price">
-                            {formatMoney(entry.price, currency)}
-                            {entry.comparePrice && entry.comparePrice > entry.price && (
-                              <s>{formatMoney(entry.comparePrice, currency)}</s>
-                            )}
-                          </p>
-                        </div>
-                        <div className="flex gap-2">
-                          <Link
-                            href={`/product/${entry.slug}`}
-                            className="btn btn--ghost btn--sm flex-1"
-                          >
-                            View
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => toggleWishlist(like)}
-                            className="btn btn--ghost btn--sm flex-1"
-                          >
-                            Remove
-                          </button>
-                        </div>
+                      <h3 className="mt-3 font-display text-[15px] font-medium leading-snug text-cream">
+                        <Link href={`/product/${entry.slug}`}>{entry.name}</Link>
+                      </h3>
+                      <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
+                        <p className="font-display font-semibold text-cream">
+                          {formatMoney(entry.price, currency)}
+                          {entry.comparePrice && entry.comparePrice > entry.price && (
+                            <s className="ml-2 text-sm font-normal text-muted-2">
+                              {formatMoney(entry.comparePrice, currency)}
+                            </s>
+                          )}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => addToCart(like)}
+                          disabled={entry.stock <= 0}
+                          aria-label={`Add ${entry.name} to cart`}
+                          title={entry.stock <= 0 ? "Out of stock" : "Add to cart"}
+                          className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary text-white shadow-md transition hover:bg-primary-dark disabled:opacity-40"
+                        >
+                          <IconBag className="h-[18px] w-[18px]" />
+                        </button>
                       </div>
                     </article>
                   );
@@ -1010,78 +1196,7 @@ export default function AccountPage() {
               </div>
             )}
           </section>
-
-          {/* ── Security: the change-password form as the
-              sheet's last section, under its own hairline ──── */}
-          <form
-            onSubmit={changePassword}
-            className="mt-[26px] border-t border-line pt-[26px]"
-          >
-            <section aria-labelledby="pw-h">
-              <h2 id="pw-h" className="font-display text-xl font-medium text-cream">
-                Password
-              </h2>
-              <div className="mt-5 grid gap-4 sm:grid-cols-3">
-                <div>
-                  <label htmlFor="ac-pw-current" className="flabel">
-                    Current password
-                  </label>
-                  <input
-                    id="ac-pw-current"
-                    type="password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="input"
-                    autoComplete="current-password"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="ac-pw-new" className="flabel">
-                    New password
-                  </label>
-                  <input
-                    id="ac-pw-new"
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="input"
-                    autoComplete="new-password"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="ac-pw-confirm" className="flabel">
-                    Confirm new password
-                  </label>
-                  <input
-                    id="ac-pw-confirm"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="input"
-                    autoComplete="new-password"
-                  />
-                </div>
-              </div>
-              {pwError && (
-                <p className="mt-4 text-sm text-primary" role="alert">
-                  {pwError}
-                </p>
-              )}
-              {pwMessage && (
-                <p className="mt-4 text-sm text-emerald-400" role="status">
-                  {pwMessage}
-                </p>
-              )}
-              <button
-                type="submit"
-                disabled={pwSaving}
-                className="btn btn--primary mt-5 disabled:opacity-60"
-              >
-                {pwSaving ? "Changing…" : "Change Password"}
-              </button>
-            </section>
-          </form>
-        </div>
+        </>
       )}
 
       {/* ── Photo cropper (1:1 only) ─────────────────────────── */}
