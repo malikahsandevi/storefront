@@ -264,14 +264,16 @@ export default function AccountAvatar({
   const fluidActive = Boolean(fill && landed && fill.stage === "to" && !fill.closing);
 
   return (
-    <div ref={zoneRef} data-photo-zone className="absolute inset-0">
+    <div ref={zoneRef} data-photo-zone className="acct-zone absolute inset-0">
       {!usable ? (
         <span
           aria-hidden
-          className="absolute inset-0 flex items-center justify-center rounded-[20px] ring-1 ring-line"
+          className="absolute inset-0 flex items-center justify-center rounded-[20px]"
           style={{
             background:
-              "linear-gradient(140deg, color-mix(in srgb, var(--sf-primary) 34%, var(--sf-surface)) 0%, color-mix(in srgb, var(--sf-secondary) 26%, var(--sf-surface)) 58%, var(--sf-surface-2) 100%)",
+              "linear-gradient(140deg, color-mix(in srgb, var(--sf-primary) 48%, var(--sf-surface)) 0%, color-mix(in srgb, var(--sf-primary) 22%, var(--sf-secondary)) 55%, var(--sf-surface-2) 100%)",
+            boxShadow:
+              "0 26px 60px -18px var(--sf-glow), inset 0 0 0 1px color-mix(in srgb, var(--sf-primary) 35%, transparent)",
           }}
         >
           <span
@@ -279,6 +281,7 @@ export default function AccountAvatar({
             style={{
               fontSize: 72,
               color: "color-mix(in srgb, var(--sf-primary) 82%, var(--sf-text))",
+              textShadow: "0 0 26px color-mix(in srgb, var(--sf-primary) 45%, transparent)",
             }}
           >
             {initials || "?"}
@@ -293,8 +296,12 @@ export default function AccountAvatar({
             alt=""
             loading="lazy"
             onError={() => setFailed(true)}
-            className="absolute inset-0 h-full w-full rounded-[20px] object-cover ring-1 ring-line"
-            style={{ visibility: fill ? "hidden" : "visible" }}
+            className="absolute inset-0 h-full w-full rounded-[20px] object-cover"
+            style={{
+              visibility: fill ? "hidden" : "visible",
+              boxShadow:
+                "0 26px 60px -18px var(--sf-glow), 0 0 0 1px color-mix(in srgb, var(--sf-primary) 42%, transparent)",
+            }}
           />
           {/* Eye badge on the photo zone: opens the hero fill. */}
           <button
@@ -302,7 +309,7 @@ export default function AccountAvatar({
             onClick={openFill}
             aria-label="View profile photo"
             title="View photo"
-            className="absolute bottom-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white shadow-lg backdrop-blur-sm transition hover:bg-primary"
+            className="acct-badge absolute bottom-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white shadow-lg backdrop-blur-sm transition hover:bg-primary"
             style={{ visibility: fill ? "hidden" : "visible" }}
           >
             <IconEye className="h-5 w-5" />

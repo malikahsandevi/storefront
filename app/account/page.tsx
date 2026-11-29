@@ -67,7 +67,7 @@ function CardHead({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-primary/15 text-primary">
+      <span className="acct-icondisc flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-primary/15 text-primary">
         {icon}
       </span>
       <div className="min-w-0">
@@ -447,7 +447,7 @@ export default function AccountPage() {
   ];
 
   return (
-    <div className="wrap py-10 md:py-14">
+    <div className="acct wrap py-10 md:py-14">
       {error && (
         <p className="text-sm text-red-400" role="alert">
           {error}
@@ -464,14 +464,14 @@ export default function AccountPage() {
       {profile && (
         <>
           {/* ── HEADER ROW ─────────────────────────────────── */}
-          <header>
+          <header className="acct-rise">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-2">
+                <p className="acct-eyebrow flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-2">
                   <span aria-hidden className="h-px w-8 bg-primary" />
                   My Account
                 </p>
-                <h1 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-tight text-cream md:text-5xl">
+                <h1 className="acct-greet mt-3 font-display text-5xl font-bold leading-[1.02] tracking-tight text-cream md:text-6xl">
                   Hello, {firstName}
                 </h1>
               </div>
@@ -507,7 +507,8 @@ export default function AccountPage() {
           <section
             data-profile-card
             aria-label="Your profile"
-            className="panel relative mt-8 p-5 md:p-7"
+            className="panel acct-card acct-hero acct-rise relative mt-8 p-5 md:p-7"
+            style={{ animationDelay: "70ms" }}
           >
             <div className="grid gap-6 lg:grid-cols-[minmax(0,400px)_1fr] lg:gap-9">
               {/* LEFT: the photo zone. The eye on it fills the
@@ -521,7 +522,7 @@ export default function AccountPage() {
                   title="Change photo"
                   disabled={photoBusy}
                   onClick={() => photoInputRef.current?.click()}
-                  className="absolute bottom-3 left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white shadow-lg backdrop-blur-sm transition hover:bg-primary disabled:opacity-60"
+                  className="acct-badge absolute bottom-3 left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white shadow-lg backdrop-blur-sm transition hover:bg-primary disabled:opacity-60"
                   style={{ visibility: heroFill ? "hidden" : "visible" }}
                 >
                   <IconCamera className="h-[18px] w-[18px]" />
@@ -543,7 +544,7 @@ export default function AccountPage() {
                 className="flex flex-col justify-center transition-opacity duration-300"
                 style={{ opacity: heroFill ? 0 : 1, pointerEvents: heroFill ? "none" : "auto" }}
               >
-                <h2 className="font-display text-3xl font-semibold leading-tight text-cream md:text-4xl">
+                <h2 className="font-display text-4xl font-bold leading-tight text-cream md:text-5xl">
                   {fullName}
                 </h2>
                 <p className="mt-2 text-[15px] text-muted">{profile.email}</p>
@@ -552,7 +553,7 @@ export default function AccountPage() {
                 <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-5">
                   {heroStats.map((stat) => (
                     <div key={stat.label}>
-                      <dd className="font-display text-[28px] font-semibold leading-none text-cream">
+                      <dd className="acct-stat-num font-display font-semibold leading-none">
                         {stat.value}
                       </dd>
                       <dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-2">
@@ -596,7 +597,8 @@ export default function AccountPage() {
               ref={detailsRef}
               data-account-card
               aria-labelledby="details-h"
-              className="panel panel--pad scroll-mt-28 lg:col-span-7"
+              className="panel panel--pad acct-card acct-lift acct-rise scroll-mt-28 lg:col-span-7"
+              style={{ animationDelay: "140ms" }}
             >
               <CardHead
                 icon={<IconUser className="h-5 w-5" />}
@@ -930,7 +932,11 @@ export default function AccountPage() {
             </section>
 
             {/* SECURITY (span 5) */}
-            <section aria-labelledby="pw-h" className="panel panel--pad lg:col-span-5">
+            <section
+              aria-labelledby="pw-h"
+              className="panel panel--pad acct-card acct-lift acct-rise lg:col-span-5"
+              style={{ animationDelay: "200ms" }}
+            >
               <form onSubmit={changePassword}>
                 <CardHead
                   icon={<IconShield className="h-5 w-5" />}
@@ -1016,7 +1022,11 @@ export default function AccountPage() {
             </section>
 
             {/* RECENT ORDERS (span 7) */}
-            <section aria-labelledby="my-orders-h" className="panel panel--pad lg:col-span-7">
+            <section
+              aria-labelledby="my-orders-h"
+              className="panel panel--pad acct-card acct-lift acct-rise lg:col-span-7"
+              style={{ animationDelay: "260ms" }}
+            >
               <CardHead
                 icon={<IconBag className="h-5 w-5" />}
                 title="Recent Orders"
@@ -1075,7 +1085,7 @@ export default function AccountPage() {
                         </span>
                       </span>
                       <span
-                        className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusPillCls(order.status)}`}
+                        className={`acct-pill inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusPillCls(order.status)}`}
                       >
                         {order.status}
                       </span>
@@ -1096,7 +1106,11 @@ export default function AccountPage() {
             </section>
 
             {/* MY COLLECTION (span 5) */}
-            <section aria-labelledby="my-collection-h" className="panel panel--pad lg:col-span-5">
+            <section
+              aria-labelledby="my-collection-h"
+              className="panel panel--pad acct-card acct-lift acct-rise lg:col-span-5"
+              style={{ animationDelay: "320ms" }}
+            >
               <CardHead
                 icon={<IconHeart className="h-5 w-5" />}
                 title="My Collection"
@@ -1134,7 +1148,7 @@ export default function AccountPage() {
                     return (
                       <article
                         key={entry.productId}
-                        className="flex flex-col rounded-[20px] border border-line bg-ink-2/50 p-3"
+                        className="acct-tile flex flex-col rounded-[20px] border border-line bg-ink-2/50 p-3"
                       >
                         <div className="relative overflow-hidden rounded-xl">
                           <Link
@@ -1161,7 +1175,7 @@ export default function AccountPage() {
                             onClick={() => toggleWishlist(like)}
                             aria-label={`Remove ${entry.name} from your collection`}
                             title="Remove from collection"
-                            className="absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-ink-2 text-primary shadow-md transition hover:scale-105"
+                            className="acct-heart absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-ink-2 text-primary shadow-md transition hover:scale-105"
                           >
                             <IconHeart className="h-[18px] w-[18px] fill-current" />
                           </button>
@@ -1184,7 +1198,7 @@ export default function AccountPage() {
                             disabled={entry.stock <= 0}
                             aria-label={`Add ${entry.name} to cart`}
                             title={entry.stock <= 0 ? "Out of stock" : "Add to cart"}
-                            className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary text-white shadow-md transition hover:bg-primary-dark disabled:opacity-40"
+                            className="acct-addbtn flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary text-white shadow-md transition hover:bg-primary-dark disabled:opacity-40"
                           >
                             <IconBag className="h-[18px] w-[18px]" />
                           </button>
