@@ -36,9 +36,12 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
  *  other details" card, a quick-links band, recent orders as
  *  "My Orders", the wishlist as "My Collection", and the password
  *  form below. Editing happens INLINE in the details card (Ahsan's
- *  follow-up order): Edit Profile turns the grid's fields into
- *  inputs right where they sit, and Manage Addresses expands the
- *  address book inside the same card — no popups on this page.
+ *  follow-up order): Edit Profile swaps the details grid for a
+ *  labelled form in the same card (recreated 2026-11-29 — every
+ *  field labelled, first/last side by side, email a locked input,
+ *  member-since/orders as one quiet info row), and Manage
+ *  Addresses expands the address book inside the same card as
+ *  mini-rows with per-address edit forms — no popups on this page.
  *  The eye on the photo fills the profile CARD it lives in (and
  *  only that card — Ahsan's final word, 2026-11-29: back to how it
  *  was first built). The password
@@ -75,6 +78,9 @@ export default function AccountPage() {
   const [draftAddresses, setDraftAddresses] = useState<CustomerAddress[]>([]);
   const [addrError, setAddrError] = useState("");
   const [addrSaving, setAddrSaving] = useState(false);
+  // Which draft address is open in its edit form (null = all rows
+  // collapsed to their mini-row summaries).
+  const [addrEditing, setAddrEditing] = useState<number | null>(null);
   // Password form (unchanged from the previous page)
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -253,11 +259,22 @@ export default function AccountPage() {
       setDraftAddresses(profile.addresses.map((a) => ({ ...a })));
       setAddrError("");
     }
+    setAddrEditing(null);
     setAddrExpanded((open) => !open);
   };
 
   const updateDraftAddress = (index: number, patch: Partial<CustomerAddress>) =>
     setDraftAddresses((prev) => prev.map((a, i) => (i === index ? { ...a, ...patch } : a)));
+
+  const removeDraftAddress = (index: number) => {
+    setDraftAddresses((prev) => prev.filter((_, j) => j !== index));
+    setAddrEditing((prev) =>
+      prev === null || prev < index ? prev : prev === index ? null : prev - 1,
+    );
+  };
+
+  const setDefaultAddress = (index: number) =>
+    setDraftAddresses((prev) => prev.map((a, j) => ({ ...a, isDefault: j === index })));
 
   const saveAddresses = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -278,6 +295,7 @@ export default function AccountPage() {
       );
       setProfile(updated);
       setAddrExpanded(false);
+      setAddrEditing(null);
       setMessage("Your addresses have been saved.");
       setError("");
     } catch (err) {
@@ -413,9 +431,9 @@ export default function AccountPage() {
             </section>
 
             <section className="panel panel--pad lg:col-span-3" aria-labelledby="details-h">
-              {/* Editing is INLINE (Ahsan's order): Edit Profile turns
-                  the grid's own fields into inputs right where they
-                  sit — no popup anywhere on this page. */}
+              {/* Editing is INLINE (Ahsan's order): Edit Profile
+                  swaps the grid for a labelled form in this same
+                  card — no popup anywhere on this page. */}
               <form onSubmit={saveProfile}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 id="details-h" className="font-display text-xl font-medium text-cream">
@@ -447,79 +465,97 @@ export default function AccountPage() {
                     )}
                   </div>
                 </div>
-                <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-                  <Detail
-                    label="Full name"
-                    value={
-                      editing ? (
-                        <span className="flex flex-col gap-2">
-                          <input
-                            id="ac-first"
-                            value={draftFirst}
-                            onChange={(e) => setDraftFirst(e.target.value)}
-                            className="input"
-                            aria-label="First name"
-                            placeholder="First name"
-                          />
-                          <input
-                            id="ac-last"
-                            value={draftLast}
-                            onChange={(e) => setDraftLast(e.target.value)}
-                            className="input"
-                            aria-label="Last name"
-                            placeholder="Last name"
-                          />
-                        </span>
-                      ) : (
-                        fullName
-                      )
-                    }
-                  />
-                  <Detail
-                    label="Email"
-                    value={
-                      editing ? (
-                        <span>
-                          {profile.email}
-                          <span className="mt-1.5 block text-xs font-normal text-muted-2">
-                            Your email is your sign-in and cannot be changed here.
-                          </span>
-                        </span>
-                      ) : (
-                        profile.email
-                      )
-                    }
-                  />
-                  <Detail
-                    label="Phone"
-                    value={
-                      editing ? (
+                {editing ? (
+                  <>
+                    {/* Edit mode is a real FORM (the recreate Ahsan
+                        asked for, 2026-11-29): every field carries
+                        its own label, first/last name sit side by
+                        side, email is a locked input in the same box
+                        shape, and the two facts that cannot change
+                        (member since, orders placed) drop to one
+                        quiet info row — no half-form, half-text
+                        card. Same .flabel/.input look as checkout
+                        and the auth popup. */}
+                    <div className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                      <div>
+                        <label className="flabel" htmlFor="ac-first">
+                          First name
+                        </label>
+                        <input
+                          id="ac-first"
+                          value={draftFirst}
+                          onChange={(e) => setDraftFirst(e.target.value)}
+                          className="input"
+                          autoComplete="given-name"
+                        />
+                      </div>
+                      <div>
+                        <label className="flabel" htmlFor="ac-last">
+                          Last name
+                        </label>
+                        <input
+                          id="ac-last"
+                          value={draftLast}
+                          onChange={(e) => setDraftLast(e.target.value)}
+                          className="input"
+                          autoComplete="family-name"
+                        />
+                      </div>
+                      <div>
+                        <label className="flabel" htmlFor="ac-phone">
+                          Phone
+                        </label>
                         <input
                           id="ac-phone"
                           value={draftPhone}
                           onChange={(e) => setDraftPhone(e.target.value)}
                           className="input"
-                          aria-label="Phone"
+                          autoComplete="tel"
                         />
-                      ) : (
-                        profile.phone || "Not set"
-                      )
-                    }
-                  />
-                  <Detail
-                    label="Default address"
-                    value={
-                      defaultAddress
-                        ? `${defaultAddress.street}, ${defaultAddress.city}, ${defaultAddress.country}`
-                        : "Not set"
-                    }
-                  />
-                  <Detail label="Member since" value={memberSinceFull} />
-                  <Detail
-                    label="Orders placed"
-                    value={orders === null ? "—" : String(orders.length)}
-                  />
-                </div>
+                      </div>
+                      <div>
+                        <label className="flabel" htmlFor="ac-email">
+                          Email
+                        </label>
+                        <input
+                          id="ac-email"
+                          value={profile.email}
+                          disabled
+                          className="input cursor-not-allowed opacity-60"
+                        />
+                        <p className="mt-2 text-xs text-muted-2">
+                          Your email is your sign-in and cannot be changed here.
+                        </p>
+                      </div>
+                    </div>
+                    <p className="mt-6 text-xs text-muted-2">
+                      Member since {memberSinceFull}
+                      {" · "}
+                      {orders === null
+                        ? "Orders placed —"
+                        : `${orders.length} order${orders.length === 1 ? "" : "s"} placed`}
+                    </p>
+                  </>
+                ) : (
+                  <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+                    <Detail label="Full name" value={fullName} />
+                    <Detail label="Email" value={profile.email} />
+                    <Detail label="Phone" value={profile.phone || "Not set"} />
+                    <Detail
+                      label="Default address"
+                      value={
+                        defaultAddress
+                          ? `${defaultAddress.street}, ${defaultAddress.city}, ${defaultAddress.country}`
+                          : "Not set"
+                      }
+                    />
+                    <Detail label="Member since" value={memberSinceFull} />
+                    <Detail
+                      label="Orders placed"
+                      value={orders === null ? "—" : String(orders.length)}
+                    />
+                  </div>
+                )}
                 {editing && editError && (
                   <p className="mt-4 text-sm text-primary" role="alert">
                     {editError}
@@ -527,110 +563,171 @@ export default function AccountPage() {
                 )}
               </form>
 
-              {/* The address book, expanded INLINE in the same card:
-                  same fields and semantics the popup had — drafts
-                  stay drafts until Save, Cancel/Close discards them. */}
+              {/* The address book, expanded INLINE in the same card
+                  below a divider (recreated with the edit form,
+                  2026-11-29): saved addresses read as tidy
+                  mini-rows — summary, Default badge, Edit / Set as
+                  default / Remove — and Edit (or Add) opens that
+                  one address in the same labelled two-column form
+                  as before. Drafts stay drafts until the book's
+                  Save; Cancel/Close discards them, exactly as the
+                  book has always behaved. */}
               {addrExpanded && (
                 <form
                   onSubmit={saveAddresses}
                   className="mt-8 border-t border-line pt-6"
                   aria-label="Address book"
                 >
-                  <h3 className="font-display text-lg font-medium text-cream">Address Book</h3>
+                  <h3 className="font-display text-lg font-medium text-cream">Addresses</h3>
                   {draftAddresses.length === 0 && (
                     <p className="mt-4 text-sm text-muted">
                       No saved addresses yet — add one to check out faster.
                     </p>
                   )}
-                  <div className="mt-4 space-y-4">
-                    {draftAddresses.map((address, i) => (
-                      <fieldset key={i} className="rounded-2xl border border-line bg-ink-2 p-5">
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <div className="sm:col-span-2">
-                            <label className="flabel" htmlFor={`addr-${i}-street`}>
-                              Street address
-                            </label>
-                            <input
-                              id={`addr-${i}-street`}
-                              value={address.street}
-                              onChange={(e) => updateDraftAddress(i, { street: e.target.value })}
-                              className="input"
-                            />
+                  <div className="mt-4 space-y-3">
+                    {draftAddresses.map((address, i) =>
+                      addrEditing === i ? (
+                        <fieldset key={i} className="rounded-2xl border border-line bg-ink-2 p-5">
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="sm:col-span-2">
+                              <label className="flabel" htmlFor={`addr-${i}-street`}>
+                                Street address
+                              </label>
+                              <input
+                                id={`addr-${i}-street`}
+                                value={address.street}
+                                onChange={(e) => updateDraftAddress(i, { street: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div>
+                              <label className="flabel" htmlFor={`addr-${i}-city`}>
+                                City
+                              </label>
+                              <input
+                                id={`addr-${i}-city`}
+                                value={address.city}
+                                onChange={(e) => updateDraftAddress(i, { city: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div>
+                              <label className="flabel" htmlFor={`addr-${i}-state`}>
+                                State / Province
+                              </label>
+                              <input
+                                id={`addr-${i}-state`}
+                                value={address.state}
+                                onChange={(e) => updateDraftAddress(i, { state: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div>
+                              <label className="flabel" htmlFor={`addr-${i}-zip`}>
+                                ZIP / Postal code
+                              </label>
+                              <input
+                                id={`addr-${i}-zip`}
+                                value={address.zipCode}
+                                onChange={(e) => updateDraftAddress(i, { zipCode: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div>
+                              <label className="flabel" htmlFor={`addr-${i}-country`}>
+                                Country
+                              </label>
+                              <input
+                                id={`addr-${i}-country`}
+                                value={address.country}
+                                onChange={(e) => updateDraftAddress(i, { country: e.target.value })}
+                                className="input"
+                              />
+                            </div>
                           </div>
-                          <div>
-                            <label className="flabel" htmlFor={`addr-${i}-city`}>
-                              City
+                          <div className="mt-4 flex items-center justify-between">
+                            <label className="flex items-center gap-2 text-sm text-muted">
+                              <input
+                                type="checkbox"
+                                checked={address.isDefault}
+                                onChange={(e) =>
+                                  setDraftAddresses((prev) =>
+                                    prev.map((a, j) => ({
+                                      ...a,
+                                      isDefault: e.target.checked ? j === i : a.isDefault && j !== i,
+                                    })),
+                                  )
+                                }
+                                className="chk"
+                              />
+                              Default address
                             </label>
-                            <input
-                              id={`addr-${i}-city`}
-                              value={address.city}
-                              onChange={(e) => updateDraftAddress(i, { city: e.target.value })}
-                              className="input"
-                            />
+                            <span className="flex items-center gap-4">
+                              <button
+                                type="button"
+                                onClick={() => removeDraftAddress(i)}
+                                className="text-sm text-muted-2 transition hover:text-primary"
+                              >
+                                Remove
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setAddrEditing(null)}
+                                className="btn btn--ghost btn--sm"
+                              >
+                                Done
+                              </button>
+                            </span>
                           </div>
-                          <div>
-                            <label className="flabel" htmlFor={`addr-${i}-state`}>
-                              State / Province
-                            </label>
-                            <input
-                              id={`addr-${i}-state`}
-                              value={address.state}
-                              onChange={(e) => updateDraftAddress(i, { state: e.target.value })}
-                              className="input"
-                            />
+                        </fieldset>
+                      ) : (
+                        <div
+                          key={i}
+                          className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line bg-ink-2 px-5 py-4"
+                        >
+                          <div className="min-w-0 flex-1 basis-52">
+                            <p className="font-medium leading-snug text-cream">
+                              {address.street || "New address"}
+                            </p>
+                            <p className="mt-0.5 text-sm text-muted">
+                              {[address.city, address.state].filter(Boolean).join(", ")}
+                              {address.zipCode ? ` ${address.zipCode}` : ""}
+                              {address.country ? ` · ${address.country}` : ""}
+                            </p>
                           </div>
-                          <div>
-                            <label className="flabel" htmlFor={`addr-${i}-zip`}>
-                              ZIP / Postal code
-                            </label>
-                            <input
-                              id={`addr-${i}-zip`}
-                              value={address.zipCode}
-                              onChange={(e) => updateDraftAddress(i, { zipCode: e.target.value })}
-                              className="input"
-                            />
-                          </div>
-                          <div>
-                            <label className="flabel" htmlFor={`addr-${i}-country`}>
-                              Country
-                            </label>
-                            <input
-                              id={`addr-${i}-country`}
-                              value={address.country}
-                              onChange={(e) => updateDraftAddress(i, { country: e.target.value })}
-                              className="input"
-                            />
+                          {address.isDefault && (
+                            <span className="rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary">
+                              Default
+                            </span>
+                          )}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {!address.isDefault && (
+                              <button
+                                type="button"
+                                onClick={() => setDefaultAddress(i)}
+                                className="btn btn--ghost btn--sm"
+                              >
+                                Set as default
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setAddrEditing(i)}
+                              className="btn btn--ghost btn--sm"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeDraftAddress(i)}
+                              className="px-1 text-sm text-muted-2 transition hover:text-primary"
+                            >
+                              Remove
+                            </button>
                           </div>
                         </div>
-                        <div className="mt-4 flex items-center justify-between">
-                          <label className="flex items-center gap-2 text-sm text-muted">
-                            <input
-                              type="checkbox"
-                              checked={address.isDefault}
-                              onChange={(e) =>
-                                setDraftAddresses((prev) =>
-                                  prev.map((a, j) => ({
-                                    ...a,
-                                    isDefault: e.target.checked ? j === i : a.isDefault && j !== i,
-                                  })),
-                                )
-                              }
-                              className="chk"
-                            />
-                            Default address
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDraftAddresses((prev) => prev.filter((_, j) => j !== i))
-                            }
-                            className="text-sm text-muted-2 transition hover:text-primary"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </fieldset>
-                    ))}
+                      ),
+                    )}
                   </div>
                   {addrError && (
                     <p className="mt-4 text-sm text-primary" role="alert">
@@ -640,7 +737,10 @@ export default function AccountPage() {
                   <div className="mt-5 flex flex-wrap gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setDraftAddresses((prev) => [...prev, { ...emptyAddress }])}
+                      onClick={() => {
+                        setAddrEditing(draftAddresses.length);
+                        setDraftAddresses((prev) => [...prev, { ...emptyAddress }]);
+                      }}
                       className="btn btn--ghost"
                     >
                       + Add Address
@@ -648,7 +748,10 @@ export default function AccountPage() {
                     <span className="flex-1" />
                     <button
                       type="button"
-                      onClick={() => setAddrExpanded(false)}
+                      onClick={() => {
+                        setAddrExpanded(false);
+                        setAddrEditing(null);
+                      }}
                       className="btn btn--ghost"
                     >
                       Cancel
