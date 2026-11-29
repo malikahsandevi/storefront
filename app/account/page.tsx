@@ -1,6 +1,5 @@
 "use client";
 
-import { Playfair_Display } from "next/font/google";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -28,38 +27,31 @@ import {
   IconUser,
 } from "@/components/icons";
 
-/** The reference's serif display face, loaded for this page
- *  only: its variable scopes the elegance to .acct-ref (the
- *  account root below) — no other page pays for or wears it. */
-const acctSerif = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-acct-serif",
-  display: "swap",
-});
-
 const emptyAddress: CustomerAddress = {
   street: "", city: "", state: "", zipCode: "", country: "Pakistan", isDefault: false,
 };
 
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-/** The reference design's form language: a small semibold label
- *  above a soft-filled rounded input (the house .input). */
-const labelCls = "mb-2 block text-[13px] font-semibold text-cream";
+/** Small-caps micro-label — the page's label language, for form
+ *  fields and read-only details alike. */
+const labelCls =
+  "mb-2 block text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-2";
 
 function Detail({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[13px] font-semibold text-muted">{label}</p>
-      <p className="mt-1 font-medium leading-snug text-cream">{value}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-2">
+        {label}
+      </p>
+      <p className="mt-1.5 font-medium leading-snug text-cream">{value}</p>
     </div>
   );
 }
 
-/** Card header in the reference's language: a soft primary-tint
- *  icon disc, a display title with a quiet subtitle under it, and
- *  the card's actions at the far right. */
+/** Bento card header: a soft primary-tint icon disc, a display
+ *  title with a quiet subtitle under it, and the card's actions
+ *  at the far right. */
 function CardHead({
   icon,
   title,
@@ -89,44 +81,39 @@ function CardHead({
   );
 }
 
-/** Order status as the reference's soft-tinted pill: sage green
- *  for delivered, warm amber for anything in flight, a soft red
- *  for the cancelled/refunded family (.acct-status--* in
- *  globals.css, both modes). */
+/** Order status as a soft-tinted pill in theme tokens: green for
+ *  delivered, red for the cancelled/refunded family, the palette
+ *  primary for anything in flight. */
 function statusPillCls(status: string) {
   const s = status.toLowerCase();
-  if (s.includes("deliver") || s.includes("complete")) return "acct-status--ok";
+  if (s.includes("deliver") || s.includes("complete")) return "bg-emerald-400/15 text-emerald-500";
   if (s.includes("cancel") || s.includes("refund") || s.includes("fail"))
-    return "acct-status--bad";
-  return "acct-status--warn";
+    return "bg-red-400/10 text-red-400";
+  return "bg-primary/15 text-primary";
 }
 
-/** My Account — rebuilt 2026-11-29 to Ahsan's reference design
- *  ("mujhy pasand hai isko ap lagwo"): a hero band (big "My
- *  Account" heading, subtitle, an abstract primary-tint blob —
- *  no stock imagery), quick links as soft pills, then separate
- *  cards in the reference's order and language: "Account
- *  Details" (profile column with camera badge | details),
- *  "Password & Security", "Recent Orders" as a table, and "My
- *  Collection" as product tiles. The page carries the
- *  reference's OWN visual identity, scoped under .acct-ref in
- *  globals.css (Ahsan's verdict on the palette-token build was
- *  "sara different hai"): warm cream ground, ivory-white cards,
- *  deep-green primary, sage tints, the orange hero tick, and a
- *  serif display face for the headings. The rest of the
- *  storefront keeps following the admin palette untouched.
+/** My Account — rebuilt FROM ZERO 2026-11-29 (Ahsan: "is page ko
+ *  delete karo or zero se new structure or ui se design karo"):
+ *  a greeting header (eyebrow + "Hello, {FirstName}") with quiet
+ *  text quick links, a PROFILE HERO (photo zone | identity +
+ *  real quick stats + actions), then a BENTO GRID — Account
+ *  Details (7) beside Password & Security (5), Recent Orders (7)
+ *  beside My Collection (5). Colours are the admin palette again
+ *  (the site's theme tokens); the previous reference-identity
+ *  detour is deleted with the old page.
  *
- *  Everything functional is the page Ahsan already had: the
- *  avatar's eye fills the profile block it lives in (and only
- *  that block), Change Photo runs the 1:1 cropper, editing is
- *  INLINE (Edit Profile swaps the details grid for a labelled
- *  form in the same card; the address book expands below it as
- *  mini-rows with per-address forms — same PUT /me draft model,
- *  no popups), the password form posts to its own endpoint, and
- *  the sign-in guard behaves exactly as before. Nothing from
- *  the reference that this system does not have was invented:
- *  no membership pill, no verified badge, no country-flag phone
- *  dropdown, no log-out-everywhere checkbox. */
+ *  Everything functional is unchanged underneath: the photo
+ *  zone's eye fills the ENTIRE HERO card (the fill idea at hero
+ *  scale), Change Photo / the camera badge run the 1:1 cropper,
+ *  editing is INLINE (Edit Profile swaps the details grid for a
+ *  labelled form in the same card; the address book expands
+ *  below it as mini-rows with per-address forms — same PUT /me
+ *  draft model, no popups), the password form posts to its own
+ *  endpoint, and the sign-in guard behaves exactly as before.
+ *  Nothing is invented: no membership pill, no verified badge,
+ *  no country-flag phone dropdown, no log-out-everywhere
+ *  checkbox — and the hero stats are real counts from the loaded
+ *  data (orders / wishlist / addresses). */
 export default function AccountPage() {
   const { user, ready, logout, expireSession, openAuth, wishlist, toggleWishlist, addToCart } =
     useShop();
@@ -140,10 +127,10 @@ export default function AccountPage() {
   // cropped square ever uploads.
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
-  // True while the profile photo fills its block (eye view): the
-  // block's own details fade out/in in sync with the morph.
+  // True while the profile photo fills the hero card (eye view):
+  // the hero's other content fades out/in in sync with the morph.
   // Nothing else on the page is touched.
-  const [cardFill, setCardFill] = useState(false);
+  const [heroFill, setHeroFill] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoMessage, setPhotoMessage] = useState("");
   const [photoError, setPhotoError] = useState("");
@@ -154,6 +141,7 @@ export default function AccountPage() {
   const [draftPhone, setDraftPhone] = useState("");
   const [editError, setEditError] = useState("");
   const [editSaving, setEditSaving] = useState(false);
+  const detailsRef = useRef<HTMLElement>(null);
   // Inline address-book drafts (expands inside the details card)
   const [addrExpanded, setAddrExpanded] = useState(false);
   const [draftAddresses, setDraftAddresses] = useState<CustomerAddress[]>([]);
@@ -220,6 +208,7 @@ export default function AccountPage() {
   const fullName = profile
     ? `${profile.firstName} ${profile.lastName}`.trim() || profile.email
     : "";
+  const firstName = profile ? profile.firstName || fullName : "";
   const memberSince = profile
     ? new Date(profile.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long" })
     : "";
@@ -293,6 +282,15 @@ export default function AccountPage() {
     setDraftPhone(profile.phone);
     setEditError("");
     setEditing(true);
+  };
+
+  /** The hero's Edit Profile: switch the details card into edit
+   *  mode and bring it into view. */
+  const editFromHero = () => {
+    startEdit();
+    requestAnimationFrame(() => {
+      detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const cancelEdit = () => {
@@ -430,52 +428,33 @@ export default function AccountPage() {
   const recentOrders = orders ? orders.slice(0, 5) : null;
 
   const quickLinks = [
-    { href: "/track-order", label: "Track Order", icon: <IconTruck className="h-5 w-5" /> },
-    { href: "/account/orders", label: "My Orders", icon: <IconBox className="h-5 w-5" /> },
-    { href: "/wishlist", label: "Wishlist", icon: <IconHeart className="h-5 w-5" /> },
-    { href: "/shop", label: "Continue Shopping", icon: <IconBag className="h-5 w-5" /> },
+    { href: "/track-order", label: "Track Order", icon: <IconTruck className="h-4 w-4" /> },
+    { href: "/account/orders", label: "My Orders", icon: <IconBox className="h-4 w-4" /> },
+    { href: "/wishlist", label: "Wishlist", icon: <IconHeart className="h-4 w-4" /> },
+    { href: "/shop", label: "Continue Shopping", icon: <IconBag className="h-4 w-4" /> },
+  ];
+
+  const heroStats = [
+    {
+      label: "Orders placed",
+      value: orders === null ? "—" : String(orders.length),
+    },
+    { label: "Wishlist items", value: String(wishlist.length) },
+    {
+      label: "Saved addresses",
+      value: profile ? String(profile.addresses.length) : "—",
+    },
   ];
 
   return (
-    <div className={`wrap py-10 md:py-14 acct-ref ${acctSerif.variable}`}>
-      {/* ── HERO BAND ──────────────────────────────────────── */}
-      <div className="relative overflow-hidden">
-        {/* Decorative element: the reference's arched plant
-            panel translated into layered organic shapes in sage
-            and deep green (CSS only — no stock imagery). */}
-        <div aria-hidden className="acct-hero-art">
-          <div className="acct-hero-arch" />
-          <div className="acct-hero-orb" />
-          <div className="acct-hero-ring" />
-        </div>
-        <div className="relative flex flex-wrap items-start justify-between gap-4 pb-2 pt-2">
-          <div>
-            <h1 className="font-display text-[42px] font-bold leading-[1.05] text-cream md:text-6xl">
-              My Account
-            </h1>
-            <p className="mt-3 text-muted">Manage your account details, orders and preferences.</p>
-            <span aria-hidden className="acct-tick mt-4 block h-1 w-14 rounded-full" />
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              logout();
-              router.push("/");
-            }}
-            className="btn btn--ghost btn--sm relative"
-          >
-            Sign Out
-          </button>
-        </div>
-      </div>
-
+    <div className="wrap py-10 md:py-14">
       {error && (
-        <p className="mt-4 text-sm text-primary" role="alert">
+        <p className="text-sm text-red-400" role="alert">
           {error}
         </p>
       )}
       {message && (
-        <p className="mt-4 text-sm text-emerald-400" role="status">
+        <p className="text-sm text-emerald-400" role="status">
           {message}
         </p>
       )}
@@ -484,109 +463,69 @@ export default function AccountPage() {
 
       {profile && (
         <>
-          {/* ── QUICK LINKS: a slim row of soft pills ──────── */}
-          <nav className="acct-pills mt-8" aria-label="Account shortcuts">
-            <ul className="flex flex-wrap gap-3">
-              {quickLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="flex items-center gap-3 rounded-full border border-line bg-[color-mix(in_srgb,var(--sf-text)_4%,transparent)] py-2 pl-2 pr-5 transition hover:border-primary/50"
-                  >
-                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
-                      {link.icon}
-                    </span>
-                    <span className="font-display text-sm font-medium text-cream">{link.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* ── ACCOUNT DETAILS ────────────────────────────── */}
-          <div className="panel panel--pad mt-6" data-account-card>
-            <CardHead
-              icon={<IconUser className="h-5 w-5" />}
-              title="Account Details"
-              sub="Update your personal information"
-              id="details-h"
-            >
-              {editing ? (
-                <>
-                  <button type="button" onClick={cancelEdit} className="btn btn--ghost btn--sm">
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    form="profile-form"
-                    disabled={editSaving}
-                    className="btn btn--primary btn--sm disabled:opacity-60"
-                  >
-                    {editSaving ? "Saving…" : "Save Changes"}
-                    {!editSaving && <IconCheck className="h-4 w-4" />}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button type="button" onClick={startEdit} className="btn btn--ghost btn--sm">
-                    Edit Profile
-                  </button>
-                  <button type="button" onClick={toggleAddresses} className="btn btn--ghost btn--sm">
-                    {addrExpanded ? "Close Addresses" : "Manage Addresses"}
-                  </button>
-                </>
-              )}
-            </CardHead>
-
-            <div className="mt-7 grid items-start gap-6 lg:grid-cols-[300px_1fr] lg:gap-8">
-              {/* LEFT: the profile column — the photo's block.
-                  The eye fills THIS block (and only this block);
-                  the camera badge at the disc's bottom-right
-                  opens the same change-photo crop flow. */}
-              <section
-                data-profile-card
-                aria-label="Your profile"
-                className="relative flex flex-col items-center rounded-[var(--radius)] px-6 py-7 text-center"
+          {/* ── HEADER ROW ─────────────────────────────────── */}
+          <header>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-2">
+                  <span aria-hidden className="h-px w-8 bg-primary" />
+                  My Account
+                </p>
+                <h1 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-tight text-cream md:text-5xl">
+                  Hello, {firstName}
+                </h1>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  router.push("/");
+                }}
+                className="btn btn--ghost btn--sm"
               >
-                <div className="relative">
-                  {/* The reference's soft sage blob behind the
-                      disc; it fades with the block's content
-                      while the photo fills the block. */}
-                  <svg
-                    aria-hidden
-                    viewBox="0 0 200 200"
-                    className="acct-blob"
-                    style={{ opacity: cardFill ? 0 : 1 }}
-                  >
-                    <path
-                      fill="var(--acct-sage-2)"
-                      transform="translate(100 100)"
-                      d="M42.7,-62.9C55.9,-52.1,67.6,-40.4,73.3,-26.4C79,-12.4,78.7,3.9,73.6,17.6C68.5,31.3,58.6,42.4,45.9,51.5C33.2,60.6,17.7,67.7,1.9,66.1C-13.9,64.5,-29.9,54.2,-43.5,42.7C-57.1,31.2,-68.3,18.5,-71.9,3.4C-75.5,-11.7,-71.5,-29.2,-62.3,-42.1C-53.1,-55,-38.7,-63.3,-23.9,-67.9C-9.1,-72.5,6.1,-73.4,20.3,-70.6C34.5,-67.8,42.7,-62.9,42.7,-62.9Z"
-                    />
-                    <path
-                      fill="var(--acct-sage)"
-                      transform="translate(118 92) scale(0.55)"
-                      d="M42.7,-62.9C55.9,-52.1,67.6,-40.4,73.3,-26.4C79,-12.4,78.7,3.9,73.6,17.6C68.5,31.3,58.6,42.4,45.9,51.5C33.2,60.6,17.7,67.7,1.9,66.1C-13.9,64.5,-29.9,54.2,-43.5,42.7C-57.1,31.2,-68.3,18.5,-71.9,3.4C-75.5,-11.7,-71.5,-29.2,-62.3,-42.1C-53.1,-55,-38.7,-63.3,-23.9,-67.9C-9.1,-72.5,6.1,-73.4,20.3,-70.6C34.5,-67.8,42.7,-62.9,42.7,-62.9Z"
-                    />
-                  </svg>
-                  <AccountAvatar name={fullName} avatar={profile.avatar} onFillChange={setCardFill} />
-                  <button
-                    type="button"
-                    aria-label="Change photo"
-                    title="Change photo"
-                    disabled={photoBusy}
-                    onClick={() => photoInputRef.current?.click()}
-                    className="absolute z-10 flex h-[34px] w-[34px] items-center justify-center rounded-full border border-line bg-ink-2 text-cream shadow-lg transition hover:text-primary disabled:opacity-60"
-                    style={{
-                      left: "76%",
-                      top: "94%",
-                      transform: "translate(-50%, -50%)",
-                      visibility: cardFill ? "hidden" : "visible",
-                    }}
-                  >
-                    <IconCamera className="h-4 w-4" />
-                  </button>
-                </div>
+                Sign Out
+              </button>
+            </div>
+            <nav className="mt-6" aria-label="Account shortcuts">
+              <ul className="flex flex-wrap gap-x-7 gap-y-2">
+                {quickLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-primary"
+                    >
+                      <span className="text-primary/70">{link.icon}</span>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </header>
+
+          {/* ── PROFILE HERO ───────────────────────────────── */}
+          <section
+            data-profile-card
+            aria-label="Your profile"
+            className="panel relative mt-8 p-5 md:p-7"
+          >
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,400px)_1fr] lg:gap-9">
+              {/* LEFT: the photo zone. The eye on it fills the
+                  ENTIRE hero with the photo; the camera badge at
+                  its corner opens the change-photo crop flow. */}
+              <div className="relative min-h-[270px] sm:min-h-[300px] lg:min-h-[320px]">
+                <AccountAvatar name={fullName} avatar={profile.avatar} onFillChange={setHeroFill} />
+                <button
+                  type="button"
+                  aria-label="Change photo"
+                  title="Change photo"
+                  disabled={photoBusy}
+                  onClick={() => photoInputRef.current?.click()}
+                  className="absolute bottom-3 left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white shadow-lg backdrop-blur-sm transition hover:bg-primary disabled:opacity-60"
+                  style={{ visibility: heroFill ? "hidden" : "visible" }}
+                >
+                  <IconCamera className="h-[18px] w-[18px]" />
+                </button>
                 <input
                   ref={photoInputRef}
                   type="file"
@@ -595,41 +534,108 @@ export default function AccountPage() {
                   className="hidden"
                   aria-label="Choose a new profile photo"
                 />
-                {/* Everything else in the block: fades out while
-                    the photo fills the block, back in as it
-                    returns. Only this block is affected. */}
-                <div
-                  aria-hidden={cardFill}
-                  className="relative flex w-full flex-col items-center transition-opacity duration-300"
-                  style={{ opacity: cardFill ? 0 : 1, pointerEvents: cardFill ? "none" : "auto" }}
-                >
-                  <h2 className="mt-5 font-display text-2xl font-semibold text-cream">{fullName}</h2>
-                  <p className="mt-2 text-sm text-muted">Member since {memberSince}</p>
+              </div>
+
+              {/* RIGHT: identity, real quick stats, actions.
+                  Fades out while the photo fills the hero. */}
+              <div
+                aria-hidden={heroFill}
+                className="flex flex-col justify-center transition-opacity duration-300"
+                style={{ opacity: heroFill ? 0 : 1, pointerEvents: heroFill ? "none" : "auto" }}
+              >
+                <h2 className="font-display text-3xl font-semibold leading-tight text-cream md:text-4xl">
+                  {fullName}
+                </h2>
+                <p className="mt-2 text-[15px] text-muted">{profile.email}</p>
+                <p className="mt-1 text-sm text-muted-2">Member since {memberSince}</p>
+
+                <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-5">
+                  {heroStats.map((stat) => (
+                    <div key={stat.label}>
+                      <dd className="font-display text-[28px] font-semibold leading-none text-cream">
+                        {stat.value}
+                      </dd>
+                      <dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-2">
+                        {stat.label}
+                      </dt>
+                    </div>
+                  ))}
+                </dl>
+
+                <div className="mt-8 flex flex-wrap gap-2.5">
+                  <button type="button" onClick={editFromHero} className="btn btn--primary btn--sm">
+                    Edit Profile
+                  </button>
                   <button
                     type="button"
                     disabled={photoBusy}
                     onClick={() => photoInputRef.current?.click()}
-                    className="btn btn--ghost btn--sm mt-5 disabled:opacity-60"
+                    className="btn btn--ghost btn--sm disabled:opacity-60"
                   >
                     {photoBusy ? "Uploading…" : "Change Photo"}
                   </button>
-                  {photoMessage && (
-                    <p className="mt-3 text-sm text-emerald-400" role="status">
-                      {photoMessage}
-                    </p>
-                  )}
-                  {photoError && (
-                    <p className="mt-3 text-sm text-primary" role="alert">
-                      {photoError}
-                    </p>
-                  )}
                 </div>
-              </section>
+                {photoMessage && (
+                  <p className="mt-4 text-sm text-emerald-400" role="status">
+                    {photoMessage}
+                  </p>
+                )}
+                {photoError && (
+                  <p className="mt-4 text-sm text-red-400" role="alert">
+                    {photoError}
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
 
-              {/* RIGHT: details — view grid, or the inline edit
-                  form, with the address book below. Editing is
-                  INLINE (Ahsan's order): no popup on this page. */}
-              <section aria-labelledby="details-h" data-details-col>
+          {/* ── BENTO GRID ─────────────────────────────────── */}
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
+            {/* DETAILS (span 7) */}
+            <section
+              ref={detailsRef}
+              data-account-card
+              aria-labelledby="details-h"
+              className="panel panel--pad scroll-mt-28 lg:col-span-7"
+            >
+              <CardHead
+                icon={<IconUser className="h-5 w-5" />}
+                title="Account Details"
+                sub="Update your personal information"
+                id="details-h"
+              >
+                {editing ? (
+                  <>
+                    <button type="button" onClick={cancelEdit} className="btn btn--ghost btn--sm">
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      form="profile-form"
+                      disabled={editSaving}
+                      className="btn btn--primary btn--sm disabled:opacity-60"
+                    >
+                      {editSaving ? "Saving…" : "Save Changes"}
+                      {!editSaving && <IconCheck className="h-4 w-4" />}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" onClick={startEdit} className="btn btn--ghost btn--sm">
+                      Edit Profile
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleAddresses}
+                      className="btn btn--ghost btn--sm"
+                    >
+                      {addrExpanded ? "Close Addresses" : "Manage Addresses"}
+                    </button>
+                  </>
+                )}
+              </CardHead>
+
+              <div className="mt-7" data-details-col>
                 <form id="profile-form" onSubmit={saveProfile}>
                   {editing ? (
                     <>
@@ -714,7 +720,7 @@ export default function AccountPage() {
                     </div>
                   )}
                   {editing && editError && (
-                    <p className="mt-4 text-sm text-primary" role="alert">
+                    <p className="mt-4 text-sm text-red-400" role="alert">
                       {editError}
                     </p>
                   )}
@@ -820,7 +826,7 @@ export default function AccountPage() {
                                 <button
                                   type="button"
                                   onClick={() => removeDraftAddress(i)}
-                                  className="text-sm text-muted-2 transition hover:text-primary"
+                                  className="text-sm text-muted-2 transition hover:text-red-400"
                                 >
                                   Remove
                                 </button>
@@ -874,7 +880,7 @@ export default function AccountPage() {
                               <button
                                 type="button"
                                 onClick={() => removeDraftAddress(i)}
-                                className="px-1 text-sm text-muted-2 transition hover:text-primary"
+                                className="px-1 text-sm text-muted-2 transition hover:text-red-400"
                               >
                                 Remove
                               </button>
@@ -884,7 +890,7 @@ export default function AccountPage() {
                       )}
                     </div>
                     {addrError && (
-                      <p className="mt-4 text-sm text-primary" role="alert">
+                      <p className="mt-4 text-sm text-red-400" role="alert">
                         {addrError}
                       </p>
                     )}
@@ -920,305 +926,276 @@ export default function AccountPage() {
                     </div>
                   </form>
                 )}
-              </section>
-            </div>
-          </div>
+              </div>
+            </section>
 
-          {/* ── PASSWORD & SECURITY ────────────────────────── */}
-          <div className="panel panel--pad mt-6">
-            <form onSubmit={changePassword}>
-              <section aria-labelledby="pw-h">
-                <div className="grid items-center gap-6 lg:grid-cols-[290px_1fr] lg:gap-10">
-                  <div className="flex items-center gap-4">
-                    <span className="flex h-16 w-16 flex-none items-center justify-center rounded-[26px] bg-primary/15 text-primary">
-                      <IconShield className="h-8 w-8" />
-                    </span>
-                    <div>
-                      <h2 id="pw-h" className="font-display text-xl font-semibold text-cream">
-                        Password &amp; Security
-                      </h2>
-                      <p className="mt-0.5 text-sm text-muted">Keep your account safe and secure</p>
+            {/* SECURITY (span 5) */}
+            <section aria-labelledby="pw-h" className="panel panel--pad lg:col-span-5">
+              <form onSubmit={changePassword}>
+                <CardHead
+                  icon={<IconShield className="h-5 w-5" />}
+                  title="Password & Security"
+                  sub="Keep your account safe and secure"
+                  id="pw-h"
+                />
+                <div className="mt-7 grid gap-5">
+                  <div>
+                    <label htmlFor="ac-pw-current" className={labelCls}>
+                      Current Password
+                    </label>
+                    <div className="relative">
+                      <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
+                      <input
+                        id="ac-pw-current"
+                        type="password"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        className="input"
+                        style={{ paddingLeft: 44 }}
+                        autoComplete="current-password"
+                        placeholder="Enter current password"
+                      />
                     </div>
                   </div>
                   <div>
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      <div>
-                        <label htmlFor="ac-pw-current" className={labelCls}>
-                          Current Password
-                        </label>
-                        <div className="relative">
-                          <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
-                          <input
-                            id="ac-pw-current"
-                            type="password"
-                            value={currentPassword}
-                            onChange={(e) => setCurrentPassword(e.target.value)}
-                            className="input" style={{ paddingLeft: 44 }}
-                            autoComplete="current-password"
-                            placeholder="Enter current password"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label htmlFor="ac-pw-new" className={labelCls}>
-                          New Password
-                        </label>
-                        <div className="relative">
-                          <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
-                          <input
-                            id="ac-pw-new"
-                            type="password"
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                            className="input" style={{ paddingLeft: 44 }}
-                            autoComplete="new-password"
-                            placeholder="Enter new password"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label htmlFor="ac-pw-confirm" className={labelCls}>
-                          Confirm New Password
-                        </label>
-                        <div className="relative">
-                          <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
-                          <input
-                            id="ac-pw-confirm"
-                            type="password"
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="input" style={{ paddingLeft: 44 }}
-                            autoComplete="new-password"
-                            placeholder="Confirm new password"
-                          />
-                        </div>
-                      </div>
+                    <label htmlFor="ac-pw-new" className={labelCls}>
+                      New Password
+                    </label>
+                    <div className="relative">
+                      <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
+                      <input
+                        id="ac-pw-new"
+                        type="password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="input"
+                        style={{ paddingLeft: 44 }}
+                        autoComplete="new-password"
+                        placeholder="Enter new password"
+                      />
                     </div>
-                    {pwError && (
-                      <p className="mt-4 text-sm text-primary" role="alert">
-                        {pwError}
-                      </p>
-                    )}
-                    {pwMessage && (
-                      <p className="mt-4 text-sm text-emerald-400" role="status">
-                        {pwMessage}
-                      </p>
-                    )}
-                    <div className="mt-5 flex justify-end">
-                      <button
-                        type="submit"
-                        disabled={pwSaving}
-                        className="btn btn--primary disabled:opacity-60"
-                      >
-                        {pwSaving ? "Updating…" : "Update Password"}
-                        {!pwSaving && <IconArrow className="h-4 w-4" />}
-                      </button>
+                  </div>
+                  <div>
+                    <label htmlFor="ac-pw-confirm" className={labelCls}>
+                      Confirm New Password
+                    </label>
+                    <div className="relative">
+                      <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-2" />
+                      <input
+                        id="ac-pw-confirm"
+                        type="password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="input"
+                        style={{ paddingLeft: 44 }}
+                        autoComplete="new-password"
+                        placeholder="Confirm new password"
+                      />
                     </div>
                   </div>
                 </div>
-              </section>
-            </form>
-          </div>
+                {pwError && (
+                  <p className="mt-4 text-sm text-red-400" role="alert">
+                    {pwError}
+                  </p>
+                )}
+                {pwMessage && (
+                  <p className="mt-4 text-sm text-emerald-400" role="status">
+                    {pwMessage}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={pwSaving}
+                  className="btn btn--primary mt-6 w-full disabled:opacity-60"
+                >
+                  {pwSaving ? "Updating…" : "Update Password"}
+                  {!pwSaving && <IconArrow className="h-4 w-4" />}
+                </button>
+              </form>
+            </section>
 
-          {/* ── RECENT ORDERS ──────────────────────────────── */}
-          <section className="panel panel--pad mt-6" aria-labelledby="my-orders-h">
-            <CardHead
-              icon={<IconBag className="h-5 w-5" />}
-              title="Recent Orders"
-              sub="Track and view your latest orders"
-              id="my-orders-h"
-            >
-              <Link href="/account/orders" className="btn btn--ghost btn--sm">
-                View All Orders
-                <IconArrow className="h-4 w-4" />
-              </Link>
-            </CardHead>
-            {recentOrders === null && <p className="mt-6 text-muted">Loading your orders…</p>}
-            {recentOrders !== null && recentOrders.length === 0 && (
-              <div className="mt-6 rounded-2xl border border-line px-6 py-8 text-center">
-                <p className="font-semibold text-cream">No orders yet.</p>
-                <p className="mt-2 text-sm text-muted">
-                  When you place an order it will appear here.
-                </p>
-                <Link href="/shop" className="btn btn--primary btn--sm mt-5">
-                  Start Shopping
+            {/* RECENT ORDERS (span 7) */}
+            <section aria-labelledby="my-orders-h" className="panel panel--pad lg:col-span-7">
+              <CardHead
+                icon={<IconBag className="h-5 w-5" />}
+                title="Recent Orders"
+                sub="Track and view your latest orders"
+                id="my-orders-h"
+              >
+                <Link href="/account/orders" className="btn btn--ghost btn--sm">
+                  View All Orders
+                  <IconArrow className="h-4 w-4" />
                 </Link>
-              </div>
-            )}
-            {recentOrders !== null && recentOrders.length > 0 && (
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[660px] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-2">
-                      <th className="py-3 pr-4">Order #</th>
-                      <th className="py-3 pr-4">Date</th>
-                      <th className="py-3 pr-4">Status</th>
-                      <th className="py-3 pr-4">Total</th>
-                      <th className="py-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {recentOrders.map((order) => (
-                      <tr key={order._id} className="border-b border-line/60 last:border-0">
-                        <td className="py-4 pr-4">
-                          <span className="flex min-w-0 items-center gap-3">
-                            {order.items[0]?.image ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={order.items[0].image}
-                                alt=""
-                                loading="lazy"
-                                className="h-11 w-11 flex-none rounded-xl object-cover"
-                              />
-                            ) : (
-                              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-primary/15 font-display text-base text-primary">
-                                {(order.items[0]?.name || order.orderNumber).charAt(0)}
-                              </span>
-                            )}
-                            <span className="min-w-0">
-                              <span className="block font-display font-semibold text-cream">
-                                {order.orderNumber}
-                              </span>
-                              <span className="text-xs text-muted">
-                                {order.items.reduce((sum, item) => sum + item.quantity, 0)} item(s)
-                              </span>
-                            </span>
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap py-4 pr-4 text-sm text-muted">
+              </CardHead>
+              {recentOrders === null && <p className="mt-6 text-muted">Loading your orders…</p>}
+              {recentOrders !== null && recentOrders.length === 0 && (
+                <div className="mt-6 rounded-2xl border border-line px-6 py-8 text-center">
+                  <p className="font-semibold text-cream">No orders yet.</p>
+                  <p className="mt-2 text-sm text-muted">
+                    When you place an order it will appear here.
+                  </p>
+                  <Link href="/shop" className="btn btn--primary btn--sm mt-5">
+                    Start Shopping
+                  </Link>
+                </div>
+              )}
+              {recentOrders !== null && recentOrders.length > 0 && (
+                <ul className="mt-2">
+                  {recentOrders.map((order) => (
+                    <li
+                      key={order._id}
+                      className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line/60 py-4 last:border-0 last:pb-0"
+                    >
+                      {order.items[0]?.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={order.items[0].image}
+                          alt=""
+                          loading="lazy"
+                          className="h-12 w-12 flex-none rounded-xl object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-primary/15 font-display text-lg text-primary">
+                          {(order.items[0]?.name || order.orderNumber).charAt(0)}
+                        </span>
+                      )}
+                      <span className="min-w-0 flex-1 basis-44">
+                        <span className="block truncate font-display font-semibold text-cream">
+                          {order.orderNumber}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-muted">
                           {new Date(order.createdAt).toLocaleDateString("en-US", {
                             year: "numeric",
                             month: "short",
                             day: "numeric",
                           })}
-                        </td>
-                        <td className="py-4 pr-4">
-                          <span
-                            className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusPillCls(order.status)}`}
-                          >
-                            {order.status}
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap py-4 pr-4 font-display font-semibold text-cream">
-                          {formatMoney(order.total, currency)}
-                        </td>
-                        <td className="py-4 text-right">
-                          <Link
-                            href={`/account/orders/${order._id}`}
-                            className="btn btn--ghost btn--sm"
-                          >
-                            View Details
-                            <IconArrow className="h-4 w-4" />
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+                          {" · "}
+                          {order.items.reduce((sum, item) => sum + item.quantity, 0)} item(s)
+                        </span>
+                      </span>
+                      <span
+                        className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusPillCls(order.status)}`}
+                      >
+                        {order.status}
+                      </span>
+                      <span className="font-display font-semibold text-cream">
+                        {formatMoney(order.total, currency)}
+                      </span>
+                      <Link
+                        href={`/account/orders/${order._id}`}
+                        className="btn btn--ghost btn--sm"
+                      >
+                        View Details
+                        <IconArrow className="h-4 w-4" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-          {/* ── MY COLLECTION (wishlist) ───────────────────── */}
-          <section className="panel panel--pad mt-6" aria-labelledby="my-collection-h">
-            <CardHead
-              icon={<IconHeart className="h-5 w-5" />}
-              title="My Collection"
-              sub="Your favorite products"
-              id="my-collection-h"
-            >
-              <Link href="/wishlist" className="btn btn--ghost btn--sm">
-                View All Collection
-                <IconArrow className="h-4 w-4" />
-              </Link>
-            </CardHead>
-            {wishlist.length === 0 && (
-              <div className="mt-6 rounded-2xl border border-line px-6 py-8 text-center">
-                <p className="font-semibold text-cream">Your collection is empty.</p>
-                <p className="mt-2 text-sm text-muted">
-                  Products you save to your wishlist will appear here.
-                </p>
-                <Link href="/shop" className="btn btn--primary btn--sm mt-5">
-                  Browse Products
+            {/* MY COLLECTION (span 5) */}
+            <section aria-labelledby="my-collection-h" className="panel panel--pad lg:col-span-5">
+              <CardHead
+                icon={<IconHeart className="h-5 w-5" />}
+                title="My Collection"
+                sub="Your favorite products"
+                id="my-collection-h"
+              >
+                <Link href="/wishlist" className="btn btn--ghost btn--sm">
+                  View All Collection
+                  <IconArrow className="h-4 w-4" />
                 </Link>
-              </div>
-            )}
-            {wishlist.length > 0 && (
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-[18px] lg:grid-cols-4">
-                {wishlist.map((entry) => {
-                  const like: ProductLike = {
-                    _id: entry.productId,
-                    slug: entry.slug,
-                    name: entry.name,
-                    image: entry.image,
-                    price: entry.price,
-                    comparePrice: entry.comparePrice,
-                    stock: entry.stock,
-                  };
-                  return (
-                    <article
-                      key={entry.productId}
-                      className="acct-tile flex flex-col rounded-[18px] border border-line p-3"
-                    >
-                      <div className="relative overflow-hidden rounded-xl">
-                        <Link
-                          href={`/product/${entry.slug}`}
-                          className="relative block aspect-[4/3]"
-                          aria-label={entry.name}
-                        >
-                          {entry.image ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={entry.image}
-                              alt={entry.name}
-                              loading="lazy"
-                              className="absolute inset-0 h-full w-full object-cover"
-                            />
-                          ) : (
-                            <span className="absolute inset-0 flex items-center justify-center font-display text-4xl text-line">
-                              {entry.name.charAt(0)}
-                            </span>
-                          )}
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => toggleWishlist(like)}
-                          aria-label={`Remove ${entry.name} from your collection`}
-                          title="Remove from collection"
-                          className="absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-ink-2 text-primary shadow-md transition hover:scale-105"
-                        >
-                          <IconHeart className="h-[18px] w-[18px] fill-current" />
-                        </button>
-                      </div>
-                      <h3 className="mt-3 font-display text-[15px] font-medium leading-snug text-cream">
-                        <Link href={`/product/${entry.slug}`}>{entry.name}</Link>
-                      </h3>
-                      <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
-                        <p className="font-display font-semibold text-cream">
-                          {formatMoney(entry.price, currency)}
-                          {entry.comparePrice && entry.comparePrice > entry.price && (
-                            <s className="ml-2 text-sm font-normal text-muted-2">
-                              {formatMoney(entry.comparePrice, currency)}
-                            </s>
-                          )}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => addToCart(like)}
-                          disabled={entry.stock <= 0}
-                          aria-label={`Add ${entry.name} to cart`}
-                          title={entry.stock <= 0 ? "Out of stock" : "Add to cart"}
-                          className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary text-white shadow-md transition hover:bg-primary-dark disabled:opacity-40"
-                        >
-                          <IconBag className="h-[18px] w-[18px]" />
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </section>
+              </CardHead>
+              {wishlist.length === 0 && (
+                <div className="mt-6 rounded-2xl border border-line px-6 py-8 text-center">
+                  <p className="font-semibold text-cream">Your collection is empty.</p>
+                  <p className="mt-2 text-sm text-muted">
+                    Products you save to your wishlist will appear here.
+                  </p>
+                  <Link href="/shop" className="btn btn--primary btn--sm mt-5">
+                    Browse Products
+                  </Link>
+                </div>
+              )}
+              {wishlist.length > 0 && (
+                <div className="mt-6 grid grid-cols-2 gap-3">
+                  {wishlist.map((entry) => {
+                    const like: ProductLike = {
+                      _id: entry.productId,
+                      slug: entry.slug,
+                      name: entry.name,
+                      image: entry.image,
+                      price: entry.price,
+                      comparePrice: entry.comparePrice,
+                      stock: entry.stock,
+                    };
+                    return (
+                      <article
+                        key={entry.productId}
+                        className="flex flex-col rounded-[20px] border border-line bg-ink-2/50 p-3"
+                      >
+                        <div className="relative overflow-hidden rounded-xl">
+                          <Link
+                            href={`/product/${entry.slug}`}
+                            className="relative block aspect-[4/3]"
+                            aria-label={entry.name}
+                          >
+                            {entry.image ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={entry.image}
+                                alt={entry.name}
+                                loading="lazy"
+                                className="absolute inset-0 h-full w-full object-cover"
+                              />
+                            ) : (
+                              <span className="absolute inset-0 flex items-center justify-center font-display text-4xl text-line">
+                                {entry.name.charAt(0)}
+                              </span>
+                            )}
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => toggleWishlist(like)}
+                            aria-label={`Remove ${entry.name} from your collection`}
+                            title="Remove from collection"
+                            className="absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-ink-2 text-primary shadow-md transition hover:scale-105"
+                          >
+                            <IconHeart className="h-[18px] w-[18px] fill-current" />
+                          </button>
+                        </div>
+                        <h3 className="mt-3 font-display text-[15px] font-medium leading-snug text-cream">
+                          <Link href={`/product/${entry.slug}`}>{entry.name}</Link>
+                        </h3>
+                        <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
+                          <p className="font-display font-semibold text-cream">
+                            {formatMoney(entry.price, currency)}
+                            {entry.comparePrice && entry.comparePrice > entry.price && (
+                              <s className="ml-2 text-sm font-normal text-muted-2">
+                                {formatMoney(entry.comparePrice, currency)}
+                              </s>
+                            )}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => addToCart(like)}
+                            disabled={entry.stock <= 0}
+                            aria-label={`Add ${entry.name} to cart`}
+                            title={entry.stock <= 0 ? "Out of stock" : "Add to cart"}
+                            className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary text-white shadow-md transition hover:bg-primary-dark disabled:opacity-40"
+                          >
+                            <IconBag className="h-[18px] w-[18px]" />
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
         </>
       )}
 
