@@ -3602,10 +3602,13 @@ a.tick__fact:hover {
   box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.85);
   animation: auth-in 0.35s var(--ease);
 }
-/* Wider variant for the account page's address-book modal — the
-   two-column address fields need the room the auth card denies. */
+/* Wider variant for the account page's Edit Profile popup — at
+   920px the details and address forms run three fields to a row
+   (Ahsan, 2026-11-30: "popup edit details ko wide set karo, aik
+   line me teen fields"). The ≤749px sheet rule below still takes
+   the card full-width on mobile. */
 .auth__card--wide {
-  width: min(720px, 100%);
+  width: min(920px, 100%);
 }
 @keyframes auth-in {
   from {

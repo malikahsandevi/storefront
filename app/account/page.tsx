@@ -864,7 +864,7 @@ export default function AccountPage() {
                   <h3 className="font-display text-[17px] font-semibold text-cream">
                     Profile Details
                   </h3>
-                  <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                  <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
                       <label className={labelCls} htmlFor="ac-first">
                         First name
@@ -958,8 +958,8 @@ export default function AccountPage() {
                     {draftAddresses.map((address, i) =>
                       addrEditing === i ? (
                         <fieldset key={i} className="rounded-[14px] border border-line p-4">
-                          <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="sm:col-span-2">
+                          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            <div className="sm:col-span-2 lg:col-span-3">
                               <label className={labelCls} htmlFor={`addr-${i}-street`}>
                                 Street address
                               </label>
