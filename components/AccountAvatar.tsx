@@ -22,6 +22,16 @@ interface FillState {
   /** Card rect, same space: the card's border box expressed
    *  against its own padding box (left/top = −border width). */
   frame: Rect;
+  /** The landed box in fluid form: the −border offsets plus a
+   *  calc() size — 100% of the card's padding box plus the border
+   *  widths. (Plain left+right offsets cannot size an <img>: as a
+   *  replaced element it falls back to its intrinsic size and the
+   *  end offset is dropped.) Once the open morph lands, the photo
+   *  is sized by these percentages, so it IS the card's box at all
+   *  times — if the card grows or shrinks (the details card beside
+   *  it entering edit mode, its address book expanding, a window
+   *  resize), the photo follows instantly and exactly, no gap. */
+  fluid: { left: number; top: number; width: string; height: string; radius: number };
   stage: "from" | "to";
   closing: boolean;
   /** The profile card element the fill layer is portaled into. */
@@ -52,7 +62,20 @@ interface FillState {
  *  itself and positioned in the card's own coordinate space — no
  *  sticky, no fixed, no viewport-derived size, no scroll lock.
  *  The page scrolls normally and the filled card scrolls with it,
- *  like any other card. */
+ *  like any other card.
+ *
+ *  And the landed fill is FLEXIBLE (Ahsan, 2026-11-29 20:19:
+ *  "isko apny flexible nhi banya jab sath waly block ki height
+ *  zayada hoti hai tu gap show hota hai"): the morph runs on
+ *  measured boxes, but the moment it lands the photo goes fluid —
+ *  sized by calc() percentages of the card (100% + its borders),
+ *  so it has no fixed size of its own. When the neighbouring
+ *  details card grows (edit mode, address book) the grid
+ *  stretches this card and the photo stretches with it,
+ *  instantly and exactly; the cross rides the card's top-right
+ *  the same way. Closing re-measures the photo's then-current
+ *  box, so the morph back starts from the true size even after
+ *  the card changed. */
 export default function AccountAvatar({
   name,
   avatar,
@@ -71,6 +94,13 @@ export default function AccountAvatar({
   const imgRef = useRef<HTMLImageElement>(null);
   const [fill, setFill] = useState<FillState | null>(null);
   const [primed, setPrimed] = useState(false);
+  /** True once the open morph has landed and the photo has gone
+   *  fluid inside the card (see FillState.fluid). */
+  const [landed, setLanded] = useState(false);
+  /** Token guarding the landing timer: bumped on every open and
+   *  close, so a stale timer can never land a fill that has
+   *  already started closing (or a newer fill). */
+  const landTokenRef = useRef(0);
   const timersRef = useRef<number[]>([]);
 
   const usable = Boolean(avatar) && /^https?:\/\//i.test(avatar || "") && !failed;
@@ -133,6 +163,27 @@ export default function AccountAvatar({
     };
   }, []);
 
+  /** The same border box in fluid form for the landed state:
+   *  −border offsets, and a size of 100% (the card's padding box)
+   *  plus the border widths on each axis — percentages make it
+   *  track every later change of the card's box on its own. */
+  const cardFluid = useCallback((card: HTMLElement) => {
+    const cs = getComputedStyle(card);
+    const radius = parseFloat(cs.borderTopLeftRadius) || 24;
+    const bl = parseFloat(cs.borderLeftWidth) || 0;
+    const bt = parseFloat(cs.borderTopWidth) || 0;
+    const br = parseFloat(cs.borderRightWidth) || 0;
+    const bb = parseFloat(cs.borderBottomWidth) || 0;
+    const plus = (px: number) => `calc(100% + ${Math.round(px * 1000) / 1000}px)`;
+    return {
+      left: -bl,
+      top: -bt,
+      width: plus(bl + br),
+      height: plus(bt + bb),
+      radius,
+    };
+  }, []);
+
   const openFill = () => {
     const el = wrapRef.current;
     if (!el || !el.isConnected) return;
@@ -141,8 +192,11 @@ export default function AccountAvatar({
     const from = measureDiscInCard(card);
     if (!from) return;
     const frame = cardFrame(card);
+    const fluid = cardFluid(card);
+    const token = ++landTokenRef.current;
+    setLanded(false);
     setPrimed(false);
-    setFill({ from, frame, stage: "from", closing: false, host: card });
+    setFill({ from, frame, fluid, stage: "from", closing: false, host: card });
     // The card's details fade out as the photo fills the card.
     onFillChange?.(true);
     // Two frames later the image sits at the disc; flipping the
@@ -151,11 +205,22 @@ export default function AccountAvatar({
       requestAnimationFrame(() => {
         setPrimed(true);
         setFill((f) => (f && !f.closing ? { ...f, stage: "to" } : f));
+        // Once the morph has run its course, the photo goes
+        // fluid: from here on it is pinned to the card's edges
+        // and follows the card's box, whatever changes it.
+        later(() => {
+          if (landTokenRef.current === token) setLanded(true);
+        }, MORPH_MS + 60);
       });
     });
   };
 
   const closeFill = useCallback(() => {
+    // The photo leaves its fluid landed state NOW: the morph back
+    // runs on measured boxes again, starting from the box the
+    // fluid state currently gives it (re-measured below).
+    landTokenRef.current++;
+    setLanded(false);
     setFill((current) => {
       if (!current || current.closing) return current;
       const card = current.host;
@@ -203,6 +268,11 @@ export default function AccountAvatar({
   }, [fill, closeFill]);
 
   const rect = fill ? (fill.stage === "from" ? fill.from : fill.frame) : null;
+  /** Landed: the morph is done and the photo is fluid in the
+   *  card — glued to its edges by the fluid offsets, following
+   *  the card's box as it changes. Any other moment (mid-morph,
+   *  closing) runs on the measured boxes above. */
+  const fluidActive = Boolean(fill && landed && fill.stage === "to" && !fill.closing);
 
   return (
     <span
@@ -269,19 +339,35 @@ export default function AccountAvatar({
               alt={name}
               data-avatar-fill-image
               className="absolute z-[90] border-4 border-primary object-cover shadow-2xl"
-              style={{
-                left: rect.left,
-                top: rect.top,
-                width: rect.width,
-                height: rect.height,
-                borderRadius: rect.radius,
-                // Preflight's img max-width:100% would clamp the
-                // photo to the card's padding box — 2px short of
-                // the card's edge. The fill must be the card's box
-                // exactly, border to border.
-                maxWidth: "none",
-                transition: primed ? MORPH_TRANSITION : undefined,
-              }}
+              style={
+                fluidActive && fill
+                  ? {
+                      // Landed and fluid: the size is a calc()
+                      // percentage of the card, so it tracks the
+                      // card's box exactly as the box changes. No
+                      // transition: following the card is instant,
+                      // not animated.
+                      left: fill.fluid.left,
+                      top: fill.fluid.top,
+                      width: fill.fluid.width,
+                      height: fill.fluid.height,
+                      borderRadius: fill.fluid.radius,
+                      maxWidth: "none",
+                    }
+                  : {
+                      left: rect.left,
+                      top: rect.top,
+                      width: rect.width,
+                      height: rect.height,
+                      borderRadius: rect.radius,
+                      // Preflight's img max-width:100% would clamp the
+                      // photo to the card's padding box — 2px short of
+                      // the card's edge. The fill must be the card's box
+                      // exactly, border to border.
+                      maxWidth: "none",
+                      transition: primed ? MORPH_TRANSITION : undefined,
+                    }
+              }
             />
             {fill.stage === "to" && !fill.closing && (
               <button
