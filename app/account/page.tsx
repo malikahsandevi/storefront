@@ -32,10 +32,16 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 /** My Account — the profile page in the layout Ahsan picked
- *  (2026-11-28): a big-photo profile card beside an "Account &
- *  other details" card, a quick-links band, recent orders as
- *  "My Orders", the wishlist as "My Collection", and the password
- *  form below. Editing happens INLINE in the details card (Ahsan's
+ *  (2026-11-28), living since 2026-11-29 inside ONE SHEET (a
+ *  single panel, sections divided by hairlines). The sheet's
+ *  TOP ZONE was redesigned the same evening at his pick: the
+ *  left column holds the profile block as its own sub-surface
+ *  (exactly as tall as its content — it no longer stretches to
+ *  match the details side) with the quick links as a compact
+ *  vertical list under it, and "Account & other details" sits
+ *  in the right column; below the top zone come recent orders
+ *  as "My Orders", the wishlist as "My Collection", and the
+ *  password form. Editing happens INLINE in the details card (Ahsan's
  *  follow-up order): Edit Profile swaps the details grid for a
  *  labelled form in the same card (recreated 2026-11-29 — every
  *  field labelled, first/last side by side, email a locked input,
@@ -387,14 +393,23 @@ export default function AccountPage() {
               page is ONE panel; every section lives inside it,
               divided by hairlines — no scattered cards floating
               on the page background. ─────────────────────────── */}
-          {/* ── Top zone: profile block | details, one vertical
-              hairline between (a horizontal one when stacked) ── */}
+          {/* ── Top zone (redesigned 2026-11-29, Ahsan's pick:
+              "Sirf upar wala hisa (profile + details) dobara
+              design karo"): two columns that are NOT glued to
+              equal height. LEFT column: the profile block as its
+              own defined sub-surface (inset tone, hairline
+              border, radius) — exactly as tall as its content,
+              however long the details side grows — with the
+              quick links as a compact vertical list under it.
+              RIGHT: the details, across the vertical hairline
+              (a horizontal one when stacked). ──────────────── */}
           <div className="grid lg:grid-cols-5">
-            <section
-              data-profile-card
-              className="relative flex flex-col items-center rounded-[var(--radius)] text-center lg:col-span-2 lg:pr-[26px]"
-              aria-label="Your profile"
-            >
+            <div className="lg:col-span-2 lg:pr-[26px]">
+              <section
+                data-profile-card
+                className="relative flex flex-col items-center rounded-[var(--radius)] border border-line bg-ink-2 p-[26px] text-center"
+                aria-label="Your profile"
+              >
               <AccountAvatar name={fullName} avatar={profile.avatar} onFillChange={setCardFill} />
               <input
                 ref={photoInputRef}
@@ -434,7 +449,61 @@ export default function AccountPage() {
                   </p>
                 )}
               </div>
-            </section>
+              </section>
+
+              {/* ── Quick links: moved up into this column from
+                  their old full-width band below the top zone —
+                  a compact vertical list of icon + label rows
+                  with hairlines between, same 4 destinations. ── */}
+              <nav className="mt-[26px]" aria-label="Account shortcuts">
+                <ul className="divide-y divide-line">
+                  <li>
+                    <Link
+                      href="/track-order"
+                      className="flex items-center gap-3.5 rounded-xl px-3 py-3 transition hover:bg-ink-2"
+                    >
+                      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
+                        <IconTruck className="h-5 w-5" />
+                      </span>
+                      <span className="font-display font-medium text-cream">Track Order</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/account/orders"
+                      className="flex items-center gap-3.5 rounded-xl px-3 py-3 transition hover:bg-ink-2"
+                    >
+                      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
+                        <IconBox className="h-5 w-5" />
+                      </span>
+                      <span className="font-display font-medium text-cream">My Orders</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/wishlist"
+                      className="flex items-center gap-3.5 rounded-xl px-3 py-3 transition hover:bg-ink-2"
+                    >
+                      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
+                        <IconHeart className="h-5 w-5" />
+                      </span>
+                      <span className="font-display font-medium text-cream">Wishlist</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/shop"
+                      className="flex items-center gap-3.5 rounded-xl px-3 py-3 transition hover:bg-ink-2"
+                    >
+                      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
+                        <IconBag className="h-5 w-5" />
+                      </span>
+                      <span className="font-display font-medium text-cream">Continue Shopping</span>
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+            </div>
 
             <section
               className="mt-[26px] border-t border-line pt-[26px] lg:col-span-3 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-[26px] lg:pt-0"
@@ -781,49 +850,6 @@ export default function AccountPage() {
               )}
             </section>
           </div>
-
-          {/* ── Quick links ──────────────────────────────────── */}
-          <nav
-            className="mt-[26px] grid grid-cols-2 gap-[18px] border-t border-line pt-[26px] lg:grid-cols-4"
-            aria-label="Account shortcuts"
-          >
-            <Link
-              href="/track-order"
-              className="flex items-center gap-3.5 rounded-2xl border border-line px-5 py-4 transition hover:border-primary/50"
-            >
-              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
-                <IconTruck className="h-5 w-5" />
-              </span>
-              <span className="font-display font-medium text-cream">Track Order</span>
-            </Link>
-            <Link
-              href="/account/orders"
-              className="flex items-center gap-3.5 rounded-2xl border border-line px-5 py-4 transition hover:border-primary/50"
-            >
-              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
-                <IconBox className="h-5 w-5" />
-              </span>
-              <span className="font-display font-medium text-cream">My Orders</span>
-            </Link>
-            <Link
-              href="/wishlist"
-              className="flex items-center gap-3.5 rounded-2xl border border-line px-5 py-4 transition hover:border-primary/50"
-            >
-              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
-                <IconHeart className="h-5 w-5" />
-              </span>
-              <span className="font-display font-medium text-cream">Wishlist</span>
-            </Link>
-            <Link
-              href="/shop"
-              className="flex items-center gap-3.5 rounded-2xl border border-line px-5 py-4 transition hover:border-primary/50"
-            >
-              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-primary">
-                <IconBag className="h-5 w-5" />
-              </span>
-              <span className="font-display font-medium text-cream">Continue Shopping</span>
-            </Link>
-          </nav>
 
           {/* ── My Orders ────────────────────────────────────── */}
           <section className="mt-[26px] border-t border-line pt-[26px]" aria-labelledby="my-orders-h">
