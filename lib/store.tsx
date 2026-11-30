@@ -115,16 +115,24 @@ const lineKey = (productId: string, variant?: string) => `${productId}::${varian
 // the sign-in adoption and the stored-session restore so both paths
 // merge exactly the same way.
 function serverCartLines(profile: CustomerProfile): CartLine[] {
-  return (profile.cart || []).map((entry) => ({
-    productId: entry.product._id,
-    slug: entry.product.slug,
-    name: entry.product.name,
-    image: entry.product.image,
-    price: entry.product.price,
-    comparePrice: entry.product.comparePrice,
-    stock: entry.product.stock,
-    quantity: entry.quantity,
-  }));
+  return (profile.cart || []).map((entry) => {
+    // A saved variant line prices/stocks from its combination
+    // (Phase 10), exactly like a locally added one.
+    const variantItem = entry.variant
+      ? (entry.product.variantItems || []).find((item) => item.label === entry.variant)
+      : undefined;
+    return {
+      productId: entry.product._id,
+      slug: entry.product.slug,
+      name: entry.product.name,
+      image: entry.product.image,
+      price: variantItem ? variantItem.price : entry.product.price,
+      comparePrice: entry.product.comparePrice,
+      stock: variantItem ? variantItem.stock : entry.product.stock,
+      quantity: entry.quantity,
+      variant: entry.variant || undefined,
+    };
+  });
 }
 
 function serverWishlistEntries(profile: CustomerProfile): WishlistEntry[] {
@@ -271,7 +279,11 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       if (syncTimer.current) clearTimeout(syncTimer.current);
       syncTimer.current = setTimeout(() => {
         apiCall("PUT", "/api/storefront/me/cart", {
-          items: nextCart.map((line) => ({ product: line.productId, quantity: line.quantity })),
+          items: nextCart.map((line) => ({
+            product: line.productId,
+            quantity: line.quantity,
+            ...(line.variant ? { variant: line.variant } : {}),
+          })),
         }, session.token).catch(() => {});
         apiCall("PUT", "/api/storefront/me/wishlist", {
           productIds: nextWishlist.map((entry) => entry.productId),

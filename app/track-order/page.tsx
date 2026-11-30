@@ -118,7 +118,7 @@ export default function TrackOrderPage() {
               <ul className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
                 {order.items.map((item, i) => (
                   <li key={i} className="flex justify-between gap-3">
-                    <span className="text-muted">{item.name} <span className="text-muted-2">× {item.quantity}</span></span>
+                    <span className="text-muted">{item.name}{item.variant ? <span className="block text-xs text-muted-2">{item.variant}</span> : null} <span className="text-muted-2">× {item.quantity}</span></span>
                     <span className="font-medium text-cream">{formatMoney(item.price * item.quantity, currency)}</span>
                   </li>
                 ))}

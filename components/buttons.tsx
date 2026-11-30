@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { CatalogProduct } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { useCartUI } from "./CartDrawer";
@@ -28,6 +29,19 @@ export function AddToCartButton({
   const { setOpen } = useCartUI();
   const [added, setAdded] = useState(false);
   const out = product.stock <= 0;
+  // A variant product cannot be quick-added: the combination must be
+  // chosen on the product page first (Phase 10), so the button links
+  // there instead of adding a combination-less line checkout refuses.
+  if ((product.variantItems?.length ?? 0) > 0) {
+    return (
+      <Link
+        href={`/product/${product.slug}`}
+        className={`btn ${out ? "cursor-not-allowed bg-surface-2 text-muted-2 shadow-none" : "btn--primary"} ${className}`}
+      >
+        {out ? "Out of Stock" : "Select Options"}
+      </Link>
+    );
+  }
   return (
     <button
       type="button"
@@ -54,6 +68,20 @@ export function QuickAddButton({ product }: { product: CatalogProduct }) {
   const { setOpen } = useCartUI();
   const [added, setAdded] = useState(false);
   const out = product.stock <= 0;
+  // Variant products have no quick-add (see AddToCartButton): the "+"
+  // takes the shopper to the picker instead.
+  if ((product.variantItems?.length ?? 0) > 0) {
+    return (
+      <Link
+        href={`/product/${product.slug}`}
+        aria-label={`Choose options for ${product.name}`}
+        title="Choose options"
+        className="plus-btn"
+      >
+        <span aria-hidden>+</span>
+      </Link>
+    );
+  }
   return (
     <button
       type="button"

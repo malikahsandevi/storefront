@@ -70,7 +70,17 @@ export interface CatalogProduct {
   images: ProductImage[];
   category: { _id: string; name: string; slug: string } | null;
   brand: { _id: string; name: string; slug: string } | null;
-  variants: { name: string; options: string[]; price?: number }[];
+  variants: { name: string; options: string[] }[];
+  /** The sellable combinations (Phase 10): each owns its price/stock,
+   *  keyed by its label ("Size: M, Color: Red"). Empty for simple
+   *  products — every variant surface keys off this being non-empty. */
+  variantItems: {
+    label: string;
+    selections: { name: string; option: string }[];
+    sku: string;
+    price: number;
+    stock: number;
+  }[];
   attributes: { name: string; value: string }[];
   tags: string[];
   averageRating: number;
@@ -142,7 +152,7 @@ export interface PlacedOrder {
   shippingMethodName?: string;
   deliveryOptionName?: string;
   total: number;
-  items: { name: string; price: number; quantity: number; image: string }[];
+  items: { name: string; price: number; quantity: number; image: string; variant?: string }[];
   createdAt: string;
 }
 
@@ -178,7 +188,7 @@ export interface CustomerProfile {
   role: string;
   addresses: CustomerAddress[];
   createdAt: string;
-  cart: { product: CatalogProduct; quantity: number }[];
+  cart: { product: CatalogProduct; quantity: number; variant?: string }[];
   wishlist: CatalogProduct[];
 }
 
@@ -203,7 +213,7 @@ export interface MyOrder {
   /** Backend-computed: this order can still be paid online right now
    *  (unpaid, live, card method, gateway configured). */
   canPayOnline?: boolean;
-  items: { name: string; price: number; quantity: number; image: string }[];
+  items: { name: string; price: number; quantity: number; image: string; variant?: string }[];
   subtotal: number;
   discount: number;
   shippingCost: number;

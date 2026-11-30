@@ -98,20 +98,49 @@ export function BuyPanel({
   const [qty, setQty] = useState(1);
   const [variant, setVariant] = useState<Record<string, string>>({});
   const [added, setAdded] = useState(false);
-  const out = product.stock <= 0;
-  const variantLabel =
-    Object.entries(variant)
-      .map(([name, option]) => `${name}: ${option}`)
-      .join(", ") || undefined;
   const wishlisted = isWishlisted(product._id);
+
+  // Variants (Phase 10): the picker works on the sellable
+  // combinations. A full selection matches at most one combination;
+  // price and stock follow it. Before that, the price is the derived
+  // minimum ("From") and the stock the total. An option is DISABLED
+  // (never hidden) when no in-stock combination matches it together
+  // with the other current selections.
+  const items = product.variantItems || [];
+  const hasVariants = items.length > 0;
+  const groups = hasVariants ? product.variants : [];
+  const selectionComplete =
+    hasVariants && groups.every((group) => Boolean(variant[group.name]));
+  const matched = selectionComplete
+    ? items.find((item) =>
+        item.selections.every((s) => variant[s.name] === s.option),
+      )
+    : undefined;
+  const optionDisabled = (groupName: string, option: string) =>
+    !items.some(
+      (item) =>
+        item.stock > 0 &&
+        item.selections.every((s) =>
+          s.name === groupName
+            ? s.option === option
+            : !variant[s.name] || s.option === variant[s.name],
+        ),
+    );
+  const displayPrice = matched ? matched.price : product.price;
+  const displayStock = matched ? matched.stock : product.stock;
+  const out = displayStock <= 0;
+  const needsSelection = hasVariants && !matched;
+  const addDisabled = out || needsSelection;
+  const variantLabel = matched ? matched.label : undefined;
 
   return (
     <div>
       <div className="flex items-baseline gap-3">
         <span className="font-display text-[2.6rem] font-semibold leading-none tracking-[-0.01em] text-cream">
-          {formatMoney(product.price, currency)}
+          {hasVariants && !matched ? "From " : ""}
+          {formatMoney(displayPrice, currency)}
         </span>
-        {product.comparePrice && product.comparePrice > product.price && (
+        {product.comparePrice && product.comparePrice > displayPrice && (
           <span className="text-xl text-muted-2 line-through">
             {formatMoney(product.comparePrice, currency)}
           </span>
@@ -122,25 +151,36 @@ export function BuyPanel({
       </p>
       <p className={`mt-3.5 flex items-center gap-2 text-sm font-medium ${out ? "text-primary" : "text-emerald-400"}`}>
         <span aria-hidden className={`h-2 w-2 rounded-full ${out ? "bg-primary" : "bg-emerald-400"}`} />
-        {out ? "Out of stock" : `In stock — ${product.stock} available`}
+        {out
+          ? "Out of stock"
+          : matched
+            ? `In stock — ${matched.stock} available`
+            : `In stock — ${product.stock} available`}
       </p>
 
-      {product.variants.map((group) => (
+      {groups.map((group) => (
         <fieldset key={group.name} className="mt-6">
           <legend className="text-sm font-bold text-cream">{group.name}</legend>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {group.options.map((option) => {
               const selected = variant[group.name] === option;
+              const disabled = !selected && optionDisabled(group.name, option);
               return (
                 <button
                   key={option}
                   type="button"
-                  onClick={() => setVariant((prev) => ({ ...prev, [group.name]: option }))}
+                  disabled={disabled}
+                  onClick={() => {
+                    setVariant((prev) => ({ ...prev, [group.name]: option }));
+                    setQty(1);
+                  }}
                   aria-pressed={selected}
                   className={`rounded-full px-4 py-2.5 text-sm font-medium transition ${
                     selected
                       ? "text-white shadow-glow [background:var(--grad-btn)]"
-                      : "border border-line bg-surface text-muted hover:border-primary hover:text-cream"
+                      : disabled
+                        ? "cursor-not-allowed border border-line bg-surface text-muted-2 opacity-45"
+                        : "border border-line bg-surface text-muted hover:border-primary hover:text-cream"
                   }`}
                 >
                   {option}
@@ -164,16 +204,23 @@ export function BuyPanel({
           <button
             type="button"
             aria-label="Increase quantity"
-            onClick={() => setQty((q) => Math.min(product.stock || q + 1, q + 1))}
+            onClick={() => setQty((q) => Math.min(displayStock || q + 1, q + 1))}
           >
             +
           </button>
         </div>
         <button
           type="button"
-          disabled={out}
+          disabled={addDisabled}
           onClick={() => {
-            addToCart(product, qty, variantLabel);
+            if (!matched && hasVariants) return;
+            addToCart(
+              matched
+                ? { ...product, price: matched.price, stock: matched.stock }
+                : product,
+              qty,
+              variantLabel,
+            );
             setAdded(true);
             setTimeout(() => {
               setAdded(false);
@@ -181,12 +228,18 @@ export function BuyPanel({
             }, 350);
           }}
           className={
-            out
+            addDisabled
               ? "btn buyrow__add flex-1 cursor-not-allowed bg-surface-2 text-muted-2 shadow-none"
               : "btn btn--primary buyrow__add flex-1"
           }
         >
-          {out ? "Out of Stock" : added ? "Added to Cart ✓" : "Add to Cart"}
+          {out
+            ? "Out of Stock"
+            : needsSelection
+              ? "Select Options"
+              : added
+                ? "Added to Cart ✓"
+                : "Add to Cart"}
         </button>
         <button
           type="button"

@@ -81,7 +81,7 @@ export default function MyOrderDetailPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={item.image} alt="" loading="lazy" className="h-14 w-14 rounded-xl object-cover" />
               )}
-              <span className="flex-1 text-muted">{item.name} <span className="text-muted-2">× {item.quantity}</span></span>
+              <span className="flex-1 text-muted">{item.name}{item.variant ? <span className="block text-xs text-muted-2">{item.variant}</span> : null} <span className="text-muted-2">× {item.quantity}</span></span>
               <span className="font-medium text-cream">{formatMoney(item.price * item.quantity, currency)}</span>
             </li>
           ))}

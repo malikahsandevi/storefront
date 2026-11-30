@@ -97,7 +97,12 @@ export default function CheckoutPage() {
   // configured (the config flag) AND the shopper picked that method.
   const stripeOnline = Boolean(config?.stripePayAvailable) && paymentMethod.trim().toLowerCase() === "stripe";
   const items = useMemo(
-    () => cart.map((line) => ({ product: line.productId, quantity: line.quantity })),
+    () =>
+      cart.map((line) => ({
+        product: line.productId,
+        quantity: line.quantity,
+        ...(line.variant ? { variant: line.variant } : {}),
+      })),
     [cart],
   );
 

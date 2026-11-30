@@ -103,6 +103,7 @@ export default function ProductCard({
         )}
         <div className="card__foot">
           <p className="card__price">
+            {(product.variantItems?.length ?? 0) > 0 ? "From " : ""}
             {formatMoney(product.price, currency)}
             {product.comparePrice && product.comparePrice > product.price && (
               <s>{formatMoney(product.comparePrice, currency)}</s>
