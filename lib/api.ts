@@ -96,6 +96,10 @@ export interface ProductReview {
   title: string;
   content: string;
   createdAt: string;
+  /** The store's public reply to this review (Phase 8), or null when
+   *  the store has not replied. Only approved reviews are served, so
+   *  a reply never appears before its review does. */
+  reply: { text: string; repliedAt: string | null; updatedAt: string | null } | null;
   author: { name: string; avatar: string };
 }
 

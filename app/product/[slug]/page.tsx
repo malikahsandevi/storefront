@@ -312,6 +312,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     </div>
                     <p className="mt-3 font-semibold text-cream">{review.title}</p>
                     <p className="mt-1 text-sm leading-relaxed text-muted">{review.content}</p>
+                    {review.reply && (
+                      <div className="mt-4 rounded-xl border border-line border-l-2 border-l-primary bg-ink px-4 py-3">
+                        <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold text-cream">
+                          Response from the store
+                          {review.reply.repliedAt && (
+                            <span className="font-normal text-muted-2">
+                              {new Date(review.reply.repliedAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+                            </span>
+                          )}
+                        </p>
+                        <p className="mt-1 text-sm leading-relaxed text-muted">{review.reply.text}</p>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
