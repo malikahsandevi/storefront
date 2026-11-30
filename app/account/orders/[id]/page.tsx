@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { apiCall, ApiError, formatMoney, type MyOrder } from "@/lib/api";
+import { apiCall, ApiError, formatMoney, type MyOrder, type MyReturn, type OrderReturnsInfo } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import PayNowButton from "@/components/PayNowButton";
 
@@ -118,6 +118,8 @@ export default function MyOrderDetailPage() {
         </dl>
       </section>
 
+      <ReturnsSection orderId={order._id} token={user.token} currency={currency} orderStatus={order.status} />
+
       {order.canPayOnline && (
         <section className="panel panel--pad mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">
@@ -149,5 +151,182 @@ export default function MyOrderDetailPage() {
         </section>
       )}
     </div>
+  );
+}
+
+const RETURN_STATUS_TEXT: Record<string, string> = {
+  requested: "Requested — we're reviewing it",
+  approved: "Approved — please send the item(s) back",
+  received: "Received — your refund is being processed",
+  completed: "Completed",
+  rejected: "Rejected",
+  cancelled: "Cancelled",
+};
+
+function refundText(ret: MyReturn, currency: string): string {
+  if (ret.status !== "completed") return "";
+  if (ret.refundMethod === "stripe") return `Refunded through Stripe: ${formatMoney(ret.refundAmount, currency)}.`;
+  if (ret.refundMethod === "stripe-manual") return `Refund of ${formatMoney(ret.refundAmount, currency)} recorded by the store.`;
+  if (ret.refundMethod === "internal") return `Refund recorded: ${formatMoney(ret.refundAmount, currency)}.`;
+  if (ret.refundMethod === "none") return "No refund was due — this order was not paid.";
+  return "";
+}
+
+/** Returns for this order: existing requests with their live status,
+ *  plus the request form while the order is inside its return window. */
+function ReturnsSection({ orderId, token, currency, orderStatus }: { orderId: string; token: string; currency: string; orderStatus: string }) {
+  const [info, setInfo] = useState<OrderReturnsInfo | null>(null);
+  const [open, setOpen] = useState(false);
+  const [qtys, setQtys] = useState<Record<number, number>>({});
+  const [reason, setReason] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [formError, setFormError] = useState("");
+
+  const load = () => {
+    apiCall<OrderReturnsInfo>("GET", `/api/storefront/me/orders/${orderId}/returns`, undefined, token)
+      .then(setInfo)
+      .catch(() => {});
+  };
+  useEffect(load, [orderId, token]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!info) return null;
+  const showSection = info.returns.length > 0 || orderStatus === "delivered";
+  if (!showSection) return null;
+
+  const submit = async () => {
+    const items = Object.entries(qtys)
+      .map(([lineIndex, quantity]) => ({ lineIndex: Number(lineIndex), quantity }))
+      .filter((i) => i.quantity > 0);
+    if (!items.length) { setFormError("Choose at least one item to return."); return; }
+    if (!reason) { setFormError("Please choose a reason."); return; }
+    setBusy(true);
+    setFormError("");
+    try {
+      await apiCall<MyReturn>("POST", `/api/storefront/me/orders/${orderId}/returns`, { items, reason, note }, token);
+      setOpen(false);
+      setQtys({});
+      setReason("");
+      setNote("");
+      setMessage("Your return request has been sent. We'll email you as it progresses.");
+      load();
+    } catch (err) {
+      setFormError(err instanceof ApiError ? err.message : "Your return request could not be sent.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancel = async (ret: MyReturn) => {
+    setBusy(true);
+    try {
+      await apiCall<MyReturn>("POST", `/api/storefront/me/returns/${ret._id}/cancel`, {}, token);
+      load();
+    } catch { /* the list reload shows the true state */ } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="panel panel--pad mt-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-xl font-medium text-cream">Returns</h2>
+        {info.returnable && !open && (
+          <button type="button" className="btn btn--primary btn--sm" onClick={() => setOpen(true)}>
+            Request a return
+          </button>
+        )}
+      </div>
+
+      {message && <p className="mt-3 text-sm text-emerald-400">{message}</p>}
+      {!info.returnable && info.returns.length === 0 && (
+        <p className="mt-3 text-sm text-muted">{info.returnMessage}</p>
+      )}
+      {info.returnable && (
+        <p className="mt-2 text-sm text-muted">
+          You can request a return within {info.windowDays} days of delivery
+          {info.deadline ? ` (until ${new Date(info.deadline).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })})` : ""}.
+        </p>
+      )}
+
+      {info.returns.length > 0 && (
+        <ul className="mt-4 space-y-4">
+          {info.returns.map((ret) => (
+            <li key={ret._id} className="border-t border-line pt-4 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-cream">{RETURN_STATUS_TEXT[ret.status] || ret.status}</span>
+                <span className="text-muted-2">{ret.createdAt ? new Date(ret.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : ""}</span>
+              </div>
+              <ul className="mt-2 space-y-1 text-muted">
+                {ret.items.map((item, i) => (
+                  <li key={i}>{item.name}{item.variant ? ` — ${item.variant}` : ""} × {item.quantity} — {formatMoney(item.price * item.quantity, currency)}</li>
+                ))}
+              </ul>
+              <p className="mt-1.5 text-muted">Reason: {ret.reason}</p>
+              {ret.adminNote && <p className="mt-1 text-muted">Note from the store: {ret.adminNote}</p>}
+              {refundText(ret, currency) && <p className="mt-1 text-emerald-400">{refundText(ret, currency)}</p>}
+              {ret.status === "requested" && (
+                <button type="button" disabled={busy} className="vlink mt-2" onClick={() => void cancel(ret)}>
+                  Cancel this return request
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {open && info.returnable && (
+        <div className="mt-5 border-t border-line pt-5">
+          <p className="text-sm font-semibold text-cream">What are you returning?</p>
+          <ul className="mt-3 space-y-3">
+            {info.lines.map((line) => (
+              <li key={line.lineIndex} className="flex flex-wrap items-center gap-3 text-sm">
+                <span className="flex-1 text-muted">
+                  {line.name}{line.variant ? ` — ${line.variant}` : ""}
+                  <span className="block text-xs text-muted-2">
+                    {line.remaining > 0 ? `${line.remaining} of ${line.ordered} can still be returned` : "Fully returned already"}
+                  </span>
+                </span>
+                <label className="flex items-center gap-2 text-muted">
+                  Qty
+                  <input
+                    type="number"
+                    min={0}
+                    max={line.remaining}
+                    disabled={line.remaining === 0}
+                    value={qtys[line.lineIndex] ?? 0}
+                    onChange={(e) => setQtys((prev) => ({ ...prev, [line.lineIndex]: Math.max(0, Math.min(line.remaining, Number(e.target.value) || 0)) }))}
+                    className="w-20 rounded-lg border border-line bg-transparent px-2.5 py-1.5 text-cream"
+                  />
+                </label>
+              </li>
+            ))}
+          </ul>
+          <label className="mt-4 block text-sm text-muted">
+            Reason
+            <select value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1.5 block w-full rounded-lg border border-line bg-transparent px-3 py-2 text-cream">
+              <option value="">Choose a reason…</option>
+              {info.reasons.map((r) => (
+                <option key={r} value={r}>{r}</option>
+              ))}
+            </select>
+          </label>
+          <label className="mt-3 block text-sm text-muted">
+            Anything we should know? (optional)
+            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="mt-1.5 block w-full rounded-lg border border-line bg-transparent px-3 py-2 text-cream" />
+          </label>
+          {formError && <p className="mt-3 text-sm text-red-400">{formError}</p>}
+          <div className="mt-4 flex gap-3">
+            <button type="button" disabled={busy} className="btn btn--primary btn--sm" onClick={() => void submit()}>
+              {busy ? "Sending…" : "Send return request"}
+            </button>
+            <button type="button" disabled={busy} className="btn btn--sm" onClick={() => setOpen(false)}>
+              Never mind
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

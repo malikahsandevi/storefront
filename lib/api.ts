@@ -225,6 +225,32 @@ export interface MyOrder {
   shipment: TrackedOrder["shipment"];
 }
 
+/** Returns / RMA (Phase 11) — mirrors backend models/Return.js. */
+export interface MyReturn {
+  _id: string;
+  code?: string;
+  orderNumber: string;
+  status: "requested" | "approved" | "received" | "completed" | "rejected" | "cancelled" | string;
+  reason: string;
+  note?: string;
+  adminNote?: string;
+  items: { name: string; variant?: string; price: number; quantity: number }[];
+  refundAmount: number;
+  refundMethod?: "" | "internal" | "stripe" | "stripe-manual" | "none" | string;
+  refundNote?: string;
+  createdAt?: string;
+}
+
+export interface OrderReturnsInfo {
+  returns: MyReturn[];
+  returnable: boolean;
+  returnMessage: string;
+  windowDays: number;
+  deadline: string | null;
+  reasons: string[];
+  lines: { lineIndex: number; name: string; variant: string; price: number; ordered: number; alreadyReturned: number; remaining: number }[];
+}
+
 /** Brand-neutral fallback theme (the Sunset Orange set — the
  *  palette the store ships with) — used only when the config cannot
  *  be reached. */
