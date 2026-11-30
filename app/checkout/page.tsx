@@ -15,6 +15,7 @@ import {
 import { useShop } from "@/lib/store";
 import type { Stripe, StripeElements } from "@stripe/stripe-js";
 import CustomSelect from "@/components/CustomSelect";
+import Offers, { APPLIED_COUPON_KEY } from "@/components/Offers";
 
 /**
  * Checkout. PRESENTATION ONLY in this rebuild — every state,
@@ -48,6 +49,21 @@ export default function CheckoutPage() {
   const [optionId, setOptionId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
   const [couponCode, setCouponCode] = useState("");
+
+  // An offer Applied on the cart page / drawer arrives stashed: it
+  // fills the coupon field once, and the quote picks it up through
+  // the normal flow.
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(APPLIED_COUPON_KEY);
+      if (saved) {
+        setCouponCode(saved);
+        sessionStorage.removeItem(APPLIED_COUPON_KEY);
+      }
+    } catch {
+      /* storage unavailable — the field stays empty */
+    }
+  }, []);
 
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoteError, setQuoteError] = useState("");
@@ -678,6 +694,7 @@ export default function CheckoutPage() {
               </li>
             ))}
           </ul>
+          <Offers onApply={(code) => setCouponCode(code)} />
           <div className="mt-5">
             <label htmlFor="co-coupon" className="flabel">Coupon code</label>
             <input id="co-coupon" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} placeholder="Enter code" className="input" />

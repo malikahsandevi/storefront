@@ -3,6 +3,7 @@ import { Nunito_Sans, Outfit } from "next/font/google";
 import "./globals.css";
 import AuthModal from "@/components/AuthModal";
 import CartDrawer, { CartUIProvider } from "@/components/CartDrawer";
+import WelcomeNotice from "@/components/WelcomeNotice";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Motion from "@/components/Motion";
@@ -113,6 +114,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <Footer config={config} categories={categories} />
             <CartDrawer />
             <AuthModal />
+            <WelcomeNotice />
           </CartUIProvider>
         </ShopProvider>
         <Motion />

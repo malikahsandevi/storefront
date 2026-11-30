@@ -16,7 +16,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { apiCall, ApiError, type CatalogProduct, type CustomerProfile } from "./api";
+import { apiCall, ApiError, type CatalogProduct, type CustomerProfile, type StoreOffer } from "./api";
 
 export type ProductLike = Pick<
   CatalogProduct,
@@ -65,6 +65,11 @@ interface ShopState {
   cartSubtotal: number;
   login: (email: string, password: string) => Promise<void>;
   register: (data: { firstName: string; lastName: string; email: string; password: string }) => Promise<void>;
+  /** The welcome coupon granted at signup (coupon distribution):
+   *  set by a successful register, shown once as a notice banner,
+   *  and also listed in the customer's signed-in offers. */
+  welcomeNotice: StoreOffer | null;
+  dismissWelcomeNotice: () => void;
   /** Auth popup state: login/signup are a POPUP, not pages — one
    *  modal, two switchable modes. `authNext` is the page a guard
    *  bounced the visitor away from; a successful sign-in inside
@@ -139,6 +144,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [wishlist, setWishlist] = useState<WishlistEntry[]>([]);
   const [ready, setReady] = useState(false);
+  const [welcomeNotice, setWelcomeNotice] = useState<StoreOffer | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [authNext, setAuthNext] = useState<string | null>(null);
@@ -317,11 +323,35 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (data: { firstName: string; lastName: string; email: string; password: string }) => {
-      const session = await apiCall<SessionUser>("POST", "/api/storefront/auth/register", data);
+      const session = await apiCall<SessionUser & { welcomeCoupon?: StoreOffer | null }>(
+        "POST",
+        "/api/storefront/auth/register",
+        data,
+      );
+      // Welcome-coupon grant: the register response carries the
+      // granted coupon (or null). It becomes the one-time signup
+      // notice; the grant itself lives on the account server-side.
+      if (session.welcomeCoupon) {
+        setWelcomeNotice(session.welcomeCoupon);
+        try {
+          sessionStorage.setItem("sf-welcome-notice", JSON.stringify(session.welcomeCoupon));
+        } catch {
+          /* storage unavailable — the in-memory notice still shows */
+        }
+      }
       await adoptSession(session);
     },
     [adoptSession],
   );
+
+  const dismissWelcomeNotice = useCallback(() => {
+    setWelcomeNotice(null);
+    try {
+      sessionStorage.removeItem("sf-welcome-notice");
+    } catch {
+      /* nothing to clear */
+    }
+  }, []);
 
   const logout = useCallback(() => {
     sessionTokenRef.current = null;
@@ -475,6 +505,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       cartSubtotal: cart.reduce((sum, line) => sum + line.price * line.quantity, 0),
       login,
       register,
+      welcomeNotice,
+      dismissWelcomeNotice,
       authOpen,
       authMode,
       authNext,
@@ -490,7 +522,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       toggleWishlist,
       isWishlisted,
     }),
-    [user, ready, cart, wishlist, login, register, authOpen, authMode, authNext, openAuth, closeAuth, switchAuthMode, logout, expireSession, addToCart, updateQty, removeLine, clearCart, toggleWishlist, isWishlisted],
+    [user, ready, cart, wishlist, login, register, welcomeNotice, dismissWelcomeNotice, authOpen, authMode, authNext, openAuth, closeAuth, switchAuthMode, logout, expireSession, addToCart, updateQty, removeLine, clearCart, toggleWishlist, isWishlisted],
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;

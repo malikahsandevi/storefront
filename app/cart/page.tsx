@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { apiCall, formatMoney, type ShippingOptionSet, type StoreConfig } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { IconCheck } from "@/components/icons";
+import Offers from "@/components/Offers";
 
 /**
  * The cart page, laid out like the reference store's cart: a
@@ -13,8 +14,9 @@ import { IconCheck } from "@/components/icons";
  * method with a free-shipping threshold), plain item rows with
  * hairline dividers, and the "Your Cart Worth" panel — the
  * carted items' own price calculation (quantity × unit price
- * per line) and the total. Coupons are handled at checkout
- * only; shipping is likewise computed at checkout.
+ * per line) and the total. Coupon ENTRY stays at checkout only;
+ * the public offers are listed here with an Apply that carries the
+ * code to checkout. Shipping is likewise computed at checkout.
  */
 export default function CartPage() {
   const { cart, updateQty, removeLine, cartSubtotal } = useShop();
@@ -161,6 +163,7 @@ export default function CartPage() {
               <IconCheck /> Transparent pricing, confirmed at checkout
             </li>
           </ul>
+          <Offers />
           {paymentNames.length > 0 && (
             <p className="mt-5 text-xs text-muted-2">Pay with {paymentNames.join(" · ")}</p>
           )}

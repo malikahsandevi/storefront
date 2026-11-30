@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -13,6 +14,7 @@ import {
 import { apiCall, formatMoney, type ShippingOptionSet, type StoreConfig } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { IconArrow, IconBox, IconCheck, IconClose } from "./icons";
+import Offers, { stashAppliedCoupon } from "./Offers";
 
 /**
  * The cart pop-up, in the reference store's behaviour: adding a
@@ -36,6 +38,7 @@ export function CartUIProvider({ children }: { children: ReactNode }) {
 
 export default function CartDrawer() {
   const { open, setOpen } = useCartUI();
+  const router = useRouter();
   const { cart, updateQty, removeLine, cartSubtotal, cartCount } = useShop();
   const [currency, setCurrency] = useState("USD");
   const [paymentNames, setPaymentNames] = useState<string[]>([]);
@@ -199,6 +202,14 @@ export default function CartDrawer() {
               <p className="mt-1.5 text-xs text-muted-2">
                 Shipping and discounts are calculated at checkout.
               </p>
+              <Offers
+                compact
+                onApply={(code) => {
+                  stashAppliedCoupon(code);
+                  setOpen(false);
+                  router.push("/checkout");
+                }}
+              />
               {/* Dual-action button (Ahsan, 2026-11-26): ONE
                   gradient pill, two actions — Proceed to Checkout
                   on the left, Shop More on the right (his later

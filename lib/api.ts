@@ -356,6 +356,20 @@ export class ApiError extends Error {
   }
 }
 
+/** A coupon offer the storefront may show (coupon distribution
+ *  setup): public offers come from GET /api/storefront/offers; a
+ *  signed-in customer's list (GET /api/storefront/me/offers) adds
+ *  their granted welcome coupon, marked `welcome`. */
+export interface StoreOffer {
+  code: string;
+  description: string;
+  discountType: "percentage" | "fixed" | string;
+  discountValue: number;
+  minPurchaseAmount: number;
+  validUntil: string | null;
+  welcome?: boolean;
+}
+
 export async function apiCall<T>(
   method: string,
   path: string,
