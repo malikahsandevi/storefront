@@ -711,6 +711,12 @@ export default function CheckoutPage() {
                 <dd className="text-emerald-400">−{formatMoney(quote.discount, currency)}</dd>
               </div>
             )}
+            {quote?.coupon?.freeShipping && (
+              <div>
+                <dt>Free shipping ({quote.coupon.code})</dt>
+                <dd className="text-emerald-400">Applied</dd>
+              </div>
+            )}
             <div>
               <dt>Shipping{quote?.shipping ? ` — ${quote.shipping.methodName}` : ""}</dt>
               <dd>{quote ? (quote.shippingCost === 0 ? "Free" : formatMoney(quote.shippingCost, currency)) : "…"}</dd>

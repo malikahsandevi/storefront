@@ -66,9 +66,22 @@ export default function Offers({
   };
 
   const discountText = (offer: StoreOffer) =>
-    offer.discountType === "percentage"
-      ? `${offer.discountValue}% off`
-      : `${formatMoney(offer.discountValue, currency)} off`;
+    offer.discountType === "free_shipping"
+      ? "Free shipping"
+      : offer.discountType === "percentage"
+        ? `${offer.discountValue}% off`
+        : `${formatMoney(offer.discountValue, currency)} off`;
+
+  // The offer's conditions, stated honestly from the served data:
+  // the minimum order amount and the first-order restriction.
+  const conditionText = (offer: StoreOffer) => {
+    const min = offer.minOrderAmount ?? offer.minPurchaseAmount ?? 0;
+    const parts: string[] = [];
+    if (offer.description) parts.push(offer.description);
+    if (min > 0) parts.push(`On orders over ${formatMoney(min, currency)}`);
+    if (offer.firstOrderOnly) parts.push("First order only");
+    return parts.join(" · ");
+  };
 
   return (
     <div className={compact ? "mt-4" : "mt-6"} data-offers>
@@ -91,13 +104,8 @@ export default function Offers({
                 )}
                 <span className="text-sm font-semibold text-cream">{discountText(offer)}</span>
               </p>
-              {(offer.description || offer.minPurchaseAmount > 0) && (
-                <p className="mt-1 truncate text-xs text-muted">
-                  {offer.description}
-                  {offer.minPurchaseAmount > 0
-                    ? `${offer.description ? " · " : ""}On orders over ${formatMoney(offer.minPurchaseAmount, currency)}`
-                    : ""}
-                </p>
+              {conditionText(offer) && (
+                <p className="mt-1 truncate text-xs text-muted">{conditionText(offer)}</p>
               )}
             </div>
             <button

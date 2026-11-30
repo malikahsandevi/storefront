@@ -112,7 +112,7 @@ export interface Quote {
   discount: number;
   shippingCost: number;
   total: number;
-  coupon: { code: string; discount: number } | null;
+  coupon: { code: string; discount: number; freeShipping?: boolean } | null;
   shipping: {
     methodId: string;
     methodName: string;
@@ -363,9 +363,13 @@ export class ApiError extends Error {
 export interface StoreOffer {
   code: string;
   description: string;
-  discountType: "percentage" | "fixed" | string;
+  discountType: "percentage" | "fixed" | "free_shipping" | string;
   discountValue: number;
   minPurchaseAmount: number;
+  /** Phase 7 conditions (served by the offers endpoints): the
+   *  minimum order amount (null = none) and first-order-only. */
+  minOrderAmount?: number | null;
+  firstOrderOnly?: boolean;
   validUntil: string | null;
   welcome?: boolean;
 }
