@@ -160,6 +160,21 @@ export default function CheckoutPage() {
       if (stale) return;
       if (data) setLandingOrder(data);
       setLandingDone(true);
+      // Direct verification: for a card order still showing unpaid,
+      // ask the backend to re-read the PaymentIntent from Stripe
+      // and settle the order itself. The webhook remains a second
+      // path, but a paid order must not sit "pending" just because
+      // webhook delivery is delayed or never lands — the backend's
+      // re-read is the truth either way, and this page still only
+      // ever DISPLAYS the backend's stored status.
+      if (landing.kind === "success" && data && data.paymentStatus !== "paid"
+        && String(data.paymentMethod || "").trim().toLowerCase() === "stripe" && user) {
+        try {
+          await apiCall("POST", `/api/storefront/orders/${landing.orderId}/stripe-verify`, {}, user.token);
+          const verified = await readStatus();
+          if (verified && !stale) { setLandingOrder(verified); data = verified; }
+        } catch { /* webhook + the delayed re-read below remain */ }
+      }
       if (landing.kind === "success" && data && data.paymentStatus !== "paid") {
         setTimeout(async () => {
           if (stale) return;
@@ -308,8 +323,10 @@ export default function CheckoutPage() {
   // stays placed + unpaid and the element stays editable for a
   // retry. A success hands off to the return-landing state,
   // whose re-read (immediate + one delayed) shows "Payment
-  // confirmed" ONLY when the backend — via the webhook — says
-  // the order is paid. This page never declares Paid itself.
+  // confirmed" ONLY when the backend says the order is paid —
+  // settled by the webhook or by the backend's own direct
+  // verification against Stripe. This page never declares Paid
+  // itself.
   const confirmPay = async () => {
     const stripe = stripeRef.current;
     const elements = elementsRef.current;
