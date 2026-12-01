@@ -3,19 +3,20 @@
 import Link from "next/link";
 import { useCallback } from "react";
 import { discountPercent, formatMoney, type CatalogProduct } from "@/lib/api";
-import { AddToCartButton, QuickAddButton, WishlistButton } from "./buttons";
+import { AddToCartButton, WishlistButton } from "./buttons";
 import RatingStars from "./RatingStars";
 
 /**
- * The product card, section-for-section the reference store's
- * card: a 24px-radius panel whose square media sits on a radial
- * accent glow (image zooms 1.06 over 1s on hover, the border
- * blooms to the accent with a deep accent shadow, and a radial
- * mouse-glow follows the pointer), a solid discount pill and a
- * glass wishlist disc over the media, then category, name, rating,
- * a one-line tagline, the spec ledger, and the price foot with the
- * round quick-add — plus the full-width Add to Cart the previous
- * build carried. All strings are the catalog's own.
+ * The product card: a 24px-radius panel whose square media sits on
+ * a radial accent glow (image zooms 1.06 over 1s on hover, the
+ * border blooms to the accent with a deep accent shadow, and a
+ * radial mouse-glow follows the pointer), a solid discount pill, an
+ * out-of-stock pill and a glass wishlist disc over the media, then
+ * category, name, rating, the price foot and the one full-width
+ * purchase action. The card itself is the link to the product —
+ * brand, SKU and the description live on the product page, not
+ * here (Ahsan, 2026-12-01: only shopping details on the card, and
+ * keep it short). All strings are the catalog's own.
  */
 export default function ProductCard({
   product,
@@ -26,14 +27,6 @@ export default function ProductCard({
 }) {
   const discount = discountPercent(product);
   const out = product.stock <= 0;
-  // The spec ledger: the product's own attributes when it has
-  // them, otherwise its brand + SKU — real catalog fields only.
-  const ledgerRows = product.attributes.length
-    ? product.attributes.slice(0, 3).map((a) => ({ key: a.name, value: a.value }))
-    : [
-        ...(product.brand ? [{ key: "Brand", value: product.brand.name }] : []),
-        { key: "SKU", value: product.sku },
-      ];
 
   const onMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
     const el = e.currentTarget;
@@ -90,17 +83,6 @@ export default function ProductCard({
         ) : (
           <p className="text-xs text-muted-2">No reviews yet</p>
         )}
-        {product.description?.trim() && <p className="card__tag">{product.description.trim()}</p>}
-        {ledgerRows.length > 0 && (
-          <dl className="card__specs">
-            {ledgerRows.map((row) => (
-              <div key={row.key}>
-                <dt>{row.key}</dt>
-                <dd>{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
         <div className="card__foot">
           <p className="card__price">
             {(product.variantItems?.length ?? 0) > 0 ? "From " : ""}
@@ -109,12 +91,6 @@ export default function ProductCard({
               <s>{formatMoney(product.comparePrice, currency)}</s>
             )}
           </p>
-          <div className="card__actions">
-            <Link href={`/product/${product.slug}`} className="open-btn">
-              View
-            </Link>
-            <QuickAddButton product={product} />
-          </div>
         </div>
         <AddToCartButton product={product} className="btn--sm mt-1 w-full" />
       </div>

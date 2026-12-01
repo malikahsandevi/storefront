@@ -61,48 +61,6 @@ export function AddToCartButton({
   );
 }
 
-/** Circular "+" quick-add (the card footer's action): one tap adds
- *  a single unit and pops the cart drawer. */
-export function QuickAddButton({ product }: { product: CatalogProduct }) {
-  const { addToCart } = useShop();
-  const { setOpen } = useCartUI();
-  const [added, setAdded] = useState(false);
-  const out = product.stock <= 0;
-  // Variant products have no quick-add (see AddToCartButton): the "+"
-  // takes the shopper to the picker instead.
-  if ((product.variantItems?.length ?? 0) > 0) {
-    return (
-      <Link
-        href={`/product/${product.slug}`}
-        aria-label={`Choose options for ${product.name}`}
-        title="Choose options"
-        className="plus-btn"
-      >
-        <span aria-hidden>+</span>
-      </Link>
-    );
-  }
-  return (
-    <button
-      type="button"
-      disabled={out}
-      aria-label={out ? `${product.name} is out of stock` : `Quick add ${product.name} to cart`}
-      title={out ? "Out of stock" : "Quick add to cart"}
-      onClick={() => {
-        addToCart(product, 1);
-        setAdded(true);
-        setTimeout(() => {
-          setAdded(false);
-          setOpen(true);
-        }, 350);
-      }}
-      className="plus-btn"
-    >
-      <span aria-hidden>{added ? "✓" : "+"}</span>
-    </button>
-  );
-}
-
 export function WishlistButton({ product, className = "" }: { product: CatalogProduct; className?: string }) {
   const { toggleWishlist, isWishlisted } = useShop();
   const active = isWishlisted(product._id);
