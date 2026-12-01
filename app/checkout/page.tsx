@@ -96,6 +96,10 @@ export default function CheckoutPage() {
   // Online card payment is live only when the shop's Stripe entry is
   // configured (the config flag) AND the shopper picked that method.
   const stripeOnline = Boolean(config?.stripePayAvailable) && paymentMethod.trim().toLowerCase() === "stripe";
+  // PayPal is a redirect flow: the method is only ever in the served
+  // list when the gateway is configured, so picking it is enough —
+  // placing the order asks the backend for the approval URL.
+  const paypalOnline = paymentMethod.trim().toLowerCase() === "paypal";
   const items = useMemo(
     () =>
       cart.map((line) => ({
@@ -522,6 +526,21 @@ export default function CheckoutPage() {
           // The order IS placed; only the payment could not start.
           setPayError("Online payment could not be started — your order is placed but unpaid.");
         }
+      } else if (paypalOnline) {
+        // Redirect flow: the backend creates the PayPal order and
+        // hands back PayPal's hosted approval page. The order is
+        // marked paid ONLY by the verified capture on return
+        // (/paypal/return) — never by the redirect itself.
+        try {
+          const session = await apiCall<{ url: string }>(
+            "POST", `/api/storefront/orders/${order._id}/paypal-session`, {}, user?.token,
+          );
+          window.location.href = session.url;
+          return;
+        } catch {
+          // The order IS placed; only the payment could not start.
+          setPayError("PayPal payment could not be started — your order is placed but unpaid.");
+        }
       }
       setPlaced(order);
       clearCart();
@@ -682,7 +701,9 @@ export default function CheckoutPage() {
             <p className="mt-3.5 text-xs text-muted-2">
               {stripeOnline
                 ? "You will enter your card details right here on this page after placing your order — nothing is charged until you confirm the payment."
-                : "Online payment methods are confirmed by the store after your order is placed; cash on delivery is paid when your order arrives."}
+                : paypalOnline
+                  ? "After placing your order you will be sent to PayPal to approve the payment. Your order counts as paid only when PayPal confirms it."
+                  : "Online payment methods are confirmed by the store after your order is placed; cash on delivery is paid when your order arrives."}
             </p>
           </section>
         </div>
@@ -737,7 +758,7 @@ export default function CheckoutPage() {
             disabled={placing || !quote}
             className="btn btn--primary btn--block mt-6 disabled:opacity-60"
           >
-            {placing ? "Placing order…" : stripeOnline ? "Place Order & Pay" : "Place Order"}
+            {placing ? "Placing order…" : stripeOnline || paypalOnline ? "Place Order & Pay" : "Place Order"}
           </button>
           <button type="button" onClick={() => router.push("/cart")} className="mt-3.5 w-full text-center text-sm text-muted transition hover:text-cream">
             Back to cart

@@ -125,7 +125,7 @@ export default function MyOrderDetailPage() {
           <p className="text-sm text-muted">
             This order is placed but <span className="font-semibold text-cream">not yet paid</span> — complete the payment to finish it.
           </p>
-          <PayNowButton orderId={order._id} token={user.token} />
+          <PayNowButton orderId={order._id} token={user.token} paymentMethod={order.paymentMethod} />
         </section>
       )}
 

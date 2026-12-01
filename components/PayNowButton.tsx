@@ -3,22 +3,26 @@
 import { useState } from "react";
 import { apiCall } from "@/lib/api";
 
-/** Pay Now for a placed-but-unpaid card order: asks the backend for a
- *  fresh Stripe Checkout session for the STORED order (the amount is
- *  the order's, never the client's) and redirects to Stripe's hosted
- *  page. Rendered only when the backend says the order can still be
- *  paid online (canPayOnline) — the button never guesses.
+/** Pay Now for a placed-but-unpaid online order: asks the backend
+ *  for a fresh hosted session for the STORED order (the amount is
+ *  the order's, never the client's) and redirects to the gateway's
+ *  hosted page — Stripe Checkout for card orders, PayPal's approval
+ *  page for PayPal orders. Rendered only when the backend says the
+ *  order can still be paid online (canPayOnline) — the button never
+ *  guesses.
  *
  *  Tracking and the account pages are both signed-in surfaces now,
- *  so the /checkout return landing re-reads the order through the
- *  account — nothing needs to be stashed for a guest lookup. */
+ *  so the return landing re-reads the order through the account —
+ *  nothing needs to be stashed for a guest lookup. */
 export default function PayNowButton({
   orderId,
   token,
+  paymentMethod,
   label = "Pay Now",
 }: {
   orderId: string;
   token?: string;
+  paymentMethod?: string;
   label?: string;
 }) {
   const [busy, setBusy] = useState(false);
@@ -28,8 +32,11 @@ export default function PayNowButton({
     setBusy(true);
     setError("");
     try {
+      const endpoint = String(paymentMethod || "").trim().toLowerCase() === "paypal"
+        ? "paypal-session"
+        : "stripe-session";
       const { url } = await apiCall<{ url: string }>(
-        "POST", `/api/storefront/orders/${orderId}/stripe-session`, {}, token,
+        "POST", `/api/storefront/orders/${orderId}/${endpoint}`, {}, token,
       );
       window.location.href = url;
     } catch (err) {
