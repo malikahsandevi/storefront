@@ -289,15 +289,15 @@ export interface OrderReturnsInfo {
   lines: { lineIndex: number; name: string; variant: string; price: number; ordered: number; alreadyReturned: number; remaining: number }[];
 }
 
-/** Brand-neutral fallback theme (the Sunset Orange set — the
- *  palette the store ships with) — used only when the config cannot
- *  be reached. */
+/** Brand-neutral fallback theme (the Marketplace orange set —
+ *  the Phase B default the store ships with) — used only when
+ *  the config cannot be reached. */
 export const FALLBACK_APPEARANCE: StoreAppearance = {
   palette: "sunset-orange",
   mode: "dark",
-  colors: { primary: "#f97316", secondary: "#334155", text: "#f3f4f6", background: "#0b0f19" },
-  colorsDark: { primary: "#f97316", secondary: "#334155", text: "#f3f4f6", background: "#0b0f19" },
-  colorsLight: { primary: "#f97316", secondary: "#334155", text: "#111827", background: "#ffffff" },
+  colors: { primary: "#ea580c", secondary: "#334155", text: "#f3f4f6", background: "#0b0f19" },
+  colorsDark: { primary: "#ea580c", secondary: "#334155", text: "#f3f4f6", background: "#0b0f19" },
+  colorsLight: { primary: "#ea580c", secondary: "#334155", text: "#111827", background: "#ffffff" },
 };
 
 export const FALLBACK_CONFIG: StoreConfig = {
@@ -330,6 +330,13 @@ export function formatMoney(amount: number, currency = "PKR"): string {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: currency || "PKR",
+      // Explicit fraction digits: the currency DEFAULT differs
+      // between Node's ICU ("PKR 1,999.00") and Chromium's
+      // ("PKR 1,999"), which broke hydration on server-rendered
+      // prices. Whole amounts now render identically everywhere;
+      // fractional amounts keep up to two digits.
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
     }).format(Number(amount) || 0);
   } catch {
     return `PKR ${(Number(amount) || 0).toFixed(2)}`;

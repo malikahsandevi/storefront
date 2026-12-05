@@ -5,10 +5,20 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { apiCall, ApiError, formatMoney, type MyOrder, type MyReturn, type OrderReturnsInfo } from "@/lib/api";
 import { useShop } from "@/lib/store";
+import CustomSelect from "@/components/CustomSelect";
 import PayNowButton from "@/components/PayNowButton";
 
-/** One order, in full: the previous build's fetch and fields,
- *  vault panels with the status as a solid accent pill. */
+/** One order, in full: the previous build's fetch and fields —
+ *  Phase B (Group 4) skin: card panels, the token status pill,
+ *  and the returns form on house controls (CustomSelect, .input)
+ *  instead of the native select it shipped with. */
+
+function statusTone(status: string): string {
+  const s = status.toLowerCase();
+  if (s.includes("deliver") || s.includes("complete")) return "mk-status--success";
+  if (s.includes("cancel") || s.includes("refund") || s.includes("fail")) return "mk-status--danger";
+  return "mk-status--progress";
+}
 export default function MyOrderDetailPage() {
   const { user, ready, expireSession, openAuth } = useShop();
   const router = useRouter();
@@ -48,8 +58,8 @@ export default function MyOrderDetailPage() {
   if (!user) return <p className="wrap py-16 text-center text-muted">Opening sign in…</p>;
   if (error) {
     return (
-      <div className="wrap py-16 text-center">
-        <h1 className="font-display text-2xl font-medium text-cream">Order not found</h1>
+      <div className="wrap mk-scope py-16 text-center">
+        <h1 className="font-display text-2xl font-semibold text-cream">Order not found</h1>
         <p className="mt-2 text-muted">{error}</p>
         <Link href="/account/orders" className="btn btn--primary btn--sm mt-6">
           Back to My Orders
@@ -60,11 +70,11 @@ export default function MyOrderDetailPage() {
   if (!order) return <p className="wrap py-16 text-center text-muted">Loading order…</p>;
 
   return (
-    <div className="wrap max-w-3xl py-12 md:py-16">
+    <div className="wrap mk-scope max-w-3xl py-12 md:py-16">
       <Link href="/account/orders" className="vlink">← My Orders</Link>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="h1-page">{order.orderNumber}</h1>
-        <span className="rounded-full bg-primary px-3.5 py-1.5 font-display text-xs font-semibold uppercase tracking-wide text-white">
+        <span className={`mk-status ${statusTone(order.status)}`}>
           {order.status}
         </span>
       </div>
@@ -94,7 +104,7 @@ export default function MyOrderDetailPage() {
           {order.discount > 0 && (
             <div>
               <dt>Discount</dt>
-              <dd className="text-emerald-400">−{formatMoney(order.discount, currency)}</dd>
+              <dd className="text-success">−{formatMoney(order.discount, currency)}</dd>
             </div>
           )}
           <div>
@@ -239,7 +249,7 @@ function ReturnsSection({ orderId, token, currency, orderStatus }: { orderId: st
         )}
       </div>
 
-      {message && <p className="mt-3 text-sm text-emerald-400">{message}</p>}
+      {message && <p className="mt-3 text-sm text-success">{message}</p>}
       {!info.returnable && info.returns.length === 0 && (
         <p className="mt-3 text-sm text-muted">{info.returnMessage}</p>
       )}
@@ -265,7 +275,7 @@ function ReturnsSection({ orderId, token, currency, orderStatus }: { orderId: st
               </ul>
               <p className="mt-1.5 text-muted">Reason: {ret.reason}</p>
               {ret.adminNote && <p className="mt-1 text-muted">Note from the store: {ret.adminNote}</p>}
-              {refundText(ret, currency) && <p className="mt-1 text-emerald-400">{refundText(ret, currency)}</p>}
+              {refundText(ret, currency) && <p className="mt-1 text-success">{refundText(ret, currency)}</p>}
               {ret.status === "requested" && (
                 <button type="button" disabled={busy} className="vlink mt-2" onClick={() => void cancel(ret)}>
                   Cancel this return request
@@ -297,26 +307,29 @@ function ReturnsSection({ orderId, token, currency, orderStatus }: { orderId: st
                     disabled={line.remaining === 0}
                     value={qtys[line.lineIndex] ?? 0}
                     onChange={(e) => setQtys((prev) => ({ ...prev, [line.lineIndex]: Math.max(0, Math.min(line.remaining, Number(e.target.value) || 0)) }))}
-                    className="w-20 rounded-lg border border-line bg-transparent px-2.5 py-1.5 text-cream"
+                    className="input w-20 px-2.5 py-1.5"
                   />
                 </label>
               </li>
             ))}
           </ul>
-          <label className="mt-4 block text-sm text-muted">
-            Reason
-            <select value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1.5 block w-full rounded-lg border border-line bg-transparent px-3 py-2 text-cream">
-              <option value="">Choose a reason…</option>
-              {info.reasons.map((r) => (
-                <option key={r} value={r}>{r}</option>
-              ))}
-            </select>
-          </label>
+          <div className="mt-4">
+            <span className="flabel">Reason</span>
+            <CustomSelect
+              value={reason}
+              onChange={setReason}
+              ariaLabel="Reason for return"
+              options={[
+                { value: "", label: "Choose a reason…" },
+                ...info.reasons.map((r) => ({ value: r, label: r })),
+              ]}
+            />
+          </div>
           <label className="mt-3 block text-sm text-muted">
             Anything we should know? (optional)
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="mt-1.5 block w-full rounded-lg border border-line bg-transparent px-3 py-2 text-cream" />
+            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="input mt-1.5" />
           </label>
-          {formError && <p className="mt-3 text-sm text-red-400">{formError}</p>}
+          {formError && <p className="mt-3 text-sm text-danger">{formError}</p>}
           <div className="mt-4 flex gap-3">
             <button type="button" disabled={busy} className="btn btn--primary btn--sm" onClick={() => void submit()}>
               {busy ? "Sending…" : "Send return request"}

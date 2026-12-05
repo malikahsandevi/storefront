@@ -85,20 +85,20 @@ export default function Offers({
 
   return (
     <div className={compact ? "mt-4" : "mt-6"} data-offers>
-      <h3 className="font-display text-[15px] font-medium text-cream">Available offers</h3>
+      <h3 className="font-display text-[15px] font-semibold text-cream">Available offers</h3>
       <ul className="mt-2.5 space-y-2">
         {offers.map((offer) => (
           <li
             key={offer.code}
-            className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2.5"
+            className="flex items-center justify-between gap-3 rounded-xl border border-warmline bg-soft px-3 py-2.5"
           >
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-2">
-                <span className="rounded-md border border-dashed border-line px-2 py-0.5 font-mono text-xs font-bold tracking-wide text-cream">
+                <span className="rounded-md border border-dashed border-primary/60 bg-card px-2 py-0.5 font-mono text-xs font-bold tracking-wide text-primary-dark">
                   {offer.code}
                 </span>
                 {offer.welcome && (
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-primary">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-accent-dark">
                     Welcome gift
                   </span>
                 )}
@@ -112,7 +112,7 @@ export default function Offers({
               type="button"
               onClick={() => apply(offer.code)}
               disabled={appliedCode === offer.code}
-              className="shrink-0 rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-cream transition hover:border-primary hover:text-primary disabled:cursor-default disabled:opacity-60"
+              className="shrink-0 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-primary-dark disabled:cursor-default disabled:opacity-60"
             >
               {appliedCode === offer.code ? "Applied" : "Apply"}
             </button>

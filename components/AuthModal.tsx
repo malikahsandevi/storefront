@@ -135,10 +135,7 @@ export default function AuthModal() {
       <div className="auth__card">
         <div className="auth__head">
           <div>
-            <p className="kicker">
-              <span>Account</span>
-              <span className="kicker__bar" aria-hidden />
-            </p>
+            <p className="mk-phead__eyebrow">Account</p>
             <h2 className="auth__title">
               {mode === "login" ? "Sign In" : "Create Account"}
             </h2>
@@ -198,14 +195,14 @@ export default function AuthModal() {
               <p className="mt-2 text-right text-sm">
                 <Link
                   href="/forgot-password"
-                  className="font-semibold text-primary transition hover:text-cream"
+                  className="font-semibold text-primary transition hover:underline"
                   onClick={closeAuth}
                 >
                   Forgot password?
                 </Link>
               </p>
             </div>
-            {error && <p className="text-sm text-primary" role="alert">{error}</p>}
+            {error && <p className="text-sm text-danger" role="alert">{error}</p>}
             <button type="submit" disabled={busy} className="btn btn--primary btn--block disabled:opacity-60">
               {busy ? "Signing in…" : "Sign In"}
             </button>
@@ -262,7 +259,7 @@ export default function AuthModal() {
               />
               <p className="mt-1.5 text-xs text-muted-2">At least 6 characters.</p>
             </div>
-            {error && <p className="text-sm text-primary" role="alert">{error}</p>}
+            {error && <p className="text-sm text-danger" role="alert">{error}</p>}
             <button type="submit" disabled={busy} className="btn btn--primary btn--block disabled:opacity-60">
               {busy ? "Creating account…" : "Create Account"}
             </button>

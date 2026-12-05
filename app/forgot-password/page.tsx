@@ -15,14 +15,13 @@ export default function ForgotPasswordPage() {
   const [busy, setBusy] = useState(false);
 
   return (
-    <div className="wrap max-w-md py-14 md:py-20">
-      <p className="kicker">
-        <span>Account</span>
-        <span className="kicker__bar" aria-hidden />
-      </p>
-      <h1 className="h1-page mt-4">Forgot Password</h1>
+    <div className="wrap mk-scope max-w-md pb-14 md:pb-20">
+      <div className="mk-phead">
+        <p className="mk-phead__eyebrow">Account</p>
+        <h1 className="mk-phead__title">Forgot Password</h1>
+      </div>
       <p className="mt-3 text-sm text-muted">
-        Remembered it after all? <button type="button" className="cursor-pointer font-semibold text-primary transition hover:text-cream" onClick={() => openAuth("login")}>Sign in</button>
+        Remembered it after all? <button type="button" className="cursor-pointer font-semibold text-primary transition hover:underline" onClick={() => openAuth("login")}>Sign in</button>
       </p>
       {sent ? (
         <div className="panel panel--pad mt-7">

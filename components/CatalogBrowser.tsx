@@ -2,6 +2,10 @@ import Link from "next/link";
 import CustomSelect from "./CustomSelect";
 import FilterBar from "./FilterBar";
 import ProductCard from "./ProductCard";
+import Button from "./ui/Button";
+import Chip from "./ui/Chip";
+import EmptyState from "./ui/EmptyState";
+import { IconBox } from "./icons";
 import type { CatalogCategory, CatalogProduct } from "@/lib/api";
 
 export interface CatalogFilters {
@@ -24,6 +28,7 @@ const SORTS: { value: string; label: string }[] = [
 
 function pageHref(basePath: string, filters: CatalogFilters, page: number): string {
   const params = new URLSearchParams();
+  if (filters.category) params.set("category", filters.category);
   if (filters.q) params.set("q", filters.q);
   if (filters.min) params.set("min", filters.min);
   if (filters.max) params.set("max", filters.max);
@@ -34,11 +39,12 @@ function pageHref(basePath: string, filters: CatalogFilters, page: number): stri
 }
 
 /**
- * The collection listing in the reference layout: a facet bar
- * (one panel, GET form — works without JS and stays crawlable)
- * above a four-column card grid, a category chip row, and ghost
- * pill pagination. All filters map to the same query parameters
- * as before.
+ * The collection listing, Phase B (Marketplace): the same facet
+ * bar (one card panel, GET form — works without JS and stays
+ * crawlable, phone-collapsed by FilterBar) above the shared
+ * product grid, category/subcategory chip rows, the result count
+ * and pagination. Every filter maps to the same query parameters
+ * as before; only the surfaces changed.
  */
 export default function CatalogBrowser({
   basePath,
@@ -50,6 +56,8 @@ export default function CatalogBrowser({
   filters,
   currency,
   lockedCategory,
+  subcategories,
+  categoryName,
 }: {
   basePath: string;
   categories: CatalogCategory[];
@@ -60,6 +68,13 @@ export default function CatalogBrowser({
   filters: CatalogFilters;
   currency: string;
   lockedCategory?: string;
+  /** The locked category's children (category pages): rendered as
+   *  a chip row under the facet bar, each linking to its own
+   *  category page like the shop's category chips. */
+  subcategories?: CatalogCategory[];
+  /** The locked category's own name, for the chip row's
+   *  "whole category" chip. */
+  categoryName?: string;
 }) {
   const topCategories = categories.filter((c) => !c.parent);
   const activeCount =
@@ -70,12 +85,12 @@ export default function CatalogBrowser({
     (filters.sort && filters.sort !== "newest" ? 1 : 0);
 
   return (
-    <div>
+    <div className="mk-catalog mk-scope">
       <FilterBar activeCount={activeCount}>
       <form
         method="get"
         action={basePath}
-        className="panel panel--pad grid gap-4 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_0.7fr_0.7fr_1fr_auto] xl:items-end"
+        className="mk-filters grid gap-4 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_0.7fr_0.7fr_1fr_auto] xl:items-end"
       >
         <div>
           <label htmlFor="f-q" className="flabel">Search</label>
@@ -115,10 +130,10 @@ export default function CatalogBrowser({
           />
         </div>
         <div className="flex items-center gap-3">
-          <button type="submit" className="btn btn--primary btn--sm">
+          <Button type="submit" size="sm">
             Apply Filters
-          </button>
-          <Link href={basePath} className="whitespace-nowrap text-[13px] text-muted transition hover:text-cream">
+          </Button>
+          <Link href={basePath} className="mk-clearlink">
             Clear all filters
           </Link>
         </div>
@@ -126,35 +141,54 @@ export default function CatalogBrowser({
       </FilterBar>
 
       {!lockedCategory && topCategories.length > 0 && (
-        <nav aria-label="Categories" className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="mono-label mr-1 text-muted-2">Categories</span>
+        <nav aria-label="Categories" className="mk-chips">
+          <span className="mk-chips__label">Categories</span>
           {topCategories.map((category) => (
-            <Link
+            <Chip
               key={category._id}
               href={`/category/${category.slug}`}
-              className={`chip transition hover:border-primary ${filters.category === category.slug ? "!border-primary text-primary" : ""}`}
+              selected={filters.category === category.slug}
             >
               {category.name} · {category.productsCount}
-            </Link>
+            </Chip>
           ))}
         </nav>
       )}
 
-      <p className="mono-label mb-0 mt-10 text-muted-2" role="status">
+      {lockedCategory && subcategories && subcategories.length > 0 && (
+        <nav aria-label="Subcategories" className="mk-chips">
+          <span className="mk-chips__label">Subcategories</span>
+          <Chip href={basePath} selected>
+            {categoryName || "All"}
+          </Chip>
+          {subcategories.map((sub) => (
+            <Chip key={sub._id} href={`/category/${sub.slug}`}>
+              {sub.name} · {sub.productsCount}
+            </Chip>
+          ))}
+        </nav>
+      )}
+
+      <p className="mk-count" role="status">
         {total} {total === 1 ? "product" : "products"}
         {filters.q ? <> for “{filters.q}”</> : null}
       </p>
 
       {products.length === 0 ? (
-        <div className="panel panel--pad mt-6 text-center">
-          <p className="font-semibold text-cream">No products match your filters.</p>
-          <p className="mt-1.5 text-sm text-muted">Try a different search or clear the filters.</p>
-          <Link href={basePath} className="btn btn--primary btn--sm mt-5">
-            Clear Filters
-          </Link>
+        <div className="mt-5">
+          <EmptyState
+            icon={<IconBox />}
+            title="No products match your filters."
+            text="Try a different search or clear the filters."
+            action={
+              <Button href={basePath} size="sm">
+                Clear Filters
+              </Button>
+            }
+          />
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-[18px] lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mk-grid mt-5">
           {products.map((product) => (
             <ProductCard key={product._id} product={product} currency={currency} />
           ))}
@@ -162,19 +196,19 @@ export default function CatalogBrowser({
       )}
 
       {pages > 1 && (
-        <nav className="mt-12 flex items-center justify-center gap-2" aria-label="Pagination">
+        <nav className="mk-pager" aria-label="Pagination">
           {page > 1 && (
-            <Link href={pageHref(basePath, filters, page - 1)} className="btn btn--ghost btn--sm">
+            <Button href={pageHref(basePath, filters, page - 1)} variant="ghost" size="sm">
               ← Previous
-            </Link>
+            </Button>
           )}
-          <span className="btn btn--primary btn--sm pointer-events-none">
+          <span className="uibtn uibtn--primary uibtn--sm" aria-current="page">
             Page {page} of {pages}
           </span>
           {page < pages && (
-            <Link href={pageHref(basePath, filters, page + 1)} className="btn btn--ghost btn--sm">
+            <Button href={pageHref(basePath, filters, page + 1)} variant="ghost" size="sm">
               Next →
-            </Link>
+            </Button>
           )}
         </nav>
       )}

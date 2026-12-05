@@ -7,7 +7,15 @@ import { apiCall, ApiError, formatMoney, type MyOrder } from "@/lib/api";
 import { useShop } from "@/lib/store";
 
 /** My Orders list: the previous build's fetch (/me/orders with
- *  the session token), rows as vault panels. */
+ *  the session token), rows as panels — Phase B (Group 4) skin:
+ *  marketplace page head, card panels, token status pill. */
+
+function statusTone(status: string): string {
+  const s = status.toLowerCase();
+  if (s.includes("deliver") || s.includes("complete")) return "mk-status--success";
+  if (s.includes("cancel") || s.includes("refund") || s.includes("fail")) return "mk-status--danger";
+  return "mk-status--progress";
+}
 export default function MyOrdersPage() {
   const { user, ready, expireSession, openAuth } = useShop();
   const router = useRouter();
@@ -46,14 +54,12 @@ export default function MyOrdersPage() {
   if (!user) return <p className="wrap py-16 text-center text-muted">Opening sign in…</p>;
 
   return (
-    <div className="wrap max-w-4xl py-12 md:py-16">
-      <p className="kicker">
-        <span className="kicker__idx">Account</span>
-        <span>Order history</span>
-        <span className="kicker__bar" aria-hidden />
-      </p>
-      <h1 className="h1-page mt-4">My Orders</h1>
-      {error && <p className="mt-5 text-sm text-primary" role="alert">{error}</p>}
+    <div className="wrap mk-scope max-w-4xl pb-14 md:pb-20">
+      <div className="mk-phead">
+        <p className="mk-phead__eyebrow">Account</p>
+        <h1 className="mk-phead__title">My Orders</h1>
+      </div>
+      {error && <p className="mt-5 text-sm text-danger" role="alert">{error}</p>}
       {orders === null && !error && <p className="mt-6 text-muted">Loading your orders…</p>}
       {orders !== null && orders.length === 0 && (
         <div className="panel panel--pad mt-8 text-center">
@@ -77,7 +83,7 @@ export default function MyOrdersPage() {
                   </span>
                 </span>
                 <span className="flex items-center gap-3.5">
-                  <span className="rounded-full border border-line bg-ink-2 px-3 py-1 font-display text-xs font-semibold uppercase tracking-wide text-muted">
+                  <span className={`mk-status ${statusTone(order.status)}`}>
                     {order.status}
                   </span>
                   <span className="font-display text-lg font-semibold text-cream">{formatMoney(order.total, currency)}</span>

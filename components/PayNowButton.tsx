@@ -47,10 +47,10 @@ export default function PayNowButton({
 
   return (
     <div>
-      <button type="button" onClick={pay} disabled={busy} className="btn btn--primary btn--sm disabled:opacity-60">
+      <button type="button" onClick={pay} disabled={busy} className="uibtn uibtn--primary uibtn--sm">
         {busy ? "Starting payment…" : label}
       </button>
-      {error && <p className="mt-2 text-sm text-primary" role="alert">{error}</p>}
+      {error && <p className="mt-2 text-sm text-danger" role="alert">{error}</p>}
     </div>
   );
 }

@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import Faq from "@/components/Faq";
 import ProductCard from "@/components/ProductCard";
 import { BuyPanel, ProductGallery } from "@/components/ProductDetail";
-import RatingStars from "@/components/RatingStars";
 import ReviewAvatar from "@/components/ReviewAvatar";
 import ReviewForm from "@/components/ReviewForm";
-import SectionHead from "@/components/SectionHead";
-import { HelpBand, StepsSection, faqItems } from "@/components/Sections";
+import Card from "@/components/ui/Card";
+import Rating from "@/components/ui/Rating";
+import SectionHeading from "@/components/ui/SectionHeading";
+import { faqItems } from "@/components/Sections";
 import {
   SITE_URL,
   fetchCategories,
@@ -52,12 +53,14 @@ export async function generateMetadata({
 }
 
 /**
- * The product page in the reference composition: a two-column
- * buy block (glow media panel | category line, display title,
- * buy panel), then the numbered sections — 01 At a Glance (the
- * spec ledger), 02 Description, 03 the three-link chain,
- * 04 Related Products, 05 Reviews, 06 FAQ, 07 the help band.
- * Metadata and the Product JSON-LD are the previous build's,
+ * The product page, Phase B (Marketplace): breadcrumb, the
+ * two-column buy block (gallery | category line, display title,
+ * buy panel), then At a Glance (the spec card), Description,
+ * You may also like (related products), Reviews and the compact
+ * FAQ — every block and datum of the previous build, re-skinned
+ * on the Marketplace layer. The old build's chain and help-band
+ * slogan blocks are gone per the brief; their facts live in the
+ * FAQ and the footer. Metadata and the Product JSON-LD are
  * unchanged.
  */
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -67,12 +70,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   const config = await fetchStoreConfig();
   const name = storeDisplayName(config);
-  const [reviews, related, allCategories, shipping] = await Promise.all([
+  const [reviews, related, shipping] = await Promise.all([
     fetchProductReviews(product._id),
     product.category
       ? fetchProducts({ category: product.category.slug, limit: 8, sort: "featured" })
       : Promise.resolve({ products: [], total: 0, page: 1, pages: 0 }),
-    fetchCategories(),
     fetchShippingOptions(),
   ]);
   // The delivery line under the price tells the truth from the
@@ -99,14 +101,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     deliveryNote += " Final cost calculated at checkout.";
   }
   const relatedProducts = related.products.filter((p) => p._id !== product._id).slice(0, 4);
-  const category = product.category
-    ? allCategories.find((c) => c.slug === product.category?.slug) || null
-    : null;
-  const stepImages = [
-    product.image,
-    category?.image || relatedProducts[0]?.image || null,
-    relatedProducts[1]?.image || null,
-  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -135,143 +129,106 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     },
   };
 
-  let n = 0;
-  const no = () => String(++n).padStart(2, "0");
-
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="wrap pt-10 md:pt-14">
-        <nav aria-label="Breadcrumb" className="mono-label mb-8 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-2">
-          <Link href="/" className="transition hover:text-primary">Home</Link>
+      <div className="wrap pt-8 lg:pt-12">
+        <nav aria-label="Breadcrumb" className="mk-crumb mb-6 lg:mb-8">
+          <Link href="/">Home</Link>
           <span aria-hidden>/</span>
-          <Link href="/shop" className="transition hover:text-primary">Shop</Link>
+          <Link href="/shop">Shop</Link>
           {product.category && (
             <>
               <span aria-hidden>/</span>
-              <Link href={`/category/${product.category.slug}`} className="transition hover:text-primary">
+              <Link href={`/category/${product.category.slug}`}>
                 {product.category.name}
               </Link>
             </>
           )}
           <span aria-hidden>/</span>
-          <span className="text-muted">{product.name}</span>
+          <span aria-current="page">{product.name}</span>
         </nav>
 
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
           <ProductGallery product={product} />
           <div>
             {product.category && (
-              <Link href={`/category/${product.category.slug}`} className="mono-label text-primary">
+              <Link href={`/category/${product.category.slug}`} className="mk-eyebrow">
                 {product.category.name}
               </Link>
             )}
-            <h1 className="mt-3 font-display text-[clamp(1.9rem,3vw,2.6rem)] font-normal leading-[1.05] tracking-[-0.02em] text-cream">
-              {product.name}
-            </h1>
-            <div className="mt-6">
+            <h1 className="mk-ptitle">{product.name}</h1>
+            <div className="mt-5">
               <BuyPanel product={product} currency={config.currency} deliveryNote={deliveryNote} />
             </div>
           </div>
         </div>
       </div>
 
-      {/* ── 01 At a Glance ── */}
-      <section className="sec sec--flat sec--line" aria-labelledby="glance-heading">
+      {/* ── At a Glance ── */}
+      <section className="mk-block" aria-labelledby="glance-heading">
         <div className="wrap">
-          <SectionHead
-            no={no()}
-            label="At a Glance"
-            title={
-              <>
-                At a <strong>Glance</strong>
-              </>
-            }
-            id="glance-heading"
-          />
-          <div className="ledg__box" data-reveal>
-            <div className="ledg__top">
-              <span>Product record · live from the catalog</span>
-              <span>{product.sku}</span>
-            </div>
+          <SectionHeading title="At a Glance" id="glance-heading" />
+          <Card className="mk-spec" data-reveal>
             <dl>
               {product.category && (
-                <div className="ledg__row !grid-cols-[130px_1fr] md:!grid-cols-[130px_1fr]">
-                  <dt className="mono-label text-muted-2">Category</dt>
-                  <dd className="text-[15px] text-cream">
-                    <Link href={`/category/${product.category.slug}`} className="transition hover:text-primary">
+                <div className="mk-spec__row">
+                  <dt>Category</dt>
+                  <dd>
+                    <Link href={`/category/${product.category.slug}`}>
                       {product.category.name}
                     </Link>
                   </dd>
                 </div>
               )}
               {product.brand && (
-                <div className="ledg__row !grid-cols-[130px_1fr] md:!grid-cols-[130px_1fr]">
-                  <dt className="mono-label text-muted-2">Brand</dt>
-                  <dd className="text-[15px] text-cream">{product.brand.name}</dd>
+                <div className="mk-spec__row">
+                  <dt>Brand</dt>
+                  <dd>{product.brand.name}</dd>
                 </div>
               )}
-              <div className="ledg__row !grid-cols-[130px_1fr] md:!grid-cols-[130px_1fr]">
-                <dt className="mono-label text-muted-2">SKU</dt>
-                <dd className="text-[15px] text-cream">{product.sku}</dd>
+              <div className="mk-spec__row">
+                <dt>SKU</dt>
+                <dd>{product.sku}</dd>
               </div>
-              <div className="ledg__row !grid-cols-[130px_1fr] md:!grid-cols-[130px_1fr]">
-                <dt className="mono-label text-muted-2">Availability</dt>
-                <dd className="text-[15px] text-cream">
+              <div className="mk-spec__row">
+                <dt>Availability</dt>
+                <dd>
                   {product.stock > 0 ? `In stock — ${product.stock} available` : "Out of stock"}
                 </dd>
               </div>
               {product.attributes.map((attr) => (
-                <div key={attr.name} className="ledg__row !grid-cols-[130px_1fr] md:!grid-cols-[130px_1fr]">
-                  <dt className="mono-label text-muted-2">{attr.name}</dt>
-                  <dd className="text-[15px] text-cream">{attr.value}</dd>
+                <div key={attr.name} className="mk-spec__row">
+                  <dt>{attr.name}</dt>
+                  <dd>{attr.value}</dd>
                 </div>
               ))}
             </dl>
-          </div>
+          </Card>
         </div>
       </section>
 
-      {/* ── 02 Description ── */}
-      <section className="sec sec--line" aria-labelledby="desc-heading">
+      {/* ── Description ── */}
+      <section className="mk-block" aria-labelledby="desc-heading">
         <div className="wrap">
-          <SectionHead
-            no={no()}
-            label="Description"
-            title={
-              <>
-                About this <strong>product</strong>
-              </>
-            }
-            id="desc-heading"
-          />
-          <div className="panel panel--pad" data-reveal>
-            <p className="whitespace-pre-line leading-relaxed text-muted">{product.description}</p>
-          </div>
+          <SectionHeading title="About this product" id="desc-heading" />
+          <Card className="mk-ptext whitespace-pre-line" data-reveal>
+            {product.description}
+          </Card>
         </div>
       </section>
 
-      {/* ── 03 How ordering works ── */}
-      <StepsSection no={no()} images={stepImages} />
-
-      {/* ── 04 Related products ── */}
+      {/* ── Related products ── */}
       {relatedProducts.length > 0 && (
-        <section className="sec sec--line" aria-labelledby="related-heading">
+        <section className="mk-block" aria-labelledby="related-heading">
           <div className="wrap">
-            <SectionHead
-              no={no()}
-              label="Related Products"
-              title={
-                <>
-                  Related <strong>Products</strong>
-                </>
-              }
+            <SectionHeading
+              title="You may also like"
               id="related-heading"
               href={product.category ? `/category/${product.category.slug}` : "/shop"}
               hrefLabel="View category"
-              split
             />
-            <div className="pgrid">
+            <div className="mk-grid">
               {relatedProducts.map((item) => (
                 <ProductCard key={item._id} product={item} currency={config.currency} />
               ))}
@@ -280,32 +237,25 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </section>
       )}
 
-      {/* ── 05 Reviews ── */}
-      <section className="sec sec--flat sec--line" aria-labelledby="reviews-heading">
+      {/* ── Reviews ── */}
+      <section className="mk-block" aria-labelledby="reviews-heading">
         <div className="wrap">
-          <SectionHead
-            no={no()}
-            label="Reviews"
-            title={
-              <>
-                Customer <strong>Reviews</strong>
-              </>
-            }
-            id="reviews-heading"
-          />
-          <div className="panel panel--pad" data-reveal>
-            {reviews.length === 0 ? (
-              <p className="text-sm text-muted">No reviews yet — be the first to share your experience.</p>
-            ) : (
-              <ul className="space-y-4">
-                {reviews.map((review) => (
-                  <li key={review._id} className="rounded-2xl border border-line bg-ink-2 p-5 sm:p-6">
+          <SectionHeading title="Customer Reviews" id="reviews-heading" />
+          {reviews.length === 0 ? (
+            <Card className="mk-ptext" data-reveal>
+              No reviews yet — be the first to share your experience.
+            </Card>
+          ) : (
+            <ul className="grid gap-3">
+              {reviews.map((review) => (
+                <li key={review._id}>
+                  <Card className="mk-review" data-reveal>
                     <div className="flex items-center gap-3">
                       <ReviewAvatar name={review.author.name} avatar={review.author.avatar} />
                       <div>
                         <p className="text-sm font-semibold text-cream">{review.author.name}</p>
                         <p className="flex items-center gap-2 text-xs text-muted-2">
-                          <RatingStars rating={review.rating} className="text-primary" />
+                          <Rating rating={review.rating} />
                           {new Date(review.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
                         </p>
                       </div>
@@ -313,7 +263,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     <p className="mt-3 font-semibold text-cream">{review.title}</p>
                     <p className="mt-1 text-sm leading-relaxed text-muted">{review.content}</p>
                     {review.reply && (
-                      <div className="mt-4 rounded-xl border border-line border-l-2 border-l-primary bg-ink px-4 py-3">
+                      <div className="mk-review__reply">
                         <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold text-cream">
                           Response from the store
                           {review.reply.repliedAt && (
@@ -325,36 +275,24 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                         <p className="mt-1 text-sm leading-relaxed text-muted">{review.reply.text}</p>
                       </div>
                     )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <div className="mt-6">
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-5">
             <ReviewForm product={product} />
           </div>
         </div>
       </section>
 
-      {/* ── 06 FAQ ── */}
-      <section className="sec sec--line" aria-labelledby="product-faq-heading">
+      {/* ── FAQ ── */}
+      <section className="mk-sec" aria-labelledby="product-faq-heading">
         <div className="wrap">
-          <SectionHead
-            no={no()}
-            label="Good to know"
-            title={
-              <>
-                Questions, <strong>answered.</strong>
-              </>
-            }
-            id="product-faq-heading"
-          />
+          <SectionHeading title="Good to know" id="product-faq-heading" />
           <Faq items={faqItems(config)} />
         </div>
       </section>
-
-      {/* ── 07 Help band ── */}
-      <HelpBand no={no()} config={config} image={product.image} />
     </>
   );
 }

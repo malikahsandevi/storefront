@@ -37,7 +37,7 @@ const MEGA_CARD_RADIUS = 26;
     below), so the centre colours ramp in sync with the size
     change in both directions. */
 const MEGA_CARD_BG =
-  "radial-gradient(900px 300px at 85% -20%, color-mix(in srgb, var(--sf-primary) 16%, transparent), transparent 60%), var(--sf-bg-2)";
+  "radial-gradient(900px 300px at 85% -20%, color-mix(in srgb, var(--sf-primary) 16%, transparent), transparent 60%), var(--mkt-card)";
 /** The same background with every stop transparent — the close
     fade's target: matching layer structure, so the gradient
     cross-fades instead of flipping. */
@@ -65,6 +65,7 @@ export default function Header({
   featured,
   currency,
   defaultMode,
+  announcement,
 }: {
   storeName: string;
   logo: string;
@@ -79,6 +80,10 @@ export default function Header({
   /** The admin-kept mode as the server resolved it — the theme
    *  switch's starting point before any visitor choice applies. */
   defaultMode: string;
+  /** The announcement bar line (free-shipping threshold + COD,
+   *  composed by the layout from the store's settings); null
+   *  hides the bar. */
+  announcement?: string | null;
 }) {
   const { cartCount, wishlist, user, openAuth } = useShop();
   const { setOpen: setCartOpen } = useCartUI();
@@ -112,6 +117,30 @@ export default function Header({
   };
   const [term, setTerm] = useState("");
   const [panel, setPanel] = useState<"none" | "search" | "menu">("none");
+  // The sticky bar gains its shadow once the page scrolls.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  // The mobile bottom navigation's Search / Categories items ask
+  // the header to open its panels (the panels live here).
+  useEffect(() => {
+    const openPanel = (which: "search" | "menu") => () => {
+      setPanel(which);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    const onSearch = openPanel("search");
+    const onMenu = openPanel("menu");
+    window.addEventListener("mk:open-search", onSearch);
+    window.addEventListener("mk:open-menu", onMenu);
+    return () => {
+      window.removeEventListener("mk:open-search", onSearch);
+      window.removeEventListener("mk:open-menu", onMenu);
+    };
+  }, []);
   // Live results inside the search panel (Ahsan, 2026-11-26:
   // "results search bar box me show krwo") — as the visitor
   // types, matching products appear right under the input,
@@ -560,7 +589,9 @@ export default function Header({
     : undefined;
 
   return (
-    <div className="hdr">
+    <>
+      {announcement && <div className="mk-announce">{announcement}</div>}
+      <div className={`hdr${scrolled ? " is-scrolled" : ""}`}>
       {/* Main bar — leaving the bar (nav + any open panel together)
           shuts the hover mega panel. */}
       <header className="hdr__bar" onMouseLeave={() => closeMega()}>
@@ -662,12 +693,15 @@ export default function Header({
               onClick={() => setPanel((p) => (p === "search" ? "none" : "search"))}
             >
               <IconSearch />
-              <span className="hdr__search-label">Search</span>
+              <span className="hdr__search-label">Search products…</span>
               <span className="hdr__kbd" aria-hidden>⌘K</span>
             </button>
-            <Link href="/wishlist" className="hdr__icon" aria-label="Wishlist">
+            <Link href="/wishlist" className="hdr__icon hdr__icon--labeled" aria-label="Wishlist">
               <IconHeart />
-              {wishlist.length > 0 && <span className="hdr__bubble">{wishlist.length}</span>}
+              <span className="hdr__icon-label" aria-hidden>Wishlist</span>
+              {wishlist.length > 0 && (
+                <span key={wishlist.length} className="hdr__bubble">{wishlist.length}</span>
+              )}
             </Link>
             {/* The account spot (Ahsan's rule, 2026-11-26): until
                 a user has actually loaded, the spot reads Login —
@@ -677,8 +711,9 @@ export default function Header({
                 mid-validation and read as already-signed-in, which
                 is why he ordered it gone. */}
             {user ? (
-              <Link href="/account" className="hdr__icon" aria-label="My account">
+              <Link href="/account" className="hdr__icon hdr__icon--labeled" aria-label="My account">
                 <IconUser />
+                <span className="hdr__icon-label" aria-hidden>Account</span>
               </Link>
             ) : (
               <button type="button" className="hdr__login" onClick={() => openAuth("login")}>
@@ -693,9 +728,12 @@ export default function Header({
             >
               {mode === "dark" ? <IconSun /> : <IconMoon />}
             </button>
-            <button type="button" className="hdr__icon" aria-label="Cart" onClick={() => setCartOpen(true)}>
+            <button type="button" className="hdr__icon hdr__icon--labeled" aria-label="Cart" onClick={() => setCartOpen(true)}>
               <IconBag />
-              {cartCount > 0 && <span className="hdr__bubble">{cartCount}</span>}
+              <span className="hdr__icon-label" aria-hidden>Cart</span>
+              {cartCount > 0 && (
+                <span key={cartCount} className="hdr__bubble">{cartCount}</span>
+              )}
             </button>
           </div>
         </div>
@@ -948,6 +986,7 @@ export default function Header({
           </div>
         )}
       </header>
-    </div>
+      </div>
+    </>
   );
 }

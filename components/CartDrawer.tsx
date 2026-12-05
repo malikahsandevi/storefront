@@ -15,6 +15,7 @@ import { apiCall, formatMoney, type ShippingOptionSet, type StoreConfig } from "
 import { useShop } from "@/lib/store";
 import { IconArrow, IconBox, IconCheck, IconClose } from "./icons";
 import Offers, { stashAppliedCoupon } from "./Offers";
+import Button from "./ui/Button";
 
 /**
  * The cart pop-up, in the reference store's behaviour: adding a
@@ -103,7 +104,7 @@ export default function CartDrawer() {
         </div>
 
         {freeShip && cart.length > 0 && (
-          <div className="border-b border-line px-[22px] py-4">
+          <div className="border-b border-warmline px-[22px] py-4">
             <p className="text-[13px] text-muted">
               {freeShip.remaining > 0 ? (
                 <>
@@ -114,7 +115,7 @@ export default function CartDrawer() {
                 <>You have unlocked free shipping with {freeShip.method.name}.</>
               )}
             </p>
-            <div className="ship-progress mt-2.5" aria-hidden>
+            <div className="mk-progress mt-2.5" aria-hidden>
               <span style={{ width: `${freeShip.pct}%` }} />
             </div>
           </div>
@@ -122,27 +123,27 @@ export default function CartDrawer() {
 
         {cart.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-            <p className="font-display text-xl text-cream">Your cart is empty.</p>
+            <p className="font-display text-xl font-semibold text-cream">Your cart is empty.</p>
             <p className="mt-2 text-sm text-muted">Add a product and it will show up here.</p>
-            <Link href="/shop" className="btn btn--primary btn--sm mt-6" onClick={() => setOpen(false)}>
+            <Button href="/shop" size="sm" className="mt-6" onClick={() => setOpen(false)}>
               Start Shopping
-            </Link>
+            </Button>
           </div>
         ) : (
           <>
-            <ul className="drawer__items divide-y divide-line">
+            <ul className="drawer__items divide-y divide-warmline">
               {cart.map((line) => (
                 <li key={`${line.productId}-${line.variant || ""}`} className="flex gap-3.5 py-4">
                   <Link
                     href={`/product/${line.slug}`}
-                    className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-ink-2"
+                    className="mk-dthumb h-20 w-20 shrink-0"
                     onClick={() => setOpen(false)}
                   >
                     {line.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={line.image} alt={line.name} loading="lazy" className="h-full w-full object-cover" />
+                      <img src={line.image} alt={line.name} loading="lazy" />
                     ) : (
-                      <span className="flex h-full w-full items-center justify-center text-xl font-bold text-line">
+                      <span className="mk-dinitial" aria-hidden>
                         {line.name.charAt(0)}
                       </span>
                     )}
@@ -150,7 +151,7 @@ export default function CartDrawer() {
                   <div className="flex min-w-0 flex-1 flex-col">
                     <Link
                       href={`/product/${line.slug}`}
-                      className="truncate font-semibold text-cream"
+                      className="truncate font-display font-semibold text-cream"
                       onClick={() => setOpen(false)}
                     >
                       {line.name}
@@ -158,12 +159,11 @@ export default function CartDrawer() {
                     {line.variant && <p className="text-xs text-muted">{line.variant}</p>}
                     <p className="mt-0.5 text-[13px] text-muted">{formatMoney(line.price, currency)} each</p>
                     <div className="mt-auto flex items-center justify-between pt-1.5">
-                      <div className="stepper">
+                      <div className="stepper mk-stepper">
                         <button
                           type="button"
                           aria-label="Decrease quantity"
                           onClick={() => updateQty(line.productId, line.variant, line.quantity - 1)}
-                          className="!px-3 !py-1 text-base"
                         >
                           −
                         </button>
@@ -172,7 +172,6 @@ export default function CartDrawer() {
                           type="button"
                           aria-label="Increase quantity"
                           onClick={() => updateQty(line.productId, line.variant, line.quantity + 1)}
-                          className="!px-3 !py-1 text-base"
                         >
                           +
                         </button>
@@ -184,7 +183,7 @@ export default function CartDrawer() {
                     <button
                       type="button"
                       onClick={() => removeLine(line.productId, line.variant)}
-                      className="mt-1 self-start text-xs text-muted-2 transition hover:text-primary"
+                      className="mk-removelink mt-1 self-start"
                     >
                       Remove
                     </button>

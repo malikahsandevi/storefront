@@ -246,3 +246,55 @@ export function IconLock({ className }: P) {
     </svg>
   );
 }
+
+/* ── Phase B (Marketplace) additions ─────────────────────────── */
+
+export function IconHome({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4 11 12 4l8 7" />
+      <path d="M6 10v10h12V10" />
+    </svg>
+  );
+}
+
+export function IconGrid({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <rect x="4" y="4" width="7" height="7" rx="1.5" />
+      <rect x="13" y="4" width="7" height="7" rx="1.5" />
+      <rect x="4" y="13" width="7" height="7" rx="1.5" />
+      <rect x="13" y="13" width="7" height="7" rx="1.5" />
+    </svg>
+  );
+}
+
+export function IconCash({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <rect x="3" y="6" width="18" height="13" rx="2" />
+      <circle cx="12" cy="12.5" r="3" />
+      <path d="M6.5 9.5h.01M17.5 15.5h.01" />
+    </svg>
+  );
+}
+
+export function IconReturns({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4 9a8 8 0 0 1 14.5-3M20 15a8 8 0 0 1-14.5 3" />
+      <path d="M18.5 2v4h-4M5.5 22v-4h4" />
+    </svg>
+  );
+}
+
+export function IconSupport({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4 13a8 8 0 0 1 16 0" />
+      <rect x="2.5" y="13" width="4" height="6" rx="2" />
+      <rect x="17.5" y="13" width="4" height="6" rx="2" />
+      <path d="M19.5 19a3 3 0 0 1-3 3h-3" />
+    </svg>
+  );
+}
