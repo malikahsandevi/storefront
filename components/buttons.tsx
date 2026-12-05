@@ -5,12 +5,15 @@ import Link from "next/link";
 import type { CatalogProduct } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { useCartUI } from "./CartDrawer";
+import { IconCheck, IconHeart } from "./icons";
 
 /**
  * The card and buy-box actions. Same wiring as before (the shop
- * store's addToCart / toggleWishlist); the one behaviour the
- * reference store adds is the cart pop-up — a successful add
- * opens the cart drawer, like hodl's mini-cart.
+ * store's addToCart / toggleWishlist); a successful add opens
+ * the cart drawer, like hodl's mini-cart. Phase B restyled the
+ * surfaces: the add button is the Marketplace `.madd` (solid
+ * primary, 10px radius) and the wishlist toggle is the white
+ * disc with the SVG heart.
  */
 export function AddToCartButton({
   product,
@@ -36,7 +39,8 @@ export function AddToCartButton({
     return (
       <Link
         href={`/product/${product.slug}`}
-        className={`btn ${out ? "cursor-not-allowed bg-surface-2 text-muted-2 shadow-none" : "btn--primary"} ${className}`}
+        className={`madd ${out ? "madd--off" : ""} ${className}`}
+        aria-disabled={out || undefined}
       >
         {out ? "Out of Stock" : "Select Options"}
       </Link>
@@ -54,9 +58,17 @@ export function AddToCartButton({
           setOpen(true);
         }, 350);
       }}
-      className={`btn ${out ? "cursor-not-allowed bg-surface-2 text-muted-2 shadow-none" : "btn--primary"} ${className}`}
+      className={`madd ${out ? "madd--off" : ""} ${className}`}
     >
-      {out ? "Out of Stock" : added ? "Added ✓" : label}
+      {out ? (
+        "Out of Stock"
+      ) : added ? (
+        <>
+          Added <IconCheck />
+        </>
+      ) : (
+        label
+      )}
     </button>
   );
 }
@@ -72,7 +84,7 @@ export function WishlistButton({ product, className = "" }: { product: CatalogPr
       aria-pressed={active}
       className={`wish-btn ${active ? "is-on" : ""} ${className}`}
     >
-      <span aria-hidden>{active ? "♥" : "♡"}</span>
+      <IconHeart />
     </button>
   );
 }

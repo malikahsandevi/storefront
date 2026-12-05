@@ -1,98 +1,83 @@
-"use client";
-
 import Link from "next/link";
-import { useCallback } from "react";
-import { discountPercent, formatMoney, type CatalogProduct } from "@/lib/api";
+import { discountPercent, type CatalogProduct } from "@/lib/api";
 import { AddToCartButton, WishlistButton } from "./buttons";
-import RatingStars from "./RatingStars";
+import Badge from "./ui/Badge";
+import Price from "./ui/Price";
+import Rating from "./ui/Rating";
 
 /**
- * The product card: a 24px-radius panel whose square media sits on
- * a radial accent glow (image zooms 1.06 over 1s on hover, the
- * border blooms to the accent with a deep accent shadow, and a
- * radial mouse-glow follows the pointer), a solid discount pill, an
- * out-of-stock pill and a glass wishlist disc over the media, then
- * category, name, rating, the price foot and the one full-width
- * purchase action. The card itself is the link to the product —
- * brand, SKU and the description live on the product page, not
- * here (Ahsan, 2026-12-01: only shopping details on the card, and
- * keep it short). All strings are the catalog's own.
+ * The Phase B product card (Marketplace): a white panel with a
+ * warm hairline — square media (image zooms on hover, the card
+ * lifts), the deal-red discount badge, an out-of-stock pill and
+ * the white wishlist disc over the media, then category eyebrow,
+ * name (two-line clamp), rating stars with the real average and
+ * count, the price block and ONE full-width Add to Cart. Only
+ * shopping details live on the card (Ahsan, 2026-12-01); brand,
+ * SKU and description stay on the product page. `deal` marks the
+ * card as part of the deals row, where the discount badge gets
+ * the subtle pulse.
  */
 export default function ProductCard({
   product,
   currency,
+  deal = false,
 }: {
   product: CatalogProduct;
   currency: string;
+  deal?: boolean;
 }) {
   const discount = discountPercent(product);
   const out = product.stock <= 0;
 
-  const onMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
-    const el = e.currentTarget;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    el.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  }, []);
-
   return (
-    <article className="card group" data-reveal onMouseMove={onMove}>
-      <div className="card__media">
+    <article className="pcard" data-reveal>
+      <div className="pcard__media">
         <Link href={`/product/${product.slug}`} aria-label={product.name} className="absolute inset-0 block">
           {product.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={product.image} alt={product.images[0]?.alt || product.name} loading="lazy" />
           ) : (
-            <span className="flex h-full w-full items-center justify-center font-display text-5xl text-line">
+            <span className="pcard__initial" aria-hidden>
               {product.name.charAt(0)}
             </span>
           )}
         </Link>
         {discount && (
-          <span className="absolute left-3.5 top-3.5 z-[2] rounded-full bg-primary px-2.5 py-1 font-display text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white shadow-glow">
+          <Badge tone="discount" className={`pcard__off${deal ? " pcard__off--pulse" : ""}`}>
             −{discount}%
-          </span>
+          </Badge>
         )}
-        {out && (
-          <span className="absolute bottom-3.5 left-3.5 z-[2] rounded-full bg-black/60 px-2.5 py-1 font-display text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur">
-            Out of Stock
-          </span>
-        )}
-        <WishlistButton product={product} className="card__wish" />
+        {out && <span className="pcard__out">Out of Stock</span>}
+        <WishlistButton product={product} className="pcard__wish" />
       </div>
 
-      <div className="card__body">
+      <div className="pcard__body">
         {product.category && (
-          <Link
-            href={`/category/${product.category.slug}`}
-            className="mono-label text-muted-2 transition hover:text-primary"
-          >
+          <Link href={`/category/${product.category.slug}`} className="pcard__cat">
             {product.category.name}
           </Link>
         )}
-        <h3 className="card__name">
+        <h3 className="pcard__name">
           <Link href={`/product/${product.slug}`}>{product.name}</Link>
         </h3>
         {product.reviewCount > 0 ? (
-          <p className="card__rating">
-            <RatingStars rating={product.averageRating} />
+          <p className="pcard__rating">
+            <Rating rating={product.averageRating} />
             <span>
               {product.averageRating.toFixed(1)} ({product.reviewCount})
             </span>
           </p>
         ) : (
-          <p className="text-xs text-muted-2">No reviews yet</p>
+          <p className="pcard__norev">No reviews yet</p>
         )}
-        <div className="card__foot">
-          <p className="card__price">
-            {(product.variantItems?.length ?? 0) > 0 ? "From " : ""}
-            {formatMoney(product.price, currency)}
-            {product.comparePrice && product.comparePrice > product.price && (
-              <s>{formatMoney(product.comparePrice, currency)}</s>
-            )}
-          </p>
-        </div>
-        <AddToCartButton product={product} className="btn--sm mt-1 w-full" />
+        <Price
+          price={product.price}
+          comparePrice={product.comparePrice}
+          currency={currency}
+          prefix={(product.variantItems?.length ?? 0) > 0 ? "From" : undefined}
+          className="pcard__price"
+        />
+        <AddToCartButton product={product} className="pcard__add" />
       </div>
     </article>
   );

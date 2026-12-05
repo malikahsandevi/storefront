@@ -215,7 +215,7 @@ export default function Finder({
                     )}
                   </p>
                   <div className="find__res-actions">
-                    <AddToCartButton product={result.pick} className="btn--sm" />
+                    <AddToCartButton product={result.pick} className="madd--sm" />
                     <Link href={`/product/${result.pick.slug}`} className="btn btn--ghost btn--sm">
                       View product <IconArrow className="arr h-4 w-4" />
                     </Link>
