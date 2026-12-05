@@ -330,6 +330,13 @@ export function formatMoney(amount: number, currency = "PKR"): string {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: currency || "PKR",
+      // Explicit fraction digits: the currency DEFAULT differs
+      // between Node's ICU ("PKR 1,999.00") and Chromium's
+      // ("PKR 1,999"), which broke hydration on server-rendered
+      // prices. Whole amounts now render identically everywhere;
+      // fractional amounts keep up to two digits.
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
     }).format(Number(amount) || 0);
   } catch {
     return `PKR ${(Number(amount) || 0).toFixed(2)}`;
