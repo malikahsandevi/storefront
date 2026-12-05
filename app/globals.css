@@ -6906,6 +6906,16 @@ body {
   }
 }
 
+/* Page titles that keep the legacy .h1-page class inside rebuilt
+   surfaces (order detail, wishlist) take the marketplace scale. */
+.mk-scope .h1-page {
+  margin-top: 0;
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
 /* ── 404 / error views ─────────────────────────────────────────── */
 .mk-errnum {
   font-family: var(--font-display);

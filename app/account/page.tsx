@@ -57,9 +57,9 @@ function BlockHead({
  *  the palette primary for anything in flight. */
 function statusTextCls(status: string) {
   const s = status.toLowerCase();
-  if (s.includes("deliver") || s.includes("complete")) return "text-emerald-500";
+  if (s.includes("deliver") || s.includes("complete")) return "text-success";
   if (s.includes("cancel") || s.includes("refund") || s.includes("fail"))
-    return "text-red-400";
+    return "text-danger";
   return "text-primary";
 }
 
@@ -89,7 +89,12 @@ const textLinkCls =
  *  every status).
  *  BLOCK 5 — My Collection (the wishlist).
  *  Nothing invented: no membership pill, no verified badge, no
- *  log-out-everywhere; every number is a real loaded count. */
+ *  log-out-everywhere; every number is a real loaded count.
+ *
+ *  Phase B (Group 4) restyled the SKIN only — the root carries
+ *  .mk-scope, so panels/buttons/fields wear the marketplace
+ *  layer and status/error text uses the token roles. The blocks,
+ *  their order, the fields and the popup above are unchanged. */
 export default function AccountPage() {
   const {
     user, ready, logout, expireSession, openAuth,
@@ -428,14 +433,14 @@ export default function AccountPage() {
   ];
 
   return (
-    <div className="wrap py-10 md:py-12">
+    <div className="wrap mk-scope py-10 md:py-12">
       {error && (
-        <p className="text-sm text-red-400" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {error}
         </p>
       )}
       {message && (
-        <p className="text-sm text-emerald-400" role="status">
+        <p className="text-sm text-success" role="status">
           {message}
         </p>
       )}
@@ -528,12 +533,12 @@ export default function AccountPage() {
                   </button>
                 </div>
                 {photoMessage && (
-                  <p className="mt-3 text-sm text-emerald-400" role="status">
+                  <p className="mt-3 text-sm text-success" role="status">
                     {photoMessage}
                   </p>
                 )}
                 {photoError && (
-                  <p className="mt-3 text-sm text-red-400" role="alert">
+                  <p className="mt-3 text-sm text-danger" role="alert">
                     {photoError}
                   </p>
                 )}
@@ -711,7 +716,7 @@ export default function AccountPage() {
                         >
                           {review.product.name}
                         </Link>
-                        <RatingStars rating={review.rating} className="text-[13px] text-amber-400" />
+                        <RatingStars rating={review.rating} className="text-[13px] text-[#f59e0b]" />
                       </p>
                       <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
                         {review.content}
@@ -719,7 +724,7 @@ export default function AccountPage() {
                       {review.status !== "approved" && (
                         <p
                           className={`mt-1.5 text-[11.5px] font-medium ${
-                            review.status === "rejected" ? "text-red-400" : "text-primary"
+                            review.status === "rejected" ? "text-danger" : "text-primary"
                           }`}
                         >
                           {review.status === "rejected" ? "Not approved" : "Pending approval"}
@@ -782,7 +787,7 @@ export default function AccountPage() {
                               className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
                             />
                           ) : (
-                            <span className="absolute inset-0 flex items-center justify-center bg-surface font-display text-4xl text-line">
+                            <span className="absolute inset-0 flex items-center justify-center bg-soft font-display text-4xl text-primary">
                               {entry.name.charAt(0)}
                             </span>
                           )}
@@ -924,7 +929,7 @@ export default function AccountPage() {
                       : `${orders.length} order${orders.length === 1 ? "" : "s"} placed`}
                   </p>
                   {editError && (
-                    <p className="mt-4 text-sm text-red-400" role="alert">
+                    <p className="mt-4 text-sm text-danger" role="alert">
                       {editError}
                     </p>
                   )}
@@ -1036,7 +1041,7 @@ export default function AccountPage() {
                               <button
                                 type="button"
                                 onClick={() => removeDraftAddress(i)}
-                                className="text-sm text-muted-2 transition hover:text-red-400"
+                                className="text-sm text-muted-2 transition hover:text-danger"
                               >
                                 Remove
                               </button>
@@ -1086,7 +1091,7 @@ export default function AccountPage() {
                             <button
                               type="button"
                               onClick={() => removeDraftAddress(i)}
-                              className="text-sm text-muted-2 transition hover:text-red-400"
+                              className="text-sm text-muted-2 transition hover:text-danger"
                             >
                               Remove
                             </button>
@@ -1096,7 +1101,7 @@ export default function AccountPage() {
                     )}
                   </div>
                   {addrError && (
-                    <p className="mt-4 text-sm text-red-400" role="alert">
+                    <p className="mt-4 text-sm text-danger" role="alert">
                       {addrError}
                     </p>
                   )}
@@ -1174,12 +1179,12 @@ export default function AccountPage() {
                     </div>
                   </div>
                   {pwError && (
-                    <p className="mt-4 text-sm text-red-400" role="alert">
+                    <p className="mt-4 text-sm text-danger" role="alert">
                       {pwError}
                     </p>
                   )}
                   {pwMessage && (
-                    <p className="mt-4 text-sm text-emerald-400" role="status">
+                    <p className="mt-4 text-sm text-success" role="status">
                       {pwMessage}
                     </p>
                   )}
