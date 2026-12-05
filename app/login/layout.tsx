@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/api";
 
-const description = "Sign in to track orders, manage your wishlist and check out faster.";
+const description = "Sign in to your account.";
 
 export const metadata: Metadata = {
   title: "Sign In",

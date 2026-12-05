@@ -80,7 +80,7 @@ function ResetForm() {
         <label htmlFor="rp-confirm" className="flabel">Confirm new password *</label>
         <input id="rp-confirm" required type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="input" autoComplete="new-password" />
       </div>
-      {error && <p className="text-sm text-primary" role="alert">{error}</p>}
+      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
       <button type="submit" disabled={busy} className="btn btn--primary btn--block disabled:opacity-60">
         {busy ? "Resetting…" : "Reset Password"}
       </button>
@@ -90,15 +90,12 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="wrap max-w-md py-14 md:py-20">
-      <p className="kicker">
-        <span>Account</span>
-        <span className="kicker__bar" aria-hidden />
-      </p>
-      <h1 className="h1-page mt-4">Reset Password</h1>
-      <p className="mt-3 text-sm text-muted">
-        Choose a new password for your account.
-      </p>
+    <div className="wrap mk-scope max-w-md pb-14 md:pb-20">
+      <div className="mk-phead">
+        <p className="mk-phead__eyebrow">Account</p>
+        <h1 className="mk-phead__title">Reset Password</h1>
+        <p className="mk-phead__lead">Choose a new password for your account.</p>
+      </div>
       <Suspense fallback={<p className="mt-7 text-sm text-muted">Loading…</p>}>
         <ResetForm />
       </Suspense>

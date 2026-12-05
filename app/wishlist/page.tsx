@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { apiCall, formatMoney, type CatalogProduct } from "@/lib/api";
 import { useShop, type ProductLike } from "@/lib/store";
 import { useCartUI } from "@/components/CartDrawer";
+import { IconHeart } from "@/components/icons";
 import ProductCard from "@/components/ProductCard";
-import SectionHead from "@/components/SectionHead";
+import SectionHeading from "@/components/ui/SectionHeading";
 
 /** Wishlist: the previous build's server-mirrored entries, shown
  *  as vault cards; adding to cart pops the cart drawer. Below the
@@ -37,16 +38,7 @@ export default function WishlistPage() {
 
   const rail = suggestions.length > 0 ? (
     <section className="mt-16" aria-labelledby="also-like-heading">
-      <SectionHead
-        no="02"
-        label="More to explore"
-        title={
-          <>
-            You may also <strong>like these</strong>
-          </>
-        }
-        id="also-like-heading"
-      />
+      <SectionHeading title="You may also like these" id="also-like-heading" />
       <div className="likerow mt-9">
         {suggestions.map((product) => (
           <ProductCard key={product._id} product={product} currency={currency} />
@@ -57,7 +49,7 @@ export default function WishlistPage() {
 
   if (wishlist.length === 0) {
     return (
-      <div className="wrap py-12 md:py-16">
+      <div className="wrap mk-scope py-12 md:py-16">
         <div className="py-6 text-center">
           <h1 className="h1-page">Wishlist</h1>
           <p className="mt-4 text-muted">You have not saved any products yet.</p>
@@ -71,13 +63,11 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="wrap py-12 md:py-16">
-      <p className="kicker">
-        <span className="kicker__idx">Saved</span>
-        <span>Your picks</span>
-        <span className="kicker__bar" aria-hidden />
-      </p>
-      <h1 className="h1-page mt-4">Wishlist</h1>
+    <div className="wrap mk-scope pb-14 md:pb-20">
+      <div className="mk-phead">
+        <p className="mk-phead__eyebrow">Saved</p>
+        <h1 className="mk-phead__title">Wishlist</h1>
+      </div>
       <div className="mt-10 grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
         {wishlist.map((entry) => {
           const like: ProductLike = {
@@ -101,13 +91,13 @@ export default function WishlistPage() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={entry.image} alt={entry.name} loading="lazy" />
                   ) : (
-                    <span className="flex h-full w-full items-center justify-center font-display text-4xl text-line">
+                    <span className="flex h-full w-full items-center justify-center font-display text-4xl text-primary">
                       {entry.name.charAt(0)}
                     </span>
                   )}
                 </Link>
                 {discount && (
-                  <span className="absolute left-3.5 top-3.5 z-[2] rounded-full bg-primary px-2.5 py-1 font-display text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white shadow-glow">
+                  <span className="uibadge uibadge--discount absolute left-3.5 top-3.5 z-[2]">
                     −{discount}%
                   </span>
                 )}
@@ -117,7 +107,7 @@ export default function WishlistPage() {
                   onClick={() => toggleWishlist(like)}
                   className="wish-btn is-on card__wish"
                 >
-                  ♥
+                  <IconHeart className="h-[18px] w-[18px] fill-current" />
                 </button>
               </div>
               <div className="card__body">
