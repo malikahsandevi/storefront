@@ -4,19 +4,22 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiCall, formatMoney, type ShippingOptionSet, type StoreConfig } from "@/lib/api";
 import { useShop } from "@/lib/store";
-import { IconCheck } from "@/components/icons";
+import { IconBag, IconCheck } from "@/components/icons";
 import Offers from "@/components/Offers";
+import Button from "@/components/ui/Button";
+import EmptyState from "@/components/ui/EmptyState";
 
 /**
- * The cart page, laid out like the reference store's cart: a
- * back link and display title, the free-shipping progress note
- * above the list (shown only when the store has configured a
- * method with a free-shipping threshold), plain item rows with
- * hairline dividers, and the "Your Cart Worth" panel — the
+ * The cart page (Phase B Marketplace skin): a back link and
+ * display title, the free-shipping progress note above the list
+ * (shown only when the store has configured a method with a
+ * free-shipping threshold), item rows as marketplace cards with
+ * the shared stepper, and the "Your Cart Worth" panel — the
  * carted items' own price calculation (quantity × unit price
  * per line) and the total. Coupon ENTRY stays at checkout only;
  * the public offers are listed here with an Apply that carries the
  * code to checkout. Shipping is likewise computed at checkout.
+ * All state and wiring are the previous page's, unchanged.
  */
 export default function CartPage() {
   const { cart, updateQty, removeLine, cartSubtotal } = useShop();
@@ -42,23 +45,37 @@ export default function CartPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="wrap py-16 text-center">
-        <h1 className="h1-page">Your Cart</h1>
-        <p className="mt-4 text-muted">Your cart is empty.</p>
-        <Link href="/shop" className="btn btn--primary mt-7">
-          Start Shopping
-        </Link>
+      <div className="wrap pb-16">
+        <div className="mk-phead">
+          <h1 className="mk-phead__title">Your Cart</h1>
+        </div>
+        <div className="mt-8">
+          <EmptyState
+            icon={<IconBag />}
+            title="Your cart is empty"
+            text="Add a product and it will show up here."
+            action={
+              <Button href="/shop" size="lg">
+                Start Shopping
+              </Button>
+            }
+          />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="wrap py-10 md:py-14">
-      <Link href="/shop" className="vlink">← Back to shop</Link>
-      <h1 className="h1-page mt-5">Your Cart</h1>
+    <div className="wrap pb-14 md:pb-20">
+      <div className="mk-phead">
+        <nav className="mk-crumb" aria-label="Back">
+          <Link href="/shop">← Back to shop</Link>
+        </nav>
+        <h1 className="mk-phead__title mt-3">Your Cart</h1>
+      </div>
 
       {freeMethod && (
-        <div className="panel panel--pad mt-9" role="status">
+        <div className="uicard mt-7 px-5 py-4" role="status" data-reveal>
           <p className="text-sm text-muted">
             {freeRemaining > 0 ? (
               <>
@@ -72,39 +89,39 @@ export default function CartPage() {
               </>
             )}
           </p>
-          <div className="ship-progress mt-3">
-            <span style={{ transform: `scaleX(${freePct / 100})` }} />
+          <div className="mk-progress mt-3">
+            <span style={{ transform: `scaleX(${freePct / 100})`, transformOrigin: "left" }} />
           </div>
         </div>
       )}
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px] lg:items-start">
-        <ul className="divide-y divide-line">
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-8">
+        <ul className="mk-lines" data-reveal>
           {cart.map((line) => (
-            <li key={`${line.productId}-${line.variant || ""}`} className="flex gap-5 py-6 first:pt-0">
-              <Link href={`/product/${line.slug}`} className="h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-surface">
+            <li key={`${line.productId}-${line.variant || ""}`} className="uicard mk-line">
+              <Link href={`/product/${line.slug}`} className="mk-line__media">
                 {line.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={line.image} alt={line.name} loading="lazy" className="h-full w-full object-cover" />
+                  <img src={line.image} alt={line.name} loading="lazy" />
                 ) : (
-                  <span className="flex h-full w-full items-center justify-center font-display text-2xl text-line">
+                  <span className="mk-line__initial" aria-hidden>
                     {line.name.charAt(0)}
                   </span>
                 )}
               </Link>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-3">
-                  <Link href={`/product/${line.slug}`} className="font-display text-lg font-medium leading-snug text-cream transition hover:text-primary">
+                  <Link href={`/product/${line.slug}`} className="mk-line__name">
                     {line.name}
                   </Link>
-                  <span className="font-display text-lg font-semibold text-cream">
+                  <span className="mk-line__total">
                     {formatMoney(line.price * line.quantity, currency)}
                   </span>
                 </div>
-                {line.variant && <p className="mt-0.5 text-xs text-muted">{line.variant}</p>}
-                <p className="mt-0.5 text-sm text-muted">{formatMoney(line.price, currency)} each</p>
-                <div className="mt-3.5 flex flex-wrap items-center gap-4">
-                  <div className="stepper">
+                {line.variant && <p className="mk-line__meta mt-0.5">{line.variant}</p>}
+                <p className="mk-line__meta mt-0.5">{formatMoney(line.price, currency)} each</p>
+                <div className="mt-3 flex flex-wrap items-center gap-4">
+                  <div className="stepper mk-stepper">
                     <button type="button" aria-label="Decrease quantity" onClick={() => updateQty(line.productId, line.variant, line.quantity - 1)}>
                       −
                     </button>
@@ -116,7 +133,7 @@ export default function CartPage() {
                   <button
                     type="button"
                     onClick={() => removeLine(line.productId, line.variant)}
-                    className="text-xs font-semibold text-muted-2 transition hover:text-primary"
+                    className="mk-removelink"
                   >
                     Remove
                   </button>
@@ -126,35 +143,30 @@ export default function CartPage() {
           ))}
         </ul>
 
-        <aside className="panel panel--pad lg:sticky lg:top-[120px]">
-          <h2 className="font-display text-[22px] font-normal text-cream">Your Cart Worth</h2>
-          <div className="mt-5 border-t border-line">
+        <aside className="uicard mk-formcard lg:sticky lg:top-[120px]" data-reveal>
+          <h2 className="mk-ptitle2">Your Cart Worth</h2>
+          <div className="mk-worth">
             {cart.map((line) => (
-              <div
-                key={`${line.productId}-${line.variant || ""}`}
-                className="flex items-baseline justify-between gap-3 border-b border-line py-2.5"
-              >
+              <div key={`${line.productId}-${line.variant || ""}`} className="mk-worth__row">
                 <div className="min-w-0">
-                  <p className="truncate text-sm text-cream">{line.name}</p>
-                  <p className="mt-0.5 text-xs text-muted">
+                  <p className="mk-worth__name">{line.name}</p>
+                  <p className="mk-worth__qty">
                     {line.quantity} × {formatMoney(line.price, currency)}
                   </p>
                 </div>
-                <span className="shrink-0 font-display text-[15px] font-semibold text-cream">
+                <span className="mk-worth__amt">
                   {formatMoney(line.price * line.quantity, currency)}
                 </span>
               </div>
             ))}
-            <div className="flex items-baseline justify-between pt-4">
-              <span className="font-display text-base font-medium text-cream">Total</span>
-              <span className="font-display text-xl font-semibold text-cream">
-                {formatMoney(cartSubtotal, currency)}
-              </span>
+            <div className="mk-worth__total">
+              <span>Total</span>
+              <span>{formatMoney(cartSubtotal, currency)}</span>
             </div>
           </div>
-          <Link href="/checkout" className="btn btn--primary btn--block mt-6">
+          <Button href="/checkout" size="lg" className="mt-6 w-full">
             Proceed to Checkout
-          </Link>
+          </Button>
           <ul className="ticks mt-6">
             <li>
               <IconCheck /> Order tracking on every purchase
