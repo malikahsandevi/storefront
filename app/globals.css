@@ -6440,6 +6440,12 @@ body {
   font-size: 20px;
   font-weight: 700;
 }
+/* The base .ledger dd colour is unlayered and would beat the
+   text-success utility — restate it at higher specificity so a
+   discount reads green, per the design system's status roles. */
+.mk-scope .ledger dd.text-success {
+  color: var(--color-success);
+}
 
 /* ── Cart drawer (marketplace surfaces) ──────────────────────── */
 .drawer {

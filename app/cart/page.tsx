@@ -95,7 +95,7 @@ export default function CartPage() {
         </div>
       )}
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-8">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-8">
         <ul className="mk-lines" data-reveal>
           {cart.map((line) => (
             <li key={`${line.productId}-${line.variant || ""}`} className="uicard mk-line">

@@ -597,7 +597,7 @@ export default function CheckoutPage() {
       <div className="mk-phead">
         <h1 className="mk-phead__title">Checkout</h1>
       </div>
-      <form onSubmit={placeOrder} className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-8">
+      <form onSubmit={placeOrder} className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-8">
         <div className="space-y-6">
           <section className="uicard mk-formcard" aria-labelledby="contact-h">
             <h2 id="contact-h" className="mk-ptitle2 flex items-center">
