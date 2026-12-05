@@ -1,8 +1,8 @@
 import Link from "next/link";
 import FooterAuthLinks from "./FooterAuthLinks";
 import Year from "./Year";
-import { storeDisplayName, whatsAppUrl, type CatalogCategory, type StoreConfig } from "@/lib/api";
-import { IconCheck, IconMail, IconPhone, IconWhatsApp } from "./icons";
+import { storeAddressLines, storeDisplayName, whatsAppUrl, type CatalogCategory, type StoreConfig } from "@/lib/api";
+import { IconCheck, IconClock, IconFacebook, IconInstagram, IconMail, IconPhone, IconPin, IconTikTok, IconWhatsApp } from "./icons";
 
 /**
  * The reference store's footer, rebuilt with our data: a brand
@@ -19,6 +19,12 @@ export default function Footer({
   categories: CatalogCategory[];
 }) {
   const name = storeDisplayName(config);
+  const addressLines = storeAddressLines(config);
+  const socials = [
+    { label: "Facebook", href: config.socials?.facebook, Icon: IconFacebook },
+    { label: "Instagram", href: config.socials?.instagram, Icon: IconInstagram },
+    { label: "TikTok", href: config.socials?.tiktok, Icon: IconTikTok },
+  ].filter((social) => Boolean(social.href));
   const shopLinks = categories.filter((c) => !c.parent).slice(0, 6);
   const paymentNames = config.paymentMethods.map((m) => m.name).filter(Boolean);
   const nameParts = name.trim().split(/\s+/);
@@ -106,17 +112,48 @@ export default function Footer({
                 <IconPhone /> {config.phone}
               </a>
             )}
-            {config.phone && whatsAppUrl(config.phone) && (
+            {config.whatsapp && whatsAppUrl(config.whatsapp) && (
               <a
                 className="ftr__contact-link"
-                href={whatsAppUrl(config.phone) as string}
+                href={whatsAppUrl(config.whatsapp) as string}
                 target="_blank"
                 rel="noreferrer"
               >
                 <IconWhatsApp /> Chat on WhatsApp
               </a>
             )}
-            {!config.contactEmail && !config.phone && (
+            {config.workingHours && (
+              <p className="ftr__contact-link">
+                <IconClock /> {config.workingHours}
+              </p>
+            )}
+            {addressLines.length > 0 && (
+              <address className="ftr__contact-link" style={{ fontStyle: "normal", alignItems: "flex-start" }}>
+                <IconPin />
+                <span>
+                  {addressLines.map((line) => (
+                    <span key={line} className="block">{line}</span>
+                  ))}
+                </span>
+              </address>
+            )}
+            {socials.length > 0 && (
+              <div className="mt-2 flex gap-2">
+                {socials.map(({ label, href, Icon }) => (
+                  <a
+                    key={label}
+                    href={href as string}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${name} on ${label}`}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition hover:border-primary hover:text-primary [&>svg]:h-[18px] [&>svg]:w-[18px]"
+                  >
+                    <Icon />
+                  </a>
+                ))}
+              </div>
+            )}
+            {!config.contactEmail && !config.phone && !config.whatsapp && (
               <p className="ftr__text">Reach us any time from your account page.</p>
             )}
             <Link href="/track-order" className="vlink mt-4">

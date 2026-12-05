@@ -20,14 +20,14 @@ import Offers from "@/components/Offers";
  */
 export default function CartPage() {
   const { cart, updateQty, removeLine, cartSubtotal } = useShop();
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("PKR");
   const [paymentNames, setPaymentNames] = useState<string[]>([]);
   const [shipping, setShipping] = useState<ShippingOptionSet | null>(null);
 
   useEffect(() => {
     apiCall<StoreConfig>("GET", "/api/storefront/config")
       .then((config) => {
-        setCurrency(config.currency || "USD");
+        setCurrency(config.currency || "PKR");
         setPaymentNames((config.paymentMethods || []).map((m) => m.name).filter(Boolean));
       })
       .catch(() => {});

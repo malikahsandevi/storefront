@@ -19,12 +19,12 @@ import SectionHead from "@/components/SectionHead";
 export default function WishlistPage() {
   const { wishlist, toggleWishlist, addToCart } = useShop();
   const { setOpen } = useCartUI();
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("PKR");
   const [catalog, setCatalog] = useState<CatalogProduct[]>([]);
 
   useEffect(() => {
     apiCall<{ currency: string }>("GET", "/api/storefront/config")
-      .then((config) => setCurrency(config.currency || "USD"))
+      .then((config) => setCurrency(config.currency || "PKR"))
       .catch(() => {});
     apiCall<{ products: CatalogProduct[] }>("GET", "/api/storefront/products?sort=newest&limit=8")
       .then((res) => setCatalog(res.products || []))

@@ -32,7 +32,7 @@ export default function Offers({
   const { user } = useShop();
   const router = useRouter();
   const [offers, setOffers] = useState<StoreOffer[]>([]);
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("PKR");
   const [appliedCode, setAppliedCode] = useState<string | null>(null);
 
   useEffect(() => {
