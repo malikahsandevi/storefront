@@ -99,7 +99,7 @@ export default function AccountPage() {
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [orders, setOrders] = useState<MyOrder[] | null>(null);
   const [reviews, setReviews] = useState<MyReview[] | null>(null);
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("PKR");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   // Photo change: picking a file opens the 1:1 cropper; only its
@@ -173,7 +173,7 @@ export default function AccountPage() {
         if (!guard(err)) setReviews([]);
       });
     apiCall<{ currency: string }>("GET", "/api/storefront/config")
-      .then((config) => setCurrency(config.currency || "USD"))
+      .then((config) => setCurrency(config.currency || "PKR"))
       .catch(() => {});
   }, [user, expireSession]);
 

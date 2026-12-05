@@ -40,7 +40,7 @@ export default function CartDrawer() {
   const { open, setOpen } = useCartUI();
   const router = useRouter();
   const { cart, updateQty, removeLine, cartSubtotal, cartCount } = useShop();
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("PKR");
   const [paymentNames, setPaymentNames] = useState<string[]>([]);
   const [shipping, setShipping] = useState<ShippingOptionSet | null>(null);
   // The dual button's expanded side (hover/focus intent); null =
@@ -52,7 +52,7 @@ export default function CartDrawer() {
     setDualSide(null);
     apiCall<StoreConfig>("GET", "/api/storefront/config")
       .then((config) => {
-        setCurrency(config.currency || "USD");
+        setCurrency(config.currency || "PKR");
         setPaymentNames((config.paymentMethods || []).map((m) => m.name).filter(Boolean));
       })
       .catch(() => {});

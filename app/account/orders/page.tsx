@@ -12,7 +12,7 @@ export default function MyOrdersPage() {
   const { user, ready, expireSession, openAuth } = useShop();
   const router = useRouter();
   const [orders, setOrders] = useState<MyOrder[] | null>(null);
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("PKR");
   const [error, setError] = useState("");
 
   // No valid session: home with the sign-in POPUP open,
@@ -26,7 +26,7 @@ export default function MyOrdersPage() {
 
   useEffect(() => {
     apiCall<{ currency: string }>("GET", "/api/storefront/config")
-      .then((config) => setCurrency(config.currency || "USD"))
+      .then((config) => setCurrency(config.currency || "PKR"))
       .catch(() => {});
     if (!user) return;
     apiCall<MyOrder[]>("GET", "/api/storefront/me/orders", undefined, user.token)
