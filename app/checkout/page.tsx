@@ -92,7 +92,7 @@ export default function CheckoutPage() {
   const [landingDone, setLandingDone] = useState(false);
   const quoteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const currency = config?.currency || "USD";
+  const currency = config?.currency || "PKR";
   // Online card payment is live only when the shop's Stripe entry is
   // configured (the config flag) AND the shopper picked that method.
   const stripeOnline = Boolean(config?.stripePayAvailable) && paymentMethod.trim().toLowerCase() === "stripe";
@@ -476,7 +476,7 @@ export default function CheckoutPage() {
           <h1 className="h1-page mt-6">Order placed — thank you!</h1>
           <p className="mt-4 text-muted">
             Your order number is <span className="font-bold text-cream">{placed.orderNumber}</span>.
-            Keep it safe — you can track your order any time: sign in and enter this number.
+            Keep it safe — you can track your order any time with this number and the email or phone you ordered with.
           </p>
           <dl className="panel mx-auto mt-7 max-w-sm space-y-2.5 px-6 py-6 text-left text-sm">
             <div className="flex justify-between"><dt className="text-muted">Total</dt><dd className="font-bold text-cream">{formatMoney(placed.total, currency)}</dd></div>
