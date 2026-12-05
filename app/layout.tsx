@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Nunito_Sans, Outfit } from "next/font/google";
+import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
 import AuthModal from "@/components/AuthModal";
+import BottomNav from "@/components/BottomNav";
 import CartDrawer, { CartUIProvider } from "@/components/CartDrawer";
 import WelcomeNotice from "@/components/WelcomeNotice";
 import Header from "@/components/Header";
@@ -13,7 +14,9 @@ import {
   SITE_URL,
   fetchCategories,
   fetchProducts,
+  fetchShippingOptions,
   fetchStoreConfig,
+  formatMoney,
   storeDisplayName,
   type CatalogProduct,
 } from "@/lib/api";
@@ -54,22 +57,47 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const body = Nunito_Sans({
+/* Phase B type pair (docs/DESIGN_SYSTEM.md §2, Option A):
+   Poppins for display, Inter for body — self-hosted by
+   next/font, swap display, latin subset. */
+const body = Inter({
   subsets: ["latin"],
   variable: "--font-body",
-  weight: ["400", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
-const display = Outfit({
+const display = Poppins({
   subsets: ["latin"],
   variable: "--font-display",
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [config, categories] = await Promise.all([fetchStoreConfig(), fetchCategories()]);
+  const [config, categories, shipping] = await Promise.all([
+    fetchStoreConfig(),
+    fetchCategories(),
+    fetchShippingOptions(),
+  ]);
   const name = storeDisplayName(config);
+  // The announcement bar (Phase B layout): the free-shipping
+  // threshold of the store's default shipping method plus the
+  // COD note — both straight from the store's own settings, and
+  // the bar hides itself when neither applies.
+  const defaultMethod =
+    shipping?.methods.find((m) => m.id === shipping.defaultMethodId) ??
+    shipping?.methods.find((m) => m.freeAbove) ??
+    null;
+  const hasCod = config.paymentMethods.some((m) => /cash on delivery/i.test(m.name));
+  const announcement =
+    [
+      defaultMethod?.freeAbove
+        ? `Free delivery on orders over ${formatMoney(defaultMethod.freeAbove, config.currency)}`
+        : null,
+      hasCod ? "Cash on Delivery available" : null,
+    ]
+      .filter(Boolean)
+      .join(" · ") || null;
   // Featured product for each main category that HAS subcategories —
   // the header's hover mega panel shows one real product of the
   // category (the catalog query for a parent category already
@@ -106,12 +134,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {/* The admin-kept theme, as CSS variables (see lib/theme.ts). */}
         <style dangerouslySetInnerHTML={{ __html: themeCss(config.appearance) }} />
       </head>
-      <body className="flex min-h-full flex-col bg-ink font-sans text-cream">
+      <body className="flex min-h-full flex-col bg-ground font-sans text-cream">
         <ShopProvider>
           <CartUIProvider>
-            <Header storeName={name} logo={config.logo} tagline={config.tagline} categories={categories} featured={featured} currency={config.currency} contactEmail={config.contactEmail} phone={config.phone} defaultMode={themeMode(config.appearance)} />
+            <Header storeName={name} logo={config.logo} tagline={config.tagline} categories={categories} featured={featured} currency={config.currency} contactEmail={config.contactEmail} phone={config.phone} defaultMode={themeMode(config.appearance)} announcement={announcement} />
             <main className="w-full flex-1">{children}</main>
             <Footer config={config} categories={categories} />
+            <BottomNav />
             <CartDrawer />
             <AuthModal />
             <WelcomeNotice />
