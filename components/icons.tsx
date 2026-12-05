@@ -135,6 +135,56 @@ export function IconWhatsApp({ className }: P) {
   );
 }
 
+/** Facebook glyph — filled brand silhouette, same 24px box as
+ *  the WhatsApp mark. */
+export function IconFacebook({ className }: P) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8Z" />
+    </svg>
+  );
+}
+
+/** Instagram glyph — the camera outline reads fine as a stroke
+ *  in the house line style. */
+export function IconInstagram({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+      <circle cx="12" cy="12" r="3.8" />
+      <circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** TikTok glyph — filled brand silhouette, same 24px box as
+ *  the WhatsApp mark. */
+export function IconTikTok({ className }: P) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M16.6 3c.4 2 1.8 3.6 3.9 3.9v3c-1.6 0-3-.5-3.9-1.3v6.6c0 3.4-2.5 5.8-5.7 5.8A5.6 5.6 0 0 1 5.3 15c0-3.2 2.6-5.7 6-5.5v3.1c-1.5-.3-2.9.8-2.9 2.4 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.6-1.1 2.6-2.7V3h3.1Z" />
+    </svg>
+  );
+}
+
+export function IconClock({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </svg>
+  );
+}
+
+export function IconPin({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M12 21s-6.5-5.3-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.7 12 21 12 21Z" />
+      <circle cx="12" cy="10.3" r="2.4" />
+    </svg>
+  );
+}
+
 export function IconEye({ className }: P) {
   return (
     <svg {...base} className={className}>

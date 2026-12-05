@@ -40,6 +40,22 @@ export interface StoreConfig {
   timeZone: string;
   contactEmail: string;
   phone: string;
+  /** Dedicated WhatsApp number for chat links (Phase A) — separate
+   *  from the voice phone number; "" when the store has none. */
+  whatsapp: string;
+  /** Free-text opening hours line; "" when unset. */
+  workingHours: string;
+  /** Social profile URLs; each "" when unset. */
+  socials: { facebook: string; instagram: string; tiktok: string };
+  /** The store's business address; every part "" when unset. */
+  address: {
+    addressLine1: string;
+    addressLine2: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    country: string;
+  };
   paymentMethods: { name: string; description: string }[];
   /** True when the shop's Stripe entry is active with a secret key —
    *  the "Stripe" payment method then takes card payment. */
@@ -169,6 +185,28 @@ export interface TrackedOrder extends PlacedOrder {
   };
 }
 
+/** Guest order tracking (Phase A): POST /api/storefront/track-guest
+ *  answers with the public, minimised view of an order — status
+ *  timeline, item names/quantities, totals and the courier details,
+ *  with the phone masked. No prices per item, no address. */
+export interface GuestTrackedOrder {
+  orderNumber: string;
+  status: string;
+  timeline: { status: string; at: string }[];
+  items: { name: string; quantity: number }[];
+  subtotal: number;
+  discount: number;
+  shippingCost: number;
+  total: number;
+  paymentMethod: string;
+  paymentStatus: string;
+  shippingCarrier: string;
+  trackingNumber: string;
+  trackingUrl: string;
+  phoneMasked: string;
+  city: string;
+}
+
 export interface CustomerAddress {
   street: string;
   city: string;
@@ -267,10 +305,14 @@ export const FALLBACK_CONFIG: StoreConfig = {
   tagline: "",
   logo: "",
   favicon: "",
-  currency: "USD",
+  currency: "PKR",
   timeZone: "Asia/Karachi",
   contactEmail: "",
   phone: "",
+  whatsapp: "",
+  workingHours: "",
+  socials: { facebook: "", instagram: "", tiktok: "" },
+  address: { addressLine1: "", addressLine2: "", city: "", state: "", postalCode: "", country: "" },
   paymentMethods: [],
   stripePayAvailable: false,
   stripePublishableKey: "",
@@ -283,14 +325,14 @@ export function storeDisplayName(config: StoreConfig): string {
   return config.storeName || process.env.NEXT_PUBLIC_STORE_NAME || "Store";
 }
 
-export function formatMoney(amount: number, currency = "USD"): string {
+export function formatMoney(amount: number, currency = "PKR"): string {
   try {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: currency || "USD",
+      currency: currency || "PKR",
     }).format(Number(amount) || 0);
   } catch {
-    return `$${(Number(amount) || 0).toFixed(2)}`;
+    return `PKR ${(Number(amount) || 0).toFixed(2)}`;
   }
 }
 
@@ -309,7 +351,13 @@ async function serverGet<T>(path: string): Promise<T> {
 export async function fetchStoreConfig(): Promise<StoreConfig> {
   try {
     const config = await serverGet<StoreConfig>("/api/storefront/config");
-    return { ...config, appearance: config.appearance || FALLBACK_APPEARANCE };
+    return {
+      ...FALLBACK_CONFIG,
+      ...config,
+      socials: { ...FALLBACK_CONFIG.socials, ...(config.socials || {}) },
+      address: { ...FALLBACK_CONFIG.address, ...(config.address || {}) },
+      appearance: config.appearance || FALLBACK_APPEARANCE,
+    };
   } catch {
     return FALLBACK_CONFIG;
   }
@@ -377,6 +425,21 @@ export async function fetchShippingOptions(): Promise<ShippingOptionSet | null> 
 export function whatsAppUrl(phone: string): string | null {
   const digits = String(phone || "").replace(/\D/g, "");
   return digits.length >= 7 ? `https://wa.me/${digits}` : null;
+}
+
+/** The store's business address as display lines (street lines,
+ *  then city/state/postal, then country) — empty when no part of
+ *  the address is set, so callers can hide the block entirely. */
+export function storeAddressLines(config: StoreConfig): string[] {
+  const address = config.address;
+  if (!address) return [];
+  const locality = [address.city, address.state, address.postalCode]
+    .map((part) => (part || "").trim())
+    .filter(Boolean)
+    .join(", ");
+  return [address.addressLine1, address.addressLine2, locality, address.country]
+    .map((line) => (line || "").trim())
+    .filter(Boolean);
 }
 
 export async function fetchProductReviews(productId: string): Promise<ProductReview[]> {

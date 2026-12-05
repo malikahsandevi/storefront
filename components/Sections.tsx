@@ -94,7 +94,7 @@ const STEPS = [
   {
     hash: "Step 03 · Delivery",
     title: "Track your delivery",
-    text: "Every order gets a number. Sign in and follow it any time with that number.",
+    text: "Every order gets a number. Follow it any time with that number and the email or phone you ordered with — no account needed.",
     href: "/track-order",
     link: "Track an order",
   },
@@ -173,7 +173,7 @@ export function VerifyLedger({
   const rows: { label: string; value: string; href: string; action: string }[] = [
     {
       label: "Order tracking",
-      value: "Every order can be tracked from your account with its order number — sign in and it is looked up with your own email.",
+      value: "Every order can be tracked with its order number plus the email or phone it was placed with — no account needed; signed in, your orders are looked up with your own email.",
       href: "/track-order",
       action: "Track an order",
     },
@@ -199,7 +199,7 @@ export function VerifyLedger({
     },
     {
       label: "Direct contact",
-      value: [config.contactEmail, config.phone].filter(Boolean).join(" · ") ||
+      value: [config.contactEmail, config.phone, config.workingHours].filter(Boolean).join(" · ") ||
         "Reach the store any time from your account page.",
       href: config.contactEmail ? `mailto:${config.contactEmail}` : "/account",
       action: "Contact the store",
@@ -300,9 +300,9 @@ export function HelpBand({
                   Contact the store <IconArrow className="arr h-4 w-4" />
                 </a>
               )}
-              {config.phone && whatsAppUrl(config.phone) && (
+              {config.whatsapp && whatsAppUrl(config.whatsapp) && (
                 <a
-                  href={whatsAppUrl(config.phone) as string}
+                  href={whatsAppUrl(config.whatsapp) as string}
                   target="_blank"
                   rel="noreferrer"
                   className={`btn ${config.contactEmail ? "btn--ghost" : "btn--primary"}`}
@@ -319,9 +319,9 @@ export function HelpBand({
                 Track your order
               </Link>
             </div>
-            {(config.contactEmail || config.phone) && (
+            {(config.contactEmail || config.phone || config.workingHours) && (
               <p className="mt-6 text-sm text-muted">
-                {[config.phone, config.contactEmail].filter(Boolean).join(" · ")}
+                {[config.phone, config.contactEmail, config.workingHours].filter(Boolean).join(" · ")}
               </p>
             )}
           </div>
@@ -381,9 +381,9 @@ export function FinalCta({ config }: { config: StoreConfig }) {
                 {config.phone}
               </a>
             )}
-            {config.phone && whatsAppUrl(config.phone) && (
+            {config.whatsapp && whatsAppUrl(config.whatsapp) && (
               <a
-                href={whatsAppUrl(config.phone) as string}
+                href={whatsAppUrl(config.whatsapp) as string}
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn--ghost btn--sm"
@@ -391,7 +391,7 @@ export function FinalCta({ config }: { config: StoreConfig }) {
                 <IconWhatsApp className="h-4 w-4" /> WhatsApp
               </a>
             )}
-            {!config.contactEmail && !config.phone && (
+            {!config.contactEmail && !config.phone && !config.whatsapp && (
               <Link href="/account" className="btn btn--primary btn--sm">
                 Go to your account
               </Link>
@@ -415,7 +415,7 @@ export function faqItems(config: StoreConfig): { q: string; a: string }[] {
     },
     {
       q: "How do I track my order?",
-      a: "Every order gets an order number. Sign in with the account you ordered with, open Track Your Order and enter that number. Once your order ships, the courier and its tracking link appear there too.",
+      a: "Every order gets an order number. Open Track Your Order and enter that number together with the email or phone you ordered with — no account needed. If you ordered while signed in, your account email works the same way. Once your order ships, the courier and its tracking link appear there too.",
     },
     {
       q: "How is shipping calculated?",
