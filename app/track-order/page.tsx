@@ -15,6 +15,69 @@ import PayNowButton from "@/components/PayNowButton";
  *  the answer is the minimised public view — timeline, items,
  *  totals, courier — with the phone masked, and a wrong detail
  *  answers exactly like a nonexistent order. */
+/** Status → pill tone (design-system status roles): delivered
+ *  reads success, the cancelled/refunded family danger, anything
+ *  in flight the primary tint. */
+function statusTone(status: string): string {
+  const s = status.toLowerCase();
+  if (s.includes("deliver") || s.includes("complete")) return "mk-status--success";
+  if (s.includes("cancel") || s.includes("refund") || s.includes("fail")) return "mk-status--danger";
+  return "mk-status--progress";
+}
+
+const fmtDay = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+interface TimelineStep {
+  status: string;
+  at: string | null;
+  danger?: boolean;
+}
+
+/** The status timeline (Phase B): one filled dot per reached
+ *  step, joined by the warm hairline; the last step is current. */
+function Timeline({ steps }: { steps: TimelineStep[] }) {
+  return (
+    <ol className="mk-timeline">
+      {steps.map((step, i) => (
+        <li
+          key={i}
+          className={`${i === steps.length - 1 ? "is-current" : ""}${step.danger ? " is-danger" : ""}`}
+        >
+          <span className="mk-timeline__dot" aria-hidden />
+          <span>
+            <span className="mk-timeline__label">{step.status}</span>
+            {step.at && <span className="mk-timeline__date block">{fmtDay(step.at)}</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** The signed-in result carries no timeline field, so its steps
+ *  are read from the fields it does carry — placed date, the
+ *  shipment's shipped/delivered stamps and the status itself —
+ *  mirroring exactly how the backend builds the guest timeline.
+ *  Dates are shown only where the order record carries one. */
+function orderSteps(order: TrackedOrder): TimelineStep[] {
+  const s = order.status.toLowerCase();
+  const steps: TimelineStep[] = [{ status: "pending", at: order.createdAt }];
+  if (["processing", "shipped", "delivered"].includes(s)) {
+    steps.push({ status: "processing", at: null });
+  }
+  if (order.shipment.shippedAt || s === "shipped" || s === "delivered") {
+    steps.push({ status: "shipped", at: order.shipment.shippedAt });
+  }
+  if (order.shipment.deliveredAt || s === "delivered") {
+    steps.push({ status: "delivered", at: order.shipment.deliveredAt });
+  }
+  if (s === "cancelled" || s === "refunded") {
+    steps.push({ status: s, at: null, danger: true });
+  }
+  return steps;
+}
+
 export default function TrackOrderPage() {
   const { user, ready, openAuth } = useShop();
   const [orderNumber, setOrderNumber] = useState("");
@@ -88,18 +151,16 @@ export default function TrackOrderPage() {
   };
 
   return (
-    <div className="wrap max-w-3xl py-12 md:py-16">
-      <p className="kicker">
-        <span className="kicker__idx">Orders</span>
-        <span>Track your order</span>
-        <span className="kicker__bar" aria-hidden />
-      </p>
-      <h1 className="h1-page mt-4">Track Your Order</h1>
-      <p className="lead mt-4">
-        {user
-          ? "Enter the order number from your confirmation — tracking runs on your account, so the email you ordered with comes from it automatically."
-          : "Enter the order number from your confirmation together with the email or phone you ordered with. No account needed."}
-      </p>
+    <div className="wrap mk-scope max-w-3xl pb-14 md:pb-20">
+      <div className="mk-phead">
+        <p className="mk-phead__eyebrow">Orders</p>
+        <h1 className="mk-phead__title">Track Your Order</h1>
+        <p className="mk-phead__lead">
+          {user
+            ? "Enter the order number from your confirmation — tracking runs on your account, so the email you ordered with comes from it automatically."
+            : "Enter the order number from your confirmation together with the email or phone you ordered with. No account needed."}
+        </p>
+      </div>
 
       {!ready ? (
         <div className="panel panel--pad mt-9">
@@ -131,13 +192,13 @@ export default function TrackOrderPage() {
             </button>{" "}
             to track with your account email instead.
           </p>
-          {guestError && <p className="mt-4 text-sm text-primary" role="alert">{guestError}</p>}
+          {guestError && <p className="mt-4 text-sm text-danger" role="alert">{guestError}</p>}
 
           {guestOrder && (
             <section className="panel panel--pad mt-6" aria-live="polite">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-2xl font-medium text-cream">{guestOrder.orderNumber}</h2>
-                <span className="rounded-full bg-primary px-3.5 py-1.5 font-display text-xs font-semibold uppercase tracking-wide text-white">
+                <h2 className="font-display text-2xl font-semibold text-cream">{guestOrder.orderNumber}</h2>
+                <span className={`mk-status ${statusTone(guestOrder.status)}`}>
                   {guestOrder.status}
                 </span>
               </div>
@@ -148,16 +209,15 @@ export default function TrackOrderPage() {
               )}
 
               {guestOrder.timeline.length > 0 && (
-                <ol className="mt-5 space-y-2.5 border-t border-line pt-5 text-sm">
-                  {guestOrder.timeline.map((step, i) => (
-                    <li key={i} className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="font-medium capitalize text-cream">{step.status}</span>
-                      <span className="text-muted-2">
-                        {step.at ? new Date(step.at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : ""}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
+                <div className="mt-5 border-t border-line pt-5">
+                  <Timeline
+                    steps={guestOrder.timeline.map((step) => ({
+                      status: step.status,
+                      at: step.at || null,
+                      danger: ["cancelled", "refunded"].includes(step.status.toLowerCase()),
+                    }))}
+                  />
+                </div>
               )}
 
               <ul className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
@@ -175,7 +235,7 @@ export default function TrackOrderPage() {
                 {guestOrder.discount > 0 && (
                   <div>
                     <dt>Discount</dt>
-                    <dd className="text-emerald-400">−{formatMoney(guestOrder.discount, currency)}</dd>
+                    <dd className="text-success">−{formatMoney(guestOrder.discount, currency)}</dd>
                   </div>
                 )}
                 <div>
@@ -193,7 +253,7 @@ export default function TrackOrderPage() {
               </dl>
 
               {(guestOrder.shippingCarrier || guestOrder.trackingNumber) && (
-                <div className="mt-6 rounded-2xl border border-line bg-ink-2 p-5 text-sm">
+                <div className="mt-6 rounded-2xl border border-warmline bg-soft p-5 text-sm">
                   <p className="font-semibold text-cream">Shipment</p>
                   {guestOrder.shippingCarrier && <p className="mt-1.5 text-muted">Courier: {guestOrder.shippingCarrier}</p>}
                   {guestOrder.trackingNumber && <p className="text-muted">Tracking number: {guestOrder.trackingNumber}</p>}
@@ -222,13 +282,13 @@ export default function TrackOrderPage() {
               {busy ? "Looking up…" : "Track Order"}
             </button>
           </form>
-          {error && <p className="mt-4 text-sm text-primary" role="alert">{error}</p>}
+          {error && <p className="mt-4 text-sm text-danger" role="alert">{error}</p>}
 
           {order && (
             <section className="panel panel--pad mt-6" aria-live="polite">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-2xl font-medium text-cream">{order.orderNumber}</h2>
-                <span className="rounded-full bg-primary px-3.5 py-1.5 font-display text-xs font-semibold uppercase tracking-wide text-white">
+                <h2 className="font-display text-2xl font-semibold text-cream">{order.orderNumber}</h2>
+                <span className={`mk-status ${statusTone(order.status)}`}>
                   {order.status}
                 </span>
               </div>
@@ -236,6 +296,10 @@ export default function TrackOrderPage() {
                 Placed {new Date(order.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
                 {order.city ? ` · Delivering to ${order.city}${order.country ? `, ${order.country}` : ""}` : ""}
               </p>
+
+              <div className="mt-5 border-t border-line pt-5">
+                <Timeline steps={orderSteps(order)} />
+              </div>
 
               <ul className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
                 {order.items.map((item, i) => (
@@ -253,7 +317,7 @@ export default function TrackOrderPage() {
                 {order.discount > 0 && (
                   <div>
                     <dt>Discount</dt>
-                    <dd className="text-emerald-400">−{formatMoney(order.discount, currency)}</dd>
+                    <dd className="text-success">−{formatMoney(order.discount, currency)}</dd>
                   </div>
                 )}
                 <div>
@@ -277,7 +341,7 @@ export default function TrackOrderPage() {
               </dl>
 
               {order.canPayOnline && (
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-ink-2 p-5">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warmline bg-soft p-5">
                   <p className="text-sm text-muted">
                     This order is placed but <span className="font-semibold text-cream">not yet paid</span>.
                   </p>
@@ -286,7 +350,7 @@ export default function TrackOrderPage() {
               )}
 
               {(order.shipment.trackingNumber || order.shipment.shippedAt) && (
-                <div className="mt-6 rounded-2xl border border-line bg-ink-2 p-5 text-sm">
+                <div className="mt-6 rounded-2xl border border-warmline bg-soft p-5 text-sm">
                   <p className="font-semibold text-cream">Shipment</p>
                   {order.shipment.courierName && <p className="mt-1.5 text-muted">Courier: {order.shipment.courierName}</p>}
                   {order.shipment.trackingNumber && <p className="text-muted">Tracking number: {order.shipment.trackingNumber}</p>}
