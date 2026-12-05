@@ -603,7 +603,7 @@ export default function CheckoutPage() {
             <h2 id="contact-h" className="mk-ptitle2 flex items-center">
               {stepChip(1)}Contact
             </h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="co-first" className="flabel">First name *</label>
                 <input id="co-first" required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="input" autoComplete="given-name" />
@@ -653,7 +653,7 @@ export default function CheckoutPage() {
             <h2 id="ship-h" className="mk-ptitle2 flex items-center">
               {stepChip(2)}Shipping Address
             </h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label htmlFor="co-street" className="flabel">Street address *</label>
                 <input id="co-street" required value={street} onChange={(e) => setStreet(e.target.value)} className="input" autoComplete="street-address" />
@@ -682,7 +682,7 @@ export default function CheckoutPage() {
               <h2 id="delivery-h" className="mk-ptitle2 flex items-center">
                 {stepChip(3)}Delivery
               </h2>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="co-method" className="flabel">Shipping method</label>
                   <CustomSelect
