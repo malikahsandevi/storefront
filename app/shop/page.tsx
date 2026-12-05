@@ -9,10 +9,12 @@ import { SITE_URL, fetchCategories, fetchProducts, fetchStoreConfig, storeDispla
 export async function generateMetadata(): Promise<Metadata> {
   const config = await fetchStoreConfig();
   const name = storeDisplayName(config);
+  const description = `Browse the full ${name} catalog — search, filter by category and price, and order online with tracked delivery.`;
   return {
     title: "Shop",
-    description: `Browse the full ${name} catalog — search, filter by category and price, and order online with tracked delivery.`,
+    description,
     alternates: { canonical: `${SITE_URL}/shop` },
+    openGraph: { title: `Shop | ${name}`, description, url: `${SITE_URL}/shop`, type: "website" },
   };
 }
 
