@@ -5813,3 +5813,367 @@ body {
 .mk-pager .uibtn:hover {
   transform: none;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   PHASE B — GROUP 2: PRODUCT PAGE (Marketplace)
+   Breadcrumb, gallery + thumbnails, the buy panel (rating line,
+   Price primitive, stock, variant pills, stepper, wishlist),
+   the spec card, description, reviews and the review form — all
+   on the --mkt-* layer. Behaviour (variant matching, stock
+   mirrors, the login-only review gate) is untouched.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Breadcrumb ──────────────────────────────────────────────── */
+.mk-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--sf-muted-2);
+}
+.mk-crumb a {
+  transition: color 0.2s ease;
+}
+.mk-crumb a:hover {
+  color: var(--sf-primary-dark);
+}
+.mk-crumb [aria-current="page"] {
+  color: var(--sf-muted);
+}
+
+/* ── Product head ────────────────────────────────────────────── */
+.mk-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent-dark);
+}
+.mk-eyebrow:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mk-ptitle {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--sf-text);
+}
+@media (min-width: 1024px) {
+  .mk-ptitle {
+    font-size: 34px;
+  }
+}
+
+/* ── Gallery ─────────────────────────────────────────────────── */
+.mk-gallery {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--mkt-soft);
+  border: 1px solid var(--mkt-line);
+  border-radius: 20px;
+}
+.mk-gallery__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: mk-fade 0.35s ease both;
+}
+@keyframes mk-fade {
+  from {
+    opacity: 0.25;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mk-gallery__initial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--sf-primary) 40%, var(--mkt-line));
+}
+.mk-gallery__off {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+}
+.mk-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.mk-thumb {
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--mkt-soft);
+  border: 2px solid var(--mkt-line);
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.25s ease,
+    transform 0.2s var(--ease);
+}
+.mk-thumb:hover {
+  transform: translateY(-2px);
+}
+.mk-thumb.is-on {
+  border-color: var(--sf-primary);
+  box-shadow: var(--shadow-card);
+}
+.mk-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Buy panel ───────────────────────────────────────────────── */
+.mk-ratingline {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--sf-muted);
+}
+.mk-delivery {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--sf-muted);
+}
+.mk-stock {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.mk-stock__dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+.mk-stock--ok {
+  color: var(--color-success);
+}
+.mk-stock--out {
+  color: var(--color-danger);
+}
+.mk-vlegend {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--sf-text);
+}
+.mk-vpills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mk-vpill {
+  min-height: 44px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sf-text);
+  background: var(--mkt-card);
+  border: 1.5px solid var(--mkt-line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s var(--ease);
+}
+.mk-vpill:hover {
+  border-color: var(--sf-primary);
+}
+.mk-vpill:active {
+  transform: scale(0.97);
+}
+.mk-vpill.is-on {
+  background: var(--sf-primary);
+  border-color: var(--sf-primary);
+  color: #fff;
+}
+.mk-vpill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mk-vpill:disabled:hover {
+  border-color: var(--mkt-line);
+}
+.mk-stepper {
+  border-color: var(--mkt-line);
+  background: var(--mkt-card);
+}
+.mk-stepper button {
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+}
+.mk-wish {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--sf-text);
+  background: transparent;
+  border: 1.5px solid var(--mkt-line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s var(--ease);
+}
+.mk-wish svg {
+  width: 18px;
+  height: 18px;
+}
+.mk-wish:hover {
+  border-color: var(--sf-primary);
+  color: var(--sf-primary-dark);
+}
+.mk-wish:active {
+  transform: scale(0.97);
+}
+.mk-wish[aria-pressed="true"] {
+  color: var(--color-deal);
+  border-color: color-mix(in srgb, var(--color-deal) 45%, var(--mkt-line));
+}
+.mk-wish[aria-pressed="true"] svg path {
+  fill: currentColor;
+}
+
+/* ── Lower sections (specs, description, related, reviews) ───── */
+.mk-block {
+  padding: 24px 0 6px;
+}
+@media (min-width: 1024px) {
+  .mk-block {
+    padding: 34px 0 8px;
+  }
+}
+.mk-spec {
+  padding: 4px 20px;
+}
+.mk-spec__row {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--mkt-line);
+}
+.mk-spec__row:last-child {
+  border-bottom: 0;
+}
+.mk-spec dt {
+  padding-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sf-muted-2);
+}
+.mk-spec dd {
+  font-size: 14.5px;
+  color: var(--sf-text);
+}
+.mk-spec dd a {
+  transition: color 0.2s ease;
+}
+.mk-spec dd a:hover {
+  color: var(--sf-primary-dark);
+}
+.mk-ptext {
+  padding: 20px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--sf-muted);
+}
+@media (min-width: 1024px) {
+  .mk-ptext {
+    padding: 24px;
+  }
+}
+
+/* ── Reviews ─────────────────────────────────────────────────── */
+.mk-review {
+  padding: 18px;
+}
+@media (min-width: 1024px) {
+  .mk-review {
+    padding: 20px;
+  }
+}
+.mk-review__reply {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--mkt-soft);
+  border-left: 3px solid var(--sf-primary);
+  border-radius: 12px;
+}
+.mk-formcard {
+  padding: 20px;
+}
+@media (min-width: 1024px) {
+  .mk-formcard {
+    padding: 24px;
+  }
+}
+.mk-starbtn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--sf-muted-2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    transform 0.15s var(--ease);
+}
+.mk-starbtn:hover {
+  transform: scale(1.12);
+}
+.mk-starbtn.is-on {
+  color: #f59e0b;
+}
+.mk-starbtn svg {
+  width: 24px;
+  height: 24px;
+}

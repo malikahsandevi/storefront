@@ -1,16 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { discountPercent, formatMoney, type CatalogProduct } from "@/lib/api";
+import { discountPercent, type CatalogProduct } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { useCartUI } from "./CartDrawer";
-import RatingStars from "./RatingStars";
+import Badge from "./ui/Badge";
+import Price from "./ui/Price";
+import Rating from "./ui/Rating";
+import { IconCheck, IconHeart } from "./icons";
 
 /**
- * Product media, in the reference treatment: the shot sits in a
- * 24px-radius panel over layered radial accent glows, with a deep
- * accent shadow under the panel; thumbnails below ring the active
- * one in the accent. The discount rides a solid accent pill.
+ * Product media, Phase B (Marketplace): the shot sits in a
+ * rounded card panel on the warm soft surface — no glow, no
+ * gradient shadow — with the deal-red discount badge over it;
+ * thumbnails below ring the active one in the primary and lift
+ * on hover, and switching the main image cross-fades it in.
  */
 export function ProductGallery({ product }: { product: CatalogProduct }) {
   const images = product.images.length
@@ -23,48 +27,40 @@ export function ProductGallery({ product }: { product: CatalogProduct }) {
   const discount = discountPercent(product);
   return (
     <div>
-      <div className="panel relative aspect-square overflow-hidden shadow-[0_40px_80px_-40px_var(--sf-glow)]">
-        <span
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(circle_at_28%_18%,color-mix(in_srgb,var(--sf-primary)_22%,transparent),transparent_55%),radial-gradient(circle_at_78%_85%,color-mix(in_srgb,var(--sf-secondary)_18%,transparent),transparent_55%)]"
-        />
+      <div className="mk-gallery">
         {current ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            key={current.url}
             src={current.url}
             alt={current.alt || product.name}
             loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover"
+            className="mk-gallery__img"
           />
         ) : (
-          <span className="absolute inset-0 flex items-center justify-center font-display text-6xl text-line">
+          <span className="mk-gallery__initial" aria-hidden>
             {product.name.charAt(0)}
           </span>
         )}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,color-mix(in_srgb,var(--sf-primary)_12%,transparent),transparent_55%)]"
-        />
         {discount && (
-          <span className="absolute left-4 top-4 rounded-full bg-primary px-3 py-1 font-display text-xs font-semibold uppercase tracking-[0.08em] text-white shadow-glow">
+          <Badge tone="discount" className="mk-gallery__off">
             −{discount}%
-          </span>
+          </Badge>
         )}
       </div>
       {images.length > 1 && (
-        <div className="mt-3 flex gap-2.5">
+        <div className="mk-thumbs">
           {images.map((image, i) => (
             <button
               key={`${image.url}-${i}`}
               type="button"
               onClick={() => setActive(i)}
               aria-label={`View image ${i + 1}`}
-              className={`h-20 w-20 overflow-hidden rounded-2xl border-2 transition ${
-                i === active ? "border-primary" : "border-line hover:border-muted-2"
-              }`}
+              aria-pressed={i === active}
+              className={`mk-thumb${i === active ? " is-on" : ""}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <img src={image.url} alt="" loading="lazy" />
             </button>
           ))}
         </div>
@@ -74,12 +70,13 @@ export function ProductGallery({ product }: { product: CatalogProduct }) {
 }
 
 /**
- * The buy box: price in the display font with the compare price
- * struck through and the reference store's shipping note under it,
- * variant pills (selected = the accent gradient), a pill quantity
- * stepper, a full-width gradient Add to Cart that pops the cart
- * drawer, the wishlist as a ghost pill beside it, and the rating
- * line closing the box.
+ * The buy box, Phase B (Marketplace): the rating line first
+ * (real average + count), the Price primitive at large size,
+ * the store's own delivery note, the stock line, variant pills
+ * (selected = solid primary), the pill quantity stepper, the
+ * full-width Marketplace Add to Cart that pops the cart drawer,
+ * and the wishlist pill beside it. All variant/stock/cart logic
+ * is the previous build's, unchanged.
  */
 export function BuyPanel({
   product,
@@ -135,22 +132,29 @@ export function BuyPanel({
 
   return (
     <div>
-      <div className="flex items-baseline gap-3">
-        <span className="font-display text-[2.6rem] font-semibold leading-none tracking-[-0.01em] text-cream">
-          {hasVariants && !matched ? "From " : ""}
-          {formatMoney(displayPrice, currency)}
-        </span>
-        {product.comparePrice && product.comparePrice > displayPrice && (
-          <span className="text-xl text-muted-2 line-through">
-            {formatMoney(product.comparePrice, currency)}
+      {product.reviewCount > 0 && (
+        <p className="mk-ratingline">
+          <Rating rating={product.averageRating} />
+          <span>
+            {product.averageRating.toFixed(1)} · {product.reviewCount}{" "}
+            {product.reviewCount === 1 ? "review" : "reviews"}
           </span>
-        )}
-      </div>
-      <p className="mt-2.5 text-[13px] text-muted-2">
+        </p>
+      )}
+      <Price
+        price={displayPrice}
+        comparePrice={product.comparePrice}
+        currency={currency}
+        size="lg"
+        showBadge
+        prefix={hasVariants && !matched ? "From" : undefined}
+        className={product.reviewCount > 0 ? "mt-3" : ""}
+      />
+      <p className="mk-delivery">
         {deliveryNote || "Shipping calculated at checkout."}
       </p>
-      <p className={`mt-3.5 flex items-center gap-2 text-sm font-medium ${out ? "text-primary" : "text-emerald-400"}`}>
-        <span aria-hidden className={`h-2 w-2 rounded-full ${out ? "bg-primary" : "bg-emerald-400"}`} />
+      <p className={`mk-stock ${out ? "mk-stock--out" : "mk-stock--ok"}`}>
+        <span aria-hidden className="mk-stock__dot" />
         {out
           ? "Out of stock"
           : matched
@@ -160,8 +164,8 @@ export function BuyPanel({
 
       {groups.map((group) => (
         <fieldset key={group.name} className="mt-6">
-          <legend className="text-sm font-bold text-cream">{group.name}</legend>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <legend className="mk-vlegend">{group.name}</legend>
+          <div className="mk-vpills">
             {group.options.map((option) => {
               const selected = variant[group.name] === option;
               const disabled = !selected && optionDisabled(group.name, option);
@@ -175,13 +179,7 @@ export function BuyPanel({
                     setQty(1);
                   }}
                   aria-pressed={selected}
-                  className={`rounded-full px-4 py-2.5 text-sm font-medium transition ${
-                    selected
-                      ? "text-white shadow-glow [background:var(--grad-btn)]"
-                      : disabled
-                        ? "cursor-not-allowed border border-line bg-surface text-muted-2 opacity-45"
-                        : "border border-line bg-surface text-muted hover:border-primary hover:text-cream"
-                  }`}
+                  className={`mk-vpill${selected ? " is-on" : ""}`}
                 >
                   {option}
                 </button>
@@ -192,7 +190,7 @@ export function BuyPanel({
       ))}
 
       <div className="buyrow mt-8 flex flex-wrap items-stretch gap-3">
-        <div className="stepper">
+        <div className="stepper mk-stepper">
           <button
             type="button"
             aria-label="Decrease quantity"
@@ -227,37 +225,30 @@ export function BuyPanel({
               setOpen(true);
             }, 350);
           }}
-          className={
-            addDisabled
-              ? "btn buyrow__add flex-1 cursor-not-allowed bg-surface-2 text-muted-2 shadow-none"
-              : "btn btn--primary buyrow__add flex-1"
-          }
+          className={`madd buyrow__add flex-1${addDisabled ? " madd--off" : ""}`}
         >
-          {out
-            ? "Out of Stock"
-            : needsSelection
-              ? "Select Options"
-              : added
-                ? "Added to Cart ✓"
-                : "Add to Cart"}
+          {out ? (
+            "Out of Stock"
+          ) : needsSelection ? (
+            "Select Options"
+          ) : added ? (
+            <>
+              Added <IconCheck />
+            </>
+          ) : (
+            "Add to Cart"
+          )}
         </button>
         <button
           type="button"
           onClick={() => toggleWishlist(product)}
           aria-pressed={wishlisted}
-          className={`btn buyrow__wish ${wishlisted ? "btn--primary" : "btn--ghost"}`}
+          className="mk-wish buyrow__wish"
         >
-          {wishlisted ? "♥ Wishlisted" : "♡ Wishlist"}
+          <IconHeart />
+          {wishlisted ? "Wishlisted" : "Wishlist"}
         </button>
       </div>
-
-      {product.reviewCount > 0 && (
-        <p className="mt-6 flex items-center gap-2 text-sm text-muted">
-          <RatingStars rating={product.averageRating} className="text-primary" />
-          {product.averageRating.toFixed(1)} · {product.reviewCount}{" "}
-          {product.reviewCount === 1 ? "review" : "reviews"}
-        </p>
-      )}
     </div>
   );
 }
