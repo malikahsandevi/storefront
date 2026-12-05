@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import CatalogBrowser, { type CatalogFilters } from "@/components/CatalogBrowser";
 import Faq from "@/components/Faq";
-import SectionHead from "@/components/SectionHead";
-import { HelpBand, StepsSection, faqItems } from "@/components/Sections";
+import SectionHeading from "@/components/ui/SectionHeading";
+import { faqItems } from "@/components/Sections";
 import { IconCheck } from "@/components/icons";
 import { SITE_URL, fetchCategories, fetchProducts, fetchStoreConfig, storeDisplayName } from "@/lib/api";
 
@@ -19,11 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The collection page in the reference composition: a compact
- * page head (numbered kicker, display title, trust ticks) above
- * the facet bar and card grid, then — like the reference
- * collections — the numbered chain, the help band and the FAQ
- * below the grid.
+ * The collection page, Phase B (Marketplace): a compact page
+ * head (eyebrow, display title, trust ticks) above the facet bar
+ * and card grid, then the compact FAQ. The old build's chain and
+ * help-band slogan blocks are gone per the brief — every fact
+ * they carried lives in the FAQ, the footer or the home trust
+ * row. Data fetching and filter parameters are unchanged.
  */
 export default async function ShopPage({
   searchParams,
@@ -53,31 +54,23 @@ export default async function ShopPage({
       limit: 24,
     }),
   ]);
-  const stepImages = [
-    categories.find((c) => c.image)?.image || null,
-    categories.filter((c) => c.image)[1]?.image || null,
-    categories.filter((c) => c.image)[2]?.image || null,
-  ];
 
   return (
     <>
-      <div className="wrap pt-12 pb-4 md:pt-16">
-        <p className="kicker">
-          <span className="kicker__idx">01</span>
-          <span>Catalog</span>
-          <span className="kicker__bar" aria-hidden />
-        </p>
-        <h1 className="h1-page mt-4">Shop</h1>
-        <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-muted">
-          <li className="flex items-center gap-2">
-            <IconCheck className="h-4 w-4 text-primary" /> Order tracking on every purchase
-          </li>
-          <li className="flex items-center gap-2">
-            <IconCheck className="h-4 w-4 text-primary" /> Transparent pricing, confirmed at
-            checkout
-          </li>
-        </ul>
-        <div className="mt-9">
+      <div className="wrap">
+        <div className="mk-phead">
+          <p className="mk-phead__eyebrow">Catalog</p>
+          <h1 className="mk-phead__title">Shop</h1>
+          <ul className="mk-ticks">
+            <li>
+              <IconCheck /> Order tracking on every purchase
+            </li>
+            <li>
+              <IconCheck /> Transparent pricing, confirmed at checkout
+            </li>
+          </ul>
+        </div>
+        <div className="mt-6 lg:mt-8">
           <CatalogBrowser
             basePath="/shop"
             categories={categories}
@@ -91,21 +84,9 @@ export default async function ShopPage({
         </div>
       </div>
 
-      <StepsSection no="02" images={stepImages} />
-      <HelpBand no="03" config={config} image={result.products.find((p) => p.image)?.image || null} />
-
-      <section className="sec sec--flat sec--line" aria-labelledby="shop-faq-heading">
+      <section className="mk-sec" aria-labelledby="shop-faq-heading">
         <div className="wrap">
-          <SectionHead
-            no="04"
-            label="Good to know"
-            title={
-              <>
-                Questions, <strong>answered.</strong>
-              </>
-            }
-            id="shop-faq-heading"
-          />
+          <SectionHeading title="Good to know" id="shop-faq-heading" />
           <Faq items={faqItems(config)} />
         </div>
       </section>

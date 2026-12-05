@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import CatalogBrowser, { type CatalogFilters } from "@/components/CatalogBrowser";
 import Faq from "@/components/Faq";
-import SectionHead from "@/components/SectionHead";
-import { HelpBand, StepsSection, faqItems } from "@/components/Sections";
+import SectionHeading from "@/components/ui/SectionHeading";
+import { faqItems } from "@/components/Sections";
 import { IconCheck } from "@/components/icons";
 import { SITE_URL, fetchCategories, fetchProducts, fetchStoreConfig } from "@/lib/api";
 
@@ -36,8 +37,11 @@ export async function generateMetadata({
   };
 }
 
-/** A category collection: same composition as the shop page,
- *  headed by the category's own name and description. */
+/** A category collection, Phase B (Marketplace): the same grid
+ *  system as the shop page, headed by a banner card carrying the
+ *  category's own image, name and description, with subcategory
+ *  chips when the category has children. Data fetching and
+ *  filter parameters are unchanged. */
 export default async function CategoryPage({
   params,
   searchParams,
@@ -71,32 +75,38 @@ export default async function CategoryPage({
       limit: 24,
     }),
   ]);
-  const stepImages = [
-    category.image || null,
-    categories.filter((c) => c.image && c.slug !== slug)[0]?.image || null,
-    categories.filter((c) => c.image && c.slug !== slug)[1]?.image || null,
-  ];
+  const subcategories = categories.filter((c) => c.parent?._id === category._id);
 
   return (
     <>
-      <div className="wrap pt-12 pb-4 md:pt-16">
-        <p className="kicker">
-          <span className="kicker__idx">01</span>
-          <span>Category</span>
-          <span className="kicker__bar" aria-hidden />
-        </p>
-        <h1 className="h1-page mt-4">{category.name}</h1>
-        {category.description && <p className="lead mt-4">{category.description}</p>}
-        <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-muted">
-          <li className="flex items-center gap-2">
-            <IconCheck className="h-4 w-4 text-primary" /> Order tracking on every purchase
-          </li>
-          <li className="flex items-center gap-2">
-            <IconCheck className="h-4 w-4 text-primary" /> Transparent pricing, confirmed at
-            checkout
-          </li>
-        </ul>
-        <div className="mt-9">
+      <div className="wrap">
+        <div className="mk-cathead">
+          <div className="mk-cathead__body">
+            {category.parent && (
+              <Link href={`/category/${category.parent.slug}`} className="mk-cathead__parent">
+                ← {category.parent.name}
+              </Link>
+            )}
+            <p className="mk-phead__eyebrow">Category</p>
+            <h1 className="mk-phead__title">{category.name}</h1>
+            {category.description && <p className="mk-phead__lead">{category.description}</p>}
+            <ul className="mk-ticks">
+              <li>
+                <IconCheck /> Order tracking on every purchase
+              </li>
+              <li>
+                <IconCheck /> Transparent pricing, confirmed at checkout
+              </li>
+            </ul>
+          </div>
+          {category.image && (
+            <div className="mk-cathead__media">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={category.image} alt={category.name} loading="lazy" />
+            </div>
+          )}
+        </div>
+        <div className="mt-6 lg:mt-8">
           <CatalogBrowser
             basePath={`/category/${slug}`}
             categories={categories}
@@ -107,25 +117,15 @@ export default async function CategoryPage({
             filters={filters}
             currency={config.currency}
             lockedCategory={slug}
+            subcategories={subcategories}
+            categoryName={category.name}
           />
         </div>
       </div>
 
-      <StepsSection no="02" images={stepImages} />
-      <HelpBand no="03" config={config} image={category.image || result.products.find((p) => p.image)?.image || null} />
-
-      <section className="sec sec--flat sec--line" aria-labelledby="cat-faq-heading">
+      <section className="mk-sec" aria-labelledby="cat-faq-heading">
         <div className="wrap">
-          <SectionHead
-            no="04"
-            label="Good to know"
-            title={
-              <>
-                Questions, <strong>answered.</strong>
-              </>
-            }
-            id="cat-faq-heading"
-          />
+          <SectionHeading title="Good to know" id="cat-faq-heading" />
           <Faq items={faqItems(config)} />
         </div>
       </section>

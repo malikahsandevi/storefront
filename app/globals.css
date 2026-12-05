@@ -5578,3 +5578,238 @@ body {
   box-shadow: 0 0 0 2px var(--mkt-card);
   animation: mk-pop 0.35s var(--ease);
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   PHASE B — GROUP 2: SHOP + CATEGORY (Marketplace)
+   The catalog surfaces on the --mkt-* layer: page heads, the
+   category banner, the facet panel (the Group 1 filter form,
+   re-skinned — its GET behaviour is untouched), chip rows, the
+   result count and pagination. Product cards are the Group 1
+   .pcard in the shared .mk-grid.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Page heads ──────────────────────────────────────────────── */
+.mk-phead {
+  padding-top: 24px;
+}
+@media (min-width: 1024px) {
+  .mk-phead {
+    padding-top: 38px;
+  }
+}
+.mk-phead__eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent-dark);
+}
+.mk-phead__title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--sf-text);
+}
+@media (min-width: 1024px) {
+  .mk-phead__title {
+    font-size: 40px;
+  }
+}
+.mk-phead__lead {
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--sf-muted);
+  max-width: 62ch;
+}
+.mk-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 14px;
+  list-style: none;
+  padding: 0;
+}
+.mk-ticks li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sf-muted);
+}
+.mk-ticks svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--sf-primary);
+}
+
+/* ── Category banner head ────────────────────────────────────── */
+.mk-cathead {
+  margin-top: 22px;
+  display: grid;
+  background: var(--mkt-card);
+  border: 1px solid var(--mkt-line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+@media (min-width: 1024px) {
+  .mk-cathead {
+    margin-top: 30px;
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+.mk-cathead__body {
+  padding: 20px;
+}
+@media (min-width: 1024px) {
+  .mk-cathead__body {
+    padding: 30px 32px;
+  }
+}
+.mk-cathead__parent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-accent-dark);
+  transition: color 0.2s ease;
+}
+.mk-cathead__parent:hover {
+  color: var(--sf-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mk-cathead__media {
+  position: relative;
+  order: -1;
+  aspect-ratio: 16 / 7;
+  background: var(--mkt-soft);
+}
+@media (min-width: 1024px) {
+  .mk-cathead__media {
+    order: 0;
+    aspect-ratio: auto;
+    min-height: 220px;
+  }
+}
+.mk-cathead__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Facet panel ─────────────────────────────────────────────── */
+.mk-filters {
+  background: var(--mkt-card);
+  border: 1px solid var(--mkt-line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+}
+@media (min-width: 1024px) {
+  .mk-filters {
+    padding: 20px;
+  }
+}
+/* Form controls inside rebuilt surfaces wear the marketplace
+   skin: card-white fields with the warm hairline, body-font
+   labels instead of the old mono caps. Behaviour is untouched. */
+.mk-scope .input {
+  background: var(--mkt-card);
+  border-color: var(--mkt-line);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 14.5px;
+}
+.mk-scope .input:focus {
+  border-color: var(--sf-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-primary) 20%, transparent);
+}
+.mk-scope .flabel {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--sf-muted);
+}
+.mk-scope .csel__panel {
+  background: var(--mkt-card);
+  border-color: var(--mkt-line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-overlay);
+}
+.mk-scope .csel__option--selected {
+  color: var(--sf-primary-dark);
+}
+@media (max-width: 749px) {
+  .mk-catalog .filterbar__toggle {
+    border-color: var(--mkt-line);
+    border-radius: 16px;
+    background: var(--mkt-card);
+    box-shadow: var(--shadow-card);
+  }
+  .mk-catalog .filterbar__count {
+    font-family: var(--font-body);
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--sf-primary-dark);
+  }
+}
+.mk-clearlink {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--sf-muted);
+  transition: color 0.2s ease;
+}
+.mk-clearlink:hover {
+  color: var(--sf-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Chip rows (categories / subcategories) ──────────────────── */
+.mk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.mk-chips__label {
+  margin-right: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted-2);
+}
+
+/* ── Result count + pagination ───────────────────────────────── */
+.mk-count {
+  margin-top: 26px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sf-muted);
+}
+.mk-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 34px;
+}
+.mk-pager .uibtn:hover {
+  transform: none;
+}
