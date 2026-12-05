@@ -16,6 +16,9 @@ import { useShop } from "@/lib/store";
 import type { Stripe, StripeElements } from "@stripe/stripe-js";
 import CustomSelect from "@/components/CustomSelect";
 import Offers, { APPLIED_COUPON_KEY } from "@/components/Offers";
+import Button from "@/components/ui/Button";
+import EmptyState from "@/components/ui/EmptyState";
+import { IconBag, IconCheck } from "@/components/icons";
 
 /**
  * Checkout. PRESENTATION ONLY in this rebuild — every state,
@@ -357,50 +360,52 @@ export default function CheckoutPage() {
     const shownNumber = landingOrder?.orderNumber || landing.orderNumber;
     const paid = landingOrder?.paymentStatus === "paid";
     return (
-      <div className="wrap py-16">
-        <div className="mx-auto max-w-xl text-center">
-          <p aria-hidden className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary/15 text-4xl text-primary ring-1 ring-primary/40">{landing.kind === "cancelled" ? "!" : "✓"}</p>
-          <h1 className="h1-page mt-6">
+      <div className="wrap py-14 md:py-20">
+        <div className="mk-done">
+          <div aria-hidden className={`mk-done__disc${landing.kind === "cancelled" ? " mk-done__disc--warn" : ""}`}>
+            {landing.kind === "cancelled" ? "!" : <IconCheck />}
+          </div>
+          <h1 className="mk-done__title">
             {landing.kind === "cancelled" ? "Payment not completed" : paid ? "Payment confirmed — thank you!" : "Order placed — thank you!"}
           </h1>
           {landing.kind === "cancelled" ? (
-            <p className="mt-4 text-muted">
-              Your payment was not completed{shownNumber ? <> for order <span className="font-bold text-cream">{shownNumber}</span></> : ""} — the order is placed but unpaid.
+            <p className="mk-done__lead">
+              Your payment was not completed{shownNumber ? <> for order <strong>{shownNumber}</strong></> : ""} — the order is placed but unpaid.
             </p>
           ) : (
-            <p className="mt-4 text-muted">
-              {shownNumber ? <>Your order number is <span className="font-bold text-cream">{shownNumber}</span>. </> : ""}
+            <p className="mk-done__lead">
+              {shownNumber ? <>Your order number is <strong>{shownNumber}</strong>. </> : ""}
               {paid ? "Your payment has been received." : "Your payment status is shown below, exactly as the store has it."}
             </p>
           )}
           {landingOrder ? (
-            <dl className="panel mx-auto mt-7 max-w-sm space-y-2.5 px-6 py-6 text-left text-sm">
-              <div className="flex justify-between"><dt className="text-muted">Total</dt><dd className="font-bold text-cream">{formatMoney(landingOrder.total, currency)}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted">Payment</dt><dd className="text-cream">{landingOrder.paymentMethod} ({landingOrder.paymentStatus})</dd></div>
-              <div className="flex justify-between"><dt className="text-muted">Status</dt><dd className="text-cream">{landingOrder.status}</dd></div>
+            <dl className="uicard mk-done__card">
+              <div className="mk-done__row"><dt>Total</dt><dd className="font-bold">{formatMoney(landingOrder.total, currency)}</dd></div>
+              <div className="mk-done__row"><dt>Payment</dt><dd>{landingOrder.paymentMethod} ({landingOrder.paymentStatus})</dd></div>
+              <div className="mk-done__row"><dt>Status</dt><dd>{landingOrder.status}</dd></div>
             </dl>
           ) : !user && ready ? (
-            <div className="mt-4">
+            <div className="mt-5">
               <p className="text-sm text-muted">Sign in to see the latest status of your order.</p>
-              <button type="button" className="btn btn--ghost btn--sm mt-4" onClick={() => openAuth("login")}>
+              <Button variant="ghost" size="sm" className="mt-4" onClick={() => openAuth("login")}>
                 Sign In
-              </button>
+              </Button>
             </div>
           ) : (
-            <p className="mt-4 text-sm text-muted">{landingDone ? "Use order tracking to see the latest status of your order." : "Loading your order…"}</p>
+            <p className="mt-5 text-sm text-muted">{landingDone ? "Use order tracking to see the latest status of your order." : "Loading your order…"}</p>
           )}
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href="/track-order" className="btn btn--primary">
+          <div className="mk-done__actions">
+            <Button href="/track-order" size="lg">
               Track Order
-            </Link>
+            </Button>
             {user && (
-              <Link href="/account/orders" className="btn btn--ghost">
+              <Button href="/account/orders" variant="ghost" size="lg">
                 My Orders
-              </Link>
+              </Button>
             )}
-            <Link href="/shop" className="btn btn--ghost">
+            <Button href="/shop" variant="ghost" size="lg">
               Continue Shopping
-            </Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -409,59 +414,70 @@ export default function CheckoutPage() {
 
   if (ready && cart.length === 0 && !placed) {
     return (
-      <div className="wrap py-16 text-center">
-        <h1 className="h1-page">Checkout</h1>
-        <p className="mt-4 text-muted">Your cart is empty — add something first.</p>
-        <Link href="/shop" className="btn btn--primary mt-7">
-          Go to Shop
-        </Link>
+      <div className="wrap pb-16">
+        <div className="mk-phead">
+          <h1 className="mk-phead__title">Checkout</h1>
+        </div>
+        <div className="mt-8">
+          <EmptyState
+            icon={<IconBag />}
+            title="Your cart is empty"
+            text="Add something first, then come back to check out."
+            action={
+              <Button href="/shop" size="lg">
+                Go to Shop
+              </Button>
+            }
+          />
+        </div>
       </div>
     );
   }
 
   if (payStep) {
     return (
-      <div className="wrap py-16">
-        <div className="mx-auto max-w-xl text-center">
-          <p aria-hidden className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary/15 text-primary ring-1 ring-primary/40">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-9 w-9" aria-hidden>
+      <div className="wrap py-14 md:py-20">
+        <div className="mk-done">
+          <div aria-hidden className="mk-done__disc mk-done__disc--pay">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
               <rect x="3" y="5" width="18" height="14" rx="3" />
               <path d="M3 10h18" />
             </svg>
-          </p>
-          <h1 className="h1-page mt-6">Pay for your order</h1>
-          <p className="mt-4 text-muted">
-            Order <span className="font-bold text-cream">{payStep.order.orderNumber}</span> is placed —{" "}
-            <span className="font-bold text-cream">{formatMoney(payStep.order.total, currency)}</span> is left to pay.
+          </div>
+          <h1 className="mk-done__title">Pay for your order</h1>
+          <p className="mk-done__lead">
+            Order <strong>{payStep.order.orderNumber}</strong> is placed —{" "}
+            <strong>{formatMoney(payStep.order.total, currency)}</strong> is left to pay.
             Enter your card details below: they go straight to Stripe, and this store never sees or stores them.
           </p>
-          <div className="panel panel--pad mt-7 text-left">
+          <div className="uicard mk-formcard mt-7 text-left">
             <div ref={payMountRef} />
-            {payMessage && <p className="mt-4 text-sm text-primary" role="alert">{payMessage}</p>}
-            <button
-              type="button"
+            {payMessage && <p className="mt-4 text-sm text-danger" role="alert">{payMessage}</p>}
+            <Button
+              size="lg"
+              loading={payBusy}
+              disabled={!payReady}
               onClick={confirmPay}
-              disabled={!payReady || payBusy}
-              className="btn btn--primary btn--block mt-5 disabled:opacity-60"
+              className="mt-5 w-full"
             >
               {payBusy ? "Confirming…" : `Pay ${formatMoney(payStep.order.total, currency)}`}
-            </button>
+            </Button>
           </div>
           <p className="mt-5 text-sm text-muted">
             Your order stays placed either way — if you leave this page, you can pay later from order tracking or your account.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/track-order" className="btn btn--ghost">
+          <div className="mk-done__actions">
+            <Button href="/track-order" variant="ghost" size="lg">
               Track Order
-            </Link>
+            </Button>
             {user && (
-              <Link href="/account/orders" className="btn btn--ghost">
+              <Button href="/account/orders" variant="ghost" size="lg">
                 My Orders
-              </Link>
+              </Button>
             )}
-            <Link href="/shop" className="btn btn--ghost">
+            <Button href="/shop" variant="ghost" size="lg">
               Continue Shopping
-            </Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -470,32 +486,34 @@ export default function CheckoutPage() {
 
   if (placed) {
     return (
-      <div className="wrap py-16">
-        <div className="mx-auto max-w-xl text-center">
-          <p aria-hidden className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary/15 text-4xl text-primary ring-1 ring-primary/40">✓</p>
-          <h1 className="h1-page mt-6">Order placed — thank you!</h1>
-          <p className="mt-4 text-muted">
-            Your order number is <span className="font-bold text-cream">{placed.orderNumber}</span>.
+      <div className="wrap py-14 md:py-20">
+        <div className="mk-done">
+          <div aria-hidden className="mk-done__disc">
+            <IconCheck />
+          </div>
+          <h1 className="mk-done__title">Order placed — thank you!</h1>
+          <p className="mk-done__lead">
+            Your order number is <strong>{placed.orderNumber}</strong>.
             Keep it safe — you can track your order any time with this number and the email or phone you ordered with.
           </p>
-          <dl className="panel mx-auto mt-7 max-w-sm space-y-2.5 px-6 py-6 text-left text-sm">
-            <div className="flex justify-between"><dt className="text-muted">Total</dt><dd className="font-bold text-cream">{formatMoney(placed.total, currency)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">Payment</dt><dd className="text-cream">{placed.paymentMethod} ({placed.paymentStatus})</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">Status</dt><dd className="text-cream">{placed.status}</dd></div>
+          <dl className="uicard mk-done__card">
+            <div className="mk-done__row"><dt>Total</dt><dd className="font-bold">{formatMoney(placed.total, currency)}</dd></div>
+            <div className="mk-done__row"><dt>Payment</dt><dd>{placed.paymentMethod} ({placed.paymentStatus})</dd></div>
+            <div className="mk-done__row"><dt>Status</dt><dd>{placed.status}</dd></div>
           </dl>
-          {payError && <p className="mt-4 text-sm text-primary" role="alert">{payError}</p>}
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href="/track-order" className="btn btn--primary">
+          {payError && <p className="mt-4 text-sm text-danger" role="alert">{payError}</p>}
+          <div className="mk-done__actions">
+            <Button href="/track-order" size="lg">
               Track Order
-            </Link>
+            </Button>
             {user && (
-              <Link href="/account/orders" className="btn btn--ghost">
+              <Button href="/account/orders" variant="ghost" size="lg">
                 My Orders
-              </Link>
+              </Button>
             )}
-            <Link href="/shop" className="btn btn--ghost">
+            <Button href="/shop" variant="ghost" size="lg">
               Continue Shopping
-            </Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -569,21 +587,20 @@ export default function CheckoutPage() {
   };
 
   const stepChip = (n: number) => (
-    <span
-      aria-hidden
-      className="mr-3 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold text-white shadow-glow [background:var(--grad-btn)]"
-    >
+    <span aria-hidden className="mk-stepnum">
       {n}
     </span>
   );
 
   return (
-    <div className="wrap py-10 md:py-14">
-      <h1 className="h1-page">Checkout</h1>
-      <form onSubmit={placeOrder} className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
+    <div className="wrap mk-scope pb-14 md:pb-20">
+      <div className="mk-phead">
+        <h1 className="mk-phead__title">Checkout</h1>
+      </div>
+      <form onSubmit={placeOrder} className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-8">
         <div className="space-y-6">
-          <section className="panel panel--pad" aria-labelledby="contact-h">
-            <h2 id="contact-h" className="flex items-center font-display text-xl font-medium text-cream">
+          <section className="uicard mk-formcard" aria-labelledby="contact-h">
+            <h2 id="contact-h" className="mk-ptitle2 flex items-center">
               {stepChip(1)}Contact
             </h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -632,8 +649,8 @@ export default function CheckoutPage() {
             )}
           </section>
 
-          <section className="panel panel--pad" aria-labelledby="ship-h">
-            <h2 id="ship-h" className="flex items-center font-display text-xl font-medium text-cream">
+          <section className="uicard mk-formcard" aria-labelledby="ship-h">
+            <h2 id="ship-h" className="mk-ptitle2 flex items-center">
               {stepChip(2)}Shipping Address
             </h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -661,8 +678,8 @@ export default function CheckoutPage() {
           </section>
 
           {shipping && shipping.configured && (
-            <section className="panel panel--pad" aria-labelledby="delivery-h">
-              <h2 id="delivery-h" className="flex items-center font-display text-xl font-medium text-cream">
+            <section className="uicard mk-formcard" aria-labelledby="delivery-h">
+              <h2 id="delivery-h" className="mk-ptitle2 flex items-center">
                 {stepChip(3)}Delivery
               </h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -693,13 +710,13 @@ export default function CheckoutPage() {
             </section>
           )}
 
-          <section className="panel panel--pad" aria-labelledby="pay-h">
-            <h2 id="pay-h" className="flex items-center font-display text-xl font-medium text-cream">
+          <section className="uicard mk-formcard" aria-labelledby="pay-h">
+            <h2 id="pay-h" className="mk-ptitle2 flex items-center">
               {stepChip(shipping && shipping.configured ? 4 : 3)}Payment
             </h2>
             <div className="mt-4 space-y-2.5">
               {(config?.paymentMethods.length ? config.paymentMethods : [{ name: "Cash on Delivery", description: "" }]).map((method) => (
-                <label key={method.name} className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-ink-2 px-4 py-3.5 text-sm transition hover:border-primary/70 has-[:checked]:border-primary has-[:checked]:bg-primary/10">
+                <label key={method.name} className="mk-payopt">
                   <input
                     type="radio"
                     name="payment"
@@ -725,8 +742,8 @@ export default function CheckoutPage() {
           </section>
         </div>
 
-        <aside className="panel panel--pad lg:sticky lg:top-[120px]">
-          <h2 className="font-display text-xl font-medium text-cream">Order Summary</h2>
+        <aside className="uicard mk-formcard lg:sticky lg:top-[120px]">
+          <h2 className="mk-ptitle2">Order Summary</h2>
           <ul className="mt-4 space-y-2 text-sm">
             {cart.map((line) => (
               <li key={`${line.productId}-${line.variant || ""}`} className="flex justify-between gap-3">
@@ -742,7 +759,7 @@ export default function CheckoutPage() {
             <label htmlFor="co-coupon" className="flabel">Coupon code</label>
             <input id="co-coupon" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} placeholder="Enter code" className="input" />
           </div>
-          {quoteError && <p className="mt-3 text-sm text-primary" role="alert">{quoteError}</p>}
+          {quoteError && <p className="mt-3 text-sm text-danger" role="alert">{quoteError}</p>}
           <dl className="ledger mt-5">
             <div>
               <dt>Subtotal</dt>
@@ -751,13 +768,13 @@ export default function CheckoutPage() {
             {quote && quote.discount > 0 && (
               <div>
                 <dt>Discount{quote.coupon ? ` (${quote.coupon.code})` : ""}</dt>
-                <dd className="text-emerald-400">−{formatMoney(quote.discount, currency)}</dd>
+                <dd className="text-success">−{formatMoney(quote.discount, currency)}</dd>
               </div>
             )}
             {quote?.coupon?.freeShipping && (
               <div>
                 <dt>Free shipping ({quote.coupon.code})</dt>
-                <dd className="text-emerald-400">Applied</dd>
+                <dd className="text-success">Applied</dd>
               </div>
             )}
             <div>
@@ -769,14 +786,16 @@ export default function CheckoutPage() {
               <dd>{quote ? formatMoney(quote.total, currency) : "…"}</dd>
             </div>
           </dl>
-          {error && <p className="mt-3 text-sm text-primary" role="alert">{error}</p>}
-          <button
+          {error && <p className="mt-3 text-sm text-danger" role="alert">{error}</p>}
+          <Button
             type="submit"
-            disabled={placing || !quote}
-            className="btn btn--primary btn--block mt-6 disabled:opacity-60"
+            size="lg"
+            loading={placing}
+            disabled={!quote}
+            className="mt-6 w-full"
           >
             {placing ? "Placing order…" : stripeOnline || paypalOnline ? "Place Order & Pay" : "Place Order"}
-          </button>
+          </Button>
           <button type="button" onClick={() => router.push("/cart")} className="mt-3.5 w-full text-center text-sm text-muted transition hover:text-cream">
             Back to cart
           </button>
