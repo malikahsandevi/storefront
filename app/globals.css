@@ -6578,3 +6578,345 @@ body {
   justify-content: center;
   gap: 10px;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   PHASE B — GROUP 4: TRACK + ACCOUNT + AUTH + STATIC + ERRORS
+   (Marketplace)
+   The final surfaces on the --mkt-* layer: the track-order
+   result (status pill + timeline), the account block page (the
+   owner's settled Round 14–16 block spec — SKIN ONLY: blocks,
+   order, fields and the one editing popup are byte-identical in
+   structure), the orders list/detail, the wishlist cards, the
+   auth popup skin (shared by the sign-in modal, the Edit Profile
+   popup and the photo cropper), the policy frame and the
+   404/error views. Behaviour is untouched everywhere: tracking
+   (signed-in + guest), profile/address/password saves, returns
+   and the wishlist run through the exact same wiring as before.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Legacy chrome inside rebuilt surfaces ─────────────────────
+   Panels, buttons and links keep their class names (the account
+   block spec and the shared forms are built on them) and take
+   the marketplace skin inside .mk-scope / .auth-root: card-white
+   panels with the warm hairline, solid-primary buttons in the
+   body font — no gradient, no glow, no shine sweep. */
+.mk-scope .panel {
+  background: var(--mkt-card);
+  border-color: var(--mkt-line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+}
+.mk-scope a.panel:hover {
+  border-color: color-mix(in srgb, var(--sf-primary) 45%, var(--mkt-line));
+  box-shadow: var(--shadow-raised);
+}
+.mk-scope .btn,
+.auth-root .btn {
+  min-height: 48px;
+  padding: 0 22px;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  border-radius: var(--radius-btn);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s var(--ease);
+}
+.mk-scope .btn:hover,
+.auth-root .btn:hover {
+  transform: translateY(-1px);
+}
+.mk-scope .btn:active,
+.auth-root .btn:active {
+  transform: scale(0.98);
+}
+.mk-scope .btn--primary,
+.auth-root .btn--primary {
+  background: var(--sf-primary);
+  box-shadow: none;
+  overflow: visible;
+}
+.mk-scope .btn--primary::after,
+.auth-root .btn--primary::after {
+  content: none;
+}
+.mk-scope .btn--primary:hover,
+.auth-root .btn--primary:hover {
+  background: var(--sf-primary-dark);
+  box-shadow: var(--shadow-card);
+}
+.mk-scope .btn--ghost,
+.auth-root .btn--ghost {
+  background: var(--mkt-card);
+  color: var(--sf-text);
+  box-shadow: inset 0 0 0 1px var(--mkt-line);
+}
+.mk-scope .btn--ghost:hover,
+.auth-root .btn--ghost:hover {
+  background: var(--mkt-card);
+  color: var(--sf-primary-dark);
+  box-shadow: inset 0 0 0 1px var(--sf-primary);
+}
+.mk-scope .btn--sm,
+.auth-root .btn--sm {
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 13.5px;
+}
+/* Hairline utilities inside rebuilt surfaces take the warm line
+   (the account page's detail rows, dividers and separators are
+   built on border-line / bg-line). */
+.mk-scope .border-line {
+  border-color: var(--mkt-line);
+}
+.mk-scope .bg-line {
+  background-color: var(--mkt-line);
+}
+/* Text links inside rebuilt surfaces read as teal text links. */
+.mk-scope .vlink {
+  color: var(--color-accent-dark);
+  border-bottom-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.mk-scope .vlink:hover {
+  border-bottom-color: var(--color-accent);
+}
+
+/* ── Form controls inside the auth surfaces ────────────────────
+   The sign-in modal, the Edit Profile popup and the cropper sit
+   outside any .mk-scope, so the Group 2 field skin is restated
+   for .auth-root (with the phone 16px guard kept). */
+.auth-root .input {
+  background: var(--mkt-card);
+  border-color: var(--mkt-line);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 14.5px;
+}
+.auth-root .input:focus {
+  border-color: var(--sf-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-primary) 20%, transparent);
+}
+@media (max-width: 749px) {
+  .auth-root .input {
+    font-size: 16px;
+  }
+}
+.auth-root .flabel {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--sf-muted);
+}
+
+/* ── Auth popup skin ───────────────────────────────────────────
+   Card, tabs and title in the marketplace language. The wide
+   variant keeps its settled 920px (account Edit Profile popup);
+   the mobile bottom-sheet shape is preserved below 750px. */
+.auth__card {
+  background: var(--mkt-card);
+  border-color: var(--mkt-line);
+  border-radius: 24px;
+  box-shadow: var(--shadow-overlay);
+}
+.auth__tabs {
+  background: var(--mkt-soft);
+  border-color: var(--mkt-line);
+}
+.auth__tab {
+  padding: 10px 8px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.auth__tab[aria-selected="true"] {
+  background: var(--sf-primary);
+  box-shadow: none;
+  color: #fff;
+}
+.auth__tab:not([aria-selected="true"]):hover {
+  color: var(--sf-primary-dark);
+}
+@media (max-width: 749px) {
+  .auth__card {
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+/* ── Order status pill ─────────────────────────────────────────── */
+.mk-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.mk-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+.mk-status--progress {
+  background: var(--color-primary-soft);
+  color: var(--sf-primary-dark);
+}
+.mk-status--success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.mk-status--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.mk-status--neutral {
+  background: color-mix(in srgb, var(--sf-text) 8%, transparent);
+  color: var(--sf-muted);
+}
+
+/* ── Track-order timeline ──────────────────────────────────────
+   Vertical steps: a filled dot for each step the order has
+   reached, the warm hairline joining them, the current step
+   ringed in the primary tint. Cancelled/refunded steps read in
+   the danger role. */
+.mk-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mk-timeline li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 22px;
+}
+.mk-timeline li:last-child {
+  padding-bottom: 0;
+}
+.mk-timeline li::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 24px;
+  bottom: 1px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--mkt-line);
+}
+.mk-timeline li:last-child::before {
+  content: none;
+}
+.mk-timeline__dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--sf-primary);
+  border: 2px solid var(--sf-primary);
+}
+.mk-timeline li.is-current .mk-timeline__dot {
+  box-shadow: 0 0 0 5px var(--color-primary-soft);
+}
+.mk-timeline li.is-danger .mk-timeline__dot {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 5px var(--color-danger-soft);
+}
+.mk-timeline__label {
+  font-size: 14.5px;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--sf-text);
+}
+.mk-timeline li.is-danger .mk-timeline__label {
+  color: var(--color-danger);
+}
+.mk-timeline__date {
+  margin-top: 1px;
+  font-size: 12.5px;
+  color: var(--sf-muted-2);
+}
+
+/* ── Wishlist cards (the legacy .card, marketplace skin) ───────
+   The wishlist page keeps its own card markup; inside .mk-scope
+   it wears the product-card language: white panel, warm
+   hairline, soft media ground, display name and price. */
+.mk-scope .card {
+  background: var(--mkt-card);
+  border-color: var(--mkt-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.mk-scope .card::before {
+  content: none;
+}
+.mk-scope .card:hover {
+  border-color: color-mix(in srgb, var(--sf-primary) 45%, var(--mkt-line));
+  box-shadow: var(--shadow-raised);
+}
+.mk-scope .card__media {
+  background: var(--mkt-soft);
+}
+.mk-scope .card__name {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.mk-scope .card__price {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.mk-scope .card__price s {
+  font-size: 13.5px;
+  font-weight: 400;
+}
+/* The "You may also like" rail holds .pcard children now — the
+   same one-line sizing the legacy cards had. */
+.likerow > .pcard {
+  flex: 0 0 72%;
+}
+@media (min-width: 640px) {
+  .likerow > .pcard {
+    flex-basis: 44%;
+  }
+}
+@media (min-width: 1024px) {
+  .likerow > .pcard {
+    flex: 1 1 0;
+  }
+}
+
+/* ── 404 / error views ─────────────────────────────────────────── */
+.mk-errnum {
+  font-family: var(--font-display);
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--sf-primary);
+}
+@media (min-width: 1024px) {
+  .mk-errnum {
+    font-size: 120px;
+  }
+}
