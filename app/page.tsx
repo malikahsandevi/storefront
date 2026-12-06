@@ -100,7 +100,10 @@ export default async function HomePage() {
   ]);
   const currency = config.currency;
   const name = storeDisplayName(config);
-  const tiles = categories.filter((c) => c.productsCount > 0).slice(0, 7);
+  // Top-level categories only: the tiles are the store's main
+  // categories (the ones that carry photos) — the unfiltered list
+  // let subcategories (no image → letter initial) crowd them out.
+  const tiles = categories.filter((c) => !c.parent && c.productsCount > 0).slice(0, 7);
   // New Arrivals never repeats what Best Sellers already shows:
   // the featured four are removed and the row backfills with the
   // next newest, so it stays four wide when the catalog allows.
