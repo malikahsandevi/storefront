@@ -5,7 +5,7 @@ import ProductCard from "./ProductCard";
 import Button from "./ui/Button";
 import Chip from "./ui/Chip";
 import EmptyState from "./ui/EmptyState";
-import { IconBox } from "./icons";
+import { IconBox, IconSearch } from "./icons";
 import type { CatalogCategory, CatalogProduct } from "@/lib/api";
 
 export interface CatalogFilters {
@@ -94,7 +94,10 @@ export default function CatalogBrowser({
       >
         <div>
           <label htmlFor="f-q" className="flabel">Search</label>
-          <input id="f-q" name="q" type="search" defaultValue={filters.q || ""} placeholder="Product name…" className="input" />
+          <div className="mk-fsearch">
+            <IconSearch className="mk-fsearch__icon" />
+            <input id="f-q" name="q" type="search" defaultValue={filters.q || ""} placeholder="Product name…" className="input mk-fsearch__input" />
+          </div>
         </div>
         {!lockedCategory && (
           <div>
@@ -113,11 +116,11 @@ export default function CatalogBrowser({
         )}
         <div>
           <label htmlFor="f-min" className="flabel">Min price</label>
-          <input id="f-min" name="min" type="number" min="0" step="0.01" defaultValue={filters.min || ""} className="input" />
+          <input id="f-min" name="min" type="number" min="0" step="0.01" defaultValue={filters.min || ""} placeholder="0" className="input" />
         </div>
         <div>
           <label htmlFor="f-max" className="flabel">Max price</label>
-          <input id="f-max" name="max" type="number" min="0" step="0.01" defaultValue={filters.max || ""} className="input" />
+          <input id="f-max" name="max" type="number" min="0" step="0.01" defaultValue={filters.max || ""} placeholder="0" className="input" />
         </div>
         <div>
           <label htmlFor="f-sort" className="flabel">Sort by</label>
@@ -129,7 +132,7 @@ export default function CatalogBrowser({
             options={SORTS}
           />
         </div>
-        <div className="flex items-center gap-3">
+        <div className="mk-filters__actions flex items-center gap-3">
           <Button type="submit" size="sm">
             Apply Filters
           </Button>
