@@ -114,7 +114,8 @@
      some palette/background pairs — below WCAG AA for small text
      (Phase C axe scan, PC5-04). 65% keeps the tier visibly softer
      than --sf-muted while holding ≥4.78:1 across all 7 palettes in
-     both modes. */
+     both modes. NOTE: lib/theme.ts generates this same token at
+     runtime and overrides this default — keep the two in sync. */
   --sf-muted-2: color-mix(in srgb, var(--sf-text) 65%, var(--sf-bg));
   --sf-glow: color-mix(in srgb, var(--sf-primary) 42%, transparent);
 

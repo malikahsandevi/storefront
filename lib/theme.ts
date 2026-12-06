@@ -27,7 +27,10 @@ function varsFor(colors: PaletteColors, light: boolean): string {
     `--sf-secondary:${secondary}`,
     `--sf-text:${text}`,
     `--sf-muted:color-mix(in srgb, ${text} 72%, ${background})`,
-    `--sf-muted-2:color-mix(in srgb, ${text} 50%, ${background})`,
+    // 65% (was 50%): the faintest text tier fell to ~3.1:1 on some
+    // palette/background pairs — below WCAG AA for small text
+    // (Phase C axe scan, PC5-04). Keep in sync with globals.css.
+    `--sf-muted-2:color-mix(in srgb, ${text} 65%, ${background})`,
     `--sf-glow:color-mix(in srgb, ${primary} 42%, transparent)`,
   ].join(";");
 }
