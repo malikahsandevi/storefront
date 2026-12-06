@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { apiCall, formatMoney, type CatalogCategory, type CatalogProduct } from "@/lib/api";
+import { apiCall, discountPercent, formatMoney, type CatalogCategory, type CatalogProduct } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { useCartUI } from "./CartDrawer";
 import { IconArrow, IconBag, IconCaretDown, IconChevron, IconHeart, IconMoon, IconSearch, IconSun, IconUser } from "./icons";
@@ -49,12 +49,14 @@ const MEGA_CARD_BORDER = "var(--sf-line)";
 const MEGA_CARD_BORDER_ONLY = "color-mix(in srgb, var(--sf-text) 32%, transparent)";
 
 /**
- * The store's header: ONE sticky glass bar (76px) — wordmark
- * left, the category navigation inside a PILL that grows to fill
- * the bar, and on the right a search pill (with the ⌘K chip) and
- * circular icon actions with count bubbles. The cart icon opens
- * the cart drawer; search opens a glass panel under the bar; on
- * small screens a burger opens the numbered link panel.
+ * The store's header: ONE sticky glass bar — wordmark left,
+ * the category navigation on its own row under it (desktop),
+ * and on the right the search field (with the ⌘K chip) and icon
+ * actions with count bubbles, all inside the same 1320px
+ * container as the page content. The cart icon opens the cart
+ * drawer; typing in the search field opens a live-results
+ * dropdown directly under the bar (no separate search panel);
+ * on small screens a burger opens the numbered link panel.
  * All destinations, the search submit and the badges are the
  * store's own wiring. ALL top-level categories stay in the nav.
  */
@@ -85,9 +87,10 @@ export default function Header({
    *  hides the bar. */
   announcement?: string | null;
 }) {
-  const { cartCount, wishlist, user, openAuth } = useShop();
+  const { cartCount, wishlist, user, openAuth, addToCart } = useShop();
   const { setOpen: setCartOpen } = useCartUI();
   const router = useRouter();
+  const pathname = usePathname();
 
   // Theme switch (dark/light): the admin-kept mode is the default
   // every new visitor gets; this switch is the visitor's OWN choice
@@ -116,7 +119,18 @@ export default function Header({
     setMode(next);
   };
   const [term, setTerm] = useState("");
-  const [panel, setPanel] = useState<"none" | "search" | "menu">("none");
+  const [panel, setPanel] = useState<"none" | "menu">("none");
+  // The search dropdown (live results under the bar) — open
+  // while the visitor is working in the header search field.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchFormRef = useRef<HTMLFormElement>(null);
+  const searchDropRef = useRef<HTMLDivElement>(null);
+  // Route changes shut the search dropdown (a result click
+  // navigates; the dropdown must not linger over the new page).
+  useEffect(() => {
+    setSearchOpen(false);
+  }, [pathname]);
   // The sticky bar gains its shadow once the page scrolls.
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -126,14 +140,19 @@ export default function Header({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   // The mobile bottom navigation's Search / Categories items ask
-  // the header to open its panels (the panels live here).
+  // the header for its search field / menu panel (both live
+  // here). Search no longer opens a panel: the bottom nav's
+  // Search item scrolls to the top and focuses the header
+  // search field, so typing happens in the bar itself.
   useEffect(() => {
-    const openPanel = (which: "search" | "menu") => () => {
-      setPanel(which);
+    const onSearch = () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.setTimeout(() => searchInputRef.current?.focus(), 350);
+    };
+    const onMenu = () => {
+      setPanel("menu");
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
-    const onSearch = openPanel("search");
-    const onMenu = openPanel("menu");
     window.addEventListener("mk:open-search", onSearch);
     window.addEventListener("mk:open-menu", onMenu);
     return () => {
@@ -141,16 +160,30 @@ export default function Header({
       window.removeEventListener("mk:open-menu", onMenu);
     };
   }, []);
-  // Live results inside the search panel (Ahsan, 2026-11-26:
-  // "results search bar box me show krwo") — as the visitor
-  // types, matching products appear right under the input,
+  // A press anywhere outside the search field and its dropdown
+  // shuts the dropdown.
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (searchFormRef.current?.contains(t)) return;
+      if (searchDropRef.current?.contains(t)) return;
+      setSearchOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [searchOpen]);
+  // Live results in the dropdown under the search field
+  // (Ahsan, 2026-11-26: "results search bar box me show krwo";
+  // 2026-12-07: the panel is gone — typing happens in the bar
+  // itself and the results hang directly under it). As the
+  // visitor types, matching products appear in the dropdown,
   // queried debounced from the same catalog search the
   // /shop?q= page reads. Enter still goes to the full page.
   const [searchResults, setSearchResults] = useState<CatalogProduct[] | null>(null);
   const [searchBusy, setSearchBusy] = useState(false);
   const searchSeqRef = useRef(0);
   useEffect(() => {
-    if (panel !== "search") return;
     const q = term.trim();
     const seq = (searchSeqRef.current += 1);
     const timer = setTimeout(() => {
@@ -177,7 +210,7 @@ export default function Header({
         });
     }, 250);
     return () => clearTimeout(timer);
-  }, [term, panel]);
+  }, [term]);
   // The hover mega panel's category (desktop nav) — null when shut.
   const [mega, setMega] = useState<string | null>(null);
   const topCategories = categories.filter((c) => !c.parent);
@@ -228,6 +261,28 @@ export default function Header({
   /** Bumped on every open/close/kill so stale rAFs + timers bail. */
   const megaSessionRef = useRef(0);
   const megaTimerRef = useRef<number | null>(null);
+  /* Hover region grace (Ahsan, 2026-12-07: the mega panel must
+     stay open ONLY while the pointer is on the category item or
+     the panel itself — leaving both closes it). Leaving either
+     half of the region starts this short timer; entering either
+     half cancels it, so a diagonal move from the item down into
+     the panel doesn't flicker it shut, but the moment the
+     pointer is clearly elsewhere (page content, logo, actions)
+     the panel closes instead of lingering. */
+  const megaGraceRef = useRef<number | null>(null);
+  const cancelMegaGrace = () => {
+    if (megaGraceRef.current !== null) {
+      window.clearTimeout(megaGraceRef.current);
+      megaGraceRef.current = null;
+    }
+  };
+  const scheduleMegaClose = () => {
+    cancelMegaGrace();
+    megaGraceRef.current = window.setTimeout(() => {
+      megaGraceRef.current = null;
+      closeMega();
+    }, 150);
+  };
   const megaCardRef = useRef<HTMLDivElement>(null);
   const navItemRefs = useRef(new Map<string, HTMLLIElement>());
   const megaReducedMotion = () =>
@@ -269,6 +324,7 @@ export default function Header({
   const killMega = () => {
     megaSessionRef.current += 1;
     clearMegaTimer();
+    cancelMegaGrace();
     megaRef.current = null;
     megaClosingRef.current = false;
     megaPendingRef.current = null;
@@ -400,6 +456,7 @@ export default function Header({
     if (megaRef.current === id && !megaClosingRef.current) return;
     megaSessionRef.current += 1;
     clearMegaTimer();
+    cancelMegaGrace();
     const fresh = megaRef.current === null;
     const rescue = megaClosingRef.current;
     const sameItem = megaRef.current === id;
@@ -430,10 +487,11 @@ export default function Header({
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setPanel((p) => (p === "search" ? "none" : "search"));
+        searchInputRef.current?.focus();
       }
       if (e.key === "Escape") {
         setPanel("none");
+        setSearchOpen(false);
         closeMega();
       }
     };
@@ -442,8 +500,8 @@ export default function Header({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The mega panel and the click panels never stack: opening search
-  // or the menu shuts the hover panel (instantly, as before).
+  // The mega panel and the menu panel never stack: opening the
+  // menu shuts the hover panel (instantly, as before).
   useEffect(() => {
     if (panel !== "none") killMega();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -475,7 +533,8 @@ export default function Header({
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setPanel("none");
+    setSearchOpen(false);
+    searchInputRef.current?.blur();
     router.push(term.trim() ? `/shop?q=${encodeURIComponent(term.trim())}` : "/shop");
   };
 
@@ -588,13 +647,94 @@ export default function Header({
       }
     : undefined;
 
+  /* Search dropdown content (Ahsan, 2026-12-07: "Search
+     products ke neeche relevant show karo taake user zyada se
+     zyada shopping kare") — result rows carry photo, name, price
+     AND the struck compare-at + discount where the product has
+     one, plus a quick Add for simple in-stock products (variant
+     products still go through their page, as everywhere else).
+     When a query resolves to few or no matches, the dropdown's
+     lower section fills with real picks — the per-category
+     featured products the layout already fetched, same-category
+     ones first — under a "You may also like" heading. Nothing
+     here is invented: every row is a real catalog product. */
+  const resultList = searchResults ?? [];
+  const picks =
+    searchResults !== null && resultList.length < 4
+      ? Object.values(featured)
+          .filter((p) => !resultList.some((r) => r._id === p._id))
+          .sort((a, b) => {
+            const aMatch = a.category && resultList.some((r) => r.category?._id === a.category?._id) ? 0 : 1;
+            const bMatch = b.category && resultList.some((r) => r.category?._id === b.category?._id) ? 0 : 1;
+            return aMatch - bMatch;
+          })
+          .slice(0, 4)
+      : [];
+  const renderSearchRow = (product: CatalogProduct) => {
+    const thumb =
+      product.image ||
+      product.images?.find((img) => img.isMain)?.url ||
+      product.images?.[0]?.url ||
+      "";
+    const pct = discountPercent(product);
+    const quickAdd =
+      !(product.variantItems && product.variantItems.length > 0) &&
+      product.stock > 0;
+    return (
+      <li key={product._id}>
+        <div className="hdr__search-row">
+          <Link
+            href={`/product/${product.slug}`}
+            className="hdr__search-main"
+            onClick={() => setSearchOpen(false)}
+          >
+            <span className="hdr__search-thumb">
+              {thumb ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={thumb} alt="" loading="lazy" />
+              ) : (
+                <span aria-hidden>{product.name.charAt(0)}</span>
+              )}
+            </span>
+            <span className="hdr__search-info">
+              <span className="hdr__search-name">{product.name}</span>
+              <span className="hdr__search-prices">
+                <span className="hdr__search-price">
+                  {formatMoney(product.price, currency)}
+                </span>
+                {product.comparePrice !== null &&
+                  product.comparePrice > product.price && (
+                    <span className="hdr__search-was">
+                      {formatMoney(product.comparePrice, currency)}
+                    </span>
+                  )}
+                {pct !== null && <span className="hdr__search-off">−{pct}%</span>}
+              </span>
+            </span>
+          </Link>
+          {quickAdd && (
+            <button
+              type="button"
+              className="hdr__search-add"
+              aria-label={`Add ${product.name} to cart`}
+              onClick={() => addToCart(product)}
+            >
+              Add
+            </button>
+          )}
+        </div>
+      </li>
+    );
+  };
+
   return (
     <>
       {announcement && <div className="mk-announce">{announcement}</div>}
       <div className={`hdr${scrolled ? " is-scrolled" : ""}`}>
-      {/* Main bar — leaving the bar (nav + any open panel together)
-          shuts the hover mega panel. */}
-      <header className="hdr__bar" onMouseLeave={() => closeMega()}>
+      {/* Main bar. The mega panel's hover region is the nav row
+          plus the panel itself (handlers on both below) — leaving
+          that region, not just the bar, closes the panel. */}
+      <header className="hdr__bar">
         <div className="hwrap hdr__bar-in">
           <button
             type="button"
@@ -616,10 +756,20 @@ export default function Header({
             )}
           </Link>
 
-          <nav className="hdr__nav" aria-label="Categories">
+          <nav
+            className="hdr__nav"
+            aria-label="Categories"
+            onMouseEnter={cancelMegaGrace}
+            onMouseLeave={scheduleMegaClose}
+          >
             <ul ref={navListRef} className="hdr__nav-list no-scrollbar" onScroll={updateNavArrows}>
-              <li onMouseEnter={() => closeMega()}>
-                <Link href="/shop" className="hdr__nav-link">
+              <li
+                onMouseEnter={() => {
+                  cancelMegaGrace();
+                  closeMega();
+                }}
+              >
+                <Link href="/shop" className="hdr__nav-link" onClick={() => closeMega()}>
                   All Products
                 </Link>
               </li>
@@ -633,6 +783,7 @@ export default function Header({
                       else navItemRefs.current.delete(String(category._id));
                     }}
                     onMouseEnter={() => {
+                      cancelMegaGrace();
                       if (panel === "none") {
                         if (subs.length) openMega(String(category._id));
                         else closeMega();
@@ -642,6 +793,7 @@ export default function Header({
                     <Link
                       href={`/category/${category.slug}`}
                       className="hdr__nav-link"
+                      onClick={() => closeMega()}
                       aria-haspopup={subs.length ? "true" : undefined}
                       aria-expanded={
                         subs.length ? mega === String(category._id) : undefined
@@ -685,17 +837,33 @@ export default function Header({
           </nav>
 
           <div className="hdr__actions">
-            <button
-              type="button"
+            <form
+              ref={searchFormRef}
               className="hdr__search"
-              aria-label="Search products"
-              aria-expanded={panel === "search"}
-              onClick={() => setPanel((p) => (p === "search" ? "none" : "search"))}
+              role="search"
+              onSubmit={submitSearch}
             >
               <IconSearch />
-              <span className="hdr__search-label">Search products…</span>
+              <input
+                ref={searchInputRef}
+                value={term}
+                onChange={(e) => {
+                  setTerm(e.target.value);
+                  setSearchOpen(true);
+                }}
+                onFocus={() => {
+                  setSearchOpen(true);
+                  closeMega();
+                }}
+                type="search"
+                name="q"
+                placeholder="Search products…"
+                aria-label="Search products"
+                autoComplete="off"
+                className="hdr__search-field"
+              />
               <span className="hdr__kbd" aria-hidden>⌘K</span>
-            </button>
+            </form>
             <Link href="/wishlist" className="hdr__icon hdr__icon--labeled" aria-label="Wishlist">
               <IconHeart />
               <span className="hdr__icon-label" aria-hidden>Wishlist</span>
@@ -738,95 +906,47 @@ export default function Header({
           </div>
         </div>
 
-        {/* Search panel */}
-        {panel === "search" && (
-          <div className="hdr__panel">
-            <div className="hdr__panel-card">
-              <form className="flex items-center gap-3 px-6 py-5" onSubmit={submitSearch} role="search">
-                <IconSearch className="h-5 w-5 shrink-0 text-muted" />
-                <input
-                  value={term}
-                  onChange={(e) => setTerm(e.target.value)}
-                  type="search"
-                  name="q"
-                  placeholder="Search products…"
-                  aria-label="Search products"
-                  autoFocus
-                  className="hdr__search-input w-full border-0 bg-transparent text-base text-cream shadow-none outline-none placeholder:text-muted-2 focus:shadow-none"
-                />
-                <button type="submit" className="btn btn--primary btn--sm shrink-0">
-                  Search
-                </button>
-              </form>
-              {term.trim() ? (
+        {/* Search dropdown (Ahsan, 2026-12-07: the expanded
+            search panel is REMOVED — typing happens in the bar's
+            own field above, and the live results hang in this
+            dropdown directly under the bar, right-aligned to the
+            container where the search field sits. No input, no
+            Browse chips, no Search button in here — results
+            only, with the "See all results" foot). */}
+        {searchOpen && term.trim() && (
+          <div className="hdr__searchdrop" ref={searchDropRef}>
+            <div className="hwrap">
+              <div className="hdr__panel-card hdr__searchdrop-card">
                 <div className="hdr__search-results">
                   {searchBusy && !searchResults ? (
                     <p className="hdr__search-note">Searching…</p>
-                  ) : searchResults && searchResults.length > 0 ? (
+                  ) : resultList.length > 0 ? (
                     <>
-                      <ul>
-                        {searchResults.map((product) => {
-                          const thumb =
-                            product.image ||
-                            product.images?.find((img) => img.isMain)?.url ||
-                            product.images?.[0]?.url ||
-                            "";
-                          return (
-                            <li key={product._id}>
-                              <Link
-                                href={`/product/${product.slug}`}
-                                className="hdr__search-row"
-                                onClick={() => setPanel("none")}
-                              >
-                                <span className="hdr__search-thumb">
-                                  {thumb ? (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img src={thumb} alt="" loading="lazy" />
-                                  ) : (
-                                    <span aria-hidden>{product.name.charAt(0)}</span>
-                                  )}
-                                </span>
-                                <span className="hdr__search-name">{product.name}</span>
-                                <span className="hdr__search-price">
-                                  {formatMoney(product.price, currency)}
-                                </span>
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
+                      <ul>{resultList.map(renderSearchRow)}</ul>
                       <Link
                         href={`/shop?q=${encodeURIComponent(term.trim())}`}
                         className="hdr__search-foot"
-                        onClick={() => setPanel("none")}
+                        onClick={() => setSearchOpen(false)}
                       >
                         <span>See all results for &ldquo;{term.trim()}&rdquo;</span>
                         <IconArrow className="h-4 w-4 shrink-0" />
                       </Link>
                     </>
-                  ) : (
+                  ) : searchResults ? (
                     <p className="hdr__search-note">
                       No products match &ldquo;{term.trim()}&rdquo;.
                     </p>
+                  ) : (
+                    <p className="hdr__search-note">Searching…</p>
+                  )}
+                  {picks.length > 0 && (
+                    <>
+                      <p className="hdr__search-picks-head">You may also like</p>
+                      <ul>{picks.map(renderSearchRow)}</ul>
+                    </>
                   )}
                 </div>
-              ) : (
-                topCategories.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2 border-t border-line px-6 py-4">
-                    <span className="mono-label mr-1 text-muted-2">Browse</span>
-                    {topCategories.slice(0, 6).map((category) => (
-                      <Link
-                        key={category._id}
-                        href={`/category/${category.slug}`}
-                        className="chip transition hover:border-primary"
-                        onClick={() => setPanel("none")}
-                      >
-                        {category.name}
-                      </Link>
-                    ))}
-                  </div>
-                )
-              )}
+              </div>
             </div>
           </div>
         )}
@@ -840,7 +960,11 @@ export default function Header({
             from the nav down into the panel keeps it open and
             leaving the bar shuts it. */}
         {megaCategory && panel === "none" && (
-          <div className="hdr__panel hdr__mega">
+          <div
+            className="hdr__panel hdr__mega"
+            onMouseEnter={cancelMegaGrace}
+            onMouseLeave={scheduleMegaClose}
+          >
             <div
               ref={megaCardRef}
               className={`hdr__panel-card${megaMorph ? " hdr__mega-card--morph" : ""}${megaMorph?.closing ? " hdr__mega-card--closing" : ""}${megaMorph?.stage === "to" ? " hdr__mega-card--paintin" : ""}`}
