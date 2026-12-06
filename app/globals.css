@@ -2729,6 +2729,7 @@ a.tick__fact:hover {
   flex: none;
 }
 .hdr__search {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -3519,21 +3520,27 @@ a.tick__fact:hover {
   box-shadow: none;
 }
 /* The results dropdown (Ahsan, 2026-12-07: the expanded search
-   panel is removed — this card hangs directly under the bar,
-   inside the same container as the header row, right-aligned
-   under the search field; on small screens it spans the
-   container). It reuses the panel card's glass language. */
+   panel is removed — this card hangs DIRECTLY under the search
+   field itself: the dropdown lives inside the search form, which
+   is its positioned wrapper, so left/right: 0 are the FIELD's own
+   edges and the card takes the field's width. Before this it hung
+   from the whole header bar, right-aligned to the page container,
+   so it started under the Wishlist/Account icons and ran past
+   the field's right edge. On small screens the form itself
+   expands into the overlay bar and the dropdown spans that bar.
+   It reuses the panel card's glass language. */
 .hdr__searchdrop {
   position: absolute;
   left: 0;
   right: 0;
-  top: 100%;
-  padding-top: 10px;
+  top: calc(100% + 10px);
+  z-index: 97;
   animation: panelin 0.4s var(--ease);
 }
 .hdr__panel-card.hdr__searchdrop-card {
-  max-width: 560px;
-  margin: 0 0 0 auto;
+  max-width: none;
+  margin: 0;
+  width: 100%;
 }
 .hdr__searchdrop-card .hdr__search-results {
   border-top: 0;

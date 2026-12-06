@@ -863,6 +863,51 @@ export default function Header({
                 className="hdr__search-field"
               />
               <span className="hdr__kbd" aria-hidden>⌘K</span>
+              {/* Search dropdown (Ahsan, 2026-12-07: the expanded
+                  search panel is REMOVED — typing happens in the
+                  bar's own field, and the live results hang in this
+                  dropdown DIRECTLY under the search field: it lives
+                  INSIDE the form, which is its positioned wrapper,
+                  so the dropdown takes the field's own left edge
+                  and width instead of floating right-aligned to the
+                  page container. No input, no Browse chips, no
+                  Search button in here — results only, with the
+                  "See all results" foot). */}
+              {searchOpen && term.trim() && (
+                <div className="hdr__searchdrop" ref={searchDropRef}>
+                  <div className="hdr__panel-card hdr__searchdrop-card">
+                    <div className="hdr__search-results">
+                      {searchBusy && !searchResults ? (
+                        <p className="hdr__search-note">Searching…</p>
+                      ) : resultList.length > 0 ? (
+                        <>
+                          <ul>{resultList.map(renderSearchRow)}</ul>
+                          <Link
+                            href={`/shop?q=${encodeURIComponent(term.trim())}`}
+                            className="hdr__search-foot"
+                            onClick={() => setSearchOpen(false)}
+                          >
+                            <span>See all results for &ldquo;{term.trim()}&rdquo;</span>
+                            <IconArrow className="h-4 w-4 shrink-0" />
+                          </Link>
+                        </>
+                      ) : searchResults ? (
+                        <p className="hdr__search-note">
+                          No products match &ldquo;{term.trim()}&rdquo;.
+                        </p>
+                      ) : (
+                        <p className="hdr__search-note">Searching…</p>
+                      )}
+                      {picks.length > 0 && (
+                        <>
+                          <p className="hdr__search-picks-head">You may also like</p>
+                          <ul>{picks.map(renderSearchRow)}</ul>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
             </form>
             <Link href="/wishlist" className="hdr__icon hdr__icon--labeled" aria-label="Wishlist">
               <IconHeart />
@@ -905,51 +950,6 @@ export default function Header({
             </button>
           </div>
         </div>
-
-        {/* Search dropdown (Ahsan, 2026-12-07: the expanded
-            search panel is REMOVED — typing happens in the bar's
-            own field above, and the live results hang in this
-            dropdown directly under the bar, right-aligned to the
-            container where the search field sits. No input, no
-            Browse chips, no Search button in here — results
-            only, with the "See all results" foot). */}
-        {searchOpen && term.trim() && (
-          <div className="hdr__searchdrop" ref={searchDropRef}>
-            <div className="hwrap">
-              <div className="hdr__panel-card hdr__searchdrop-card">
-                <div className="hdr__search-results">
-                  {searchBusy && !searchResults ? (
-                    <p className="hdr__search-note">Searching…</p>
-                  ) : resultList.length > 0 ? (
-                    <>
-                      <ul>{resultList.map(renderSearchRow)}</ul>
-                      <Link
-                        href={`/shop?q=${encodeURIComponent(term.trim())}`}
-                        className="hdr__search-foot"
-                        onClick={() => setSearchOpen(false)}
-                      >
-                        <span>See all results for &ldquo;{term.trim()}&rdquo;</span>
-                        <IconArrow className="h-4 w-4 shrink-0" />
-                      </Link>
-                    </>
-                  ) : searchResults ? (
-                    <p className="hdr__search-note">
-                      No products match &ldquo;{term.trim()}&rdquo;.
-                    </p>
-                  ) : (
-                    <p className="hdr__search-note">Searching…</p>
-                  )}
-                  {picks.length > 0 && (
-                    <>
-                      <p className="hdr__search-picks-head">You may also like</p>
-                      <ul>{picks.map(renderSearchRow)}</ul>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Hover mega panel (desktop): the reference store's
             composition — the category's index, name and description
