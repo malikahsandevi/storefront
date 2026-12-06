@@ -40,3 +40,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright E2E local stack + reports
+e2e/.mongo/
+e2e/.bin/
+e2e/ids-e2e.json
+e2e/mongod-e2e.log
+playwright-report/
+test-results/
