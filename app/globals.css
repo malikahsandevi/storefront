@@ -182,14 +182,18 @@ textarea:focus-visible {
 
 /* ── Wraps ───────────────────────────────────────────────────────
    Content sections: 1320px frame, 32px gutters (16px mobile).
-   Header: 1440px frame, same gutters. */
+   Header: the SAME 1320px frame (Ahsan, 2026-12-07 — the header
+   row used to run on a wider 1440px frame, so the logo and cart
+   sat outside the content's edges; now the logo's left edge
+   aligns with the page headings and the cart with the frame's
+   right edge). */
 .wrap {
   max-width: 1320px;
   margin-inline: auto;
   padding-inline: 32px;
 }
 .hwrap {
-  max-width: 1440px;
+  max-width: 1320px;
   margin-inline: auto;
   padding-inline: 32px;
 }
@@ -504,6 +508,15 @@ a.panel:hover {
 .input:focus {
   border-color: var(--sf-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-primary) 22%, transparent);
+}
+/* The field's own ring above IS its focus indicator — without
+   this, the global :focus-visible outline (2px, offset 2px)
+   stacks on top of it and a focused field wears a double
+   border (visible on the sign-in popup's autofocused email
+   field, and on every form field reached by keyboard). One
+   focus border, everywhere. */
+.input:focus-visible {
+  outline: none;
 }
 /* Phones: fields render at 16px so iOS Safari does not auto-zoom
    the page on focus (its threshold is 16px; the desktop 15px made
@@ -2727,10 +2740,38 @@ a.tick__fact:hover {
   background: color-mix(in srgb, var(--sf-text) 4%, transparent);
   border: 1px solid var(--sf-line);
   border-radius: 999px;
-  cursor: pointer;
+  cursor: text;
   transition:
     border-color 0.25s ease,
     background-color 0.25s ease;
+}
+.hdr__search:focus-within {
+  border-color: color-mix(in srgb, var(--sf-primary) 55%, transparent);
+  background: color-mix(in srgb, var(--sf-primary) 8%, transparent);
+}
+/* The field itself: borderless inside the pill, fills it, and
+   carries the placeholder the old button's label used to show. */
+.hdr__search-field {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--sf-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.hdr__search-field::placeholder {
+  color: var(--sf-muted);
+}
+.hdr__search-field::-webkit-search-cancel-button {
+  display: none;
 }
 .hdr__search:hover {
   border-color: color-mix(in srgb, var(--sf-primary) 55%, transparent);
@@ -2740,11 +2781,7 @@ a.tick__fact:hover {
   width: 17px;
   height: 17px;
 }
-.hdr__search-label {
-  min-width: 64px;
-  text-align: left;
-  color: var(--sf-muted);
-}
+
 .hdr__kbd {
   display: inline-flex;
   align-items: center;
@@ -2762,12 +2799,38 @@ a.tick__fact:hover {
   border-radius: 6px;
 }
 @media (max-width: 1399px) {
-  .hdr__search-label,
   .hdr__kbd {
     display: none;
   }
   .hdr__search {
     padding: 0 11px;
+  }
+  /* Below the full-pill width the field collapses to the search
+     icon (as the old button did); tapping the pill expands it
+     over the bar's first row so typing still happens in the bar
+     itself, with the results dropdown under the bar as usual. */
+  .hdr__search-field {
+    flex: 0 0 0;
+    width: 0;
+    opacity: 0;
+  }
+  .hdr__search:focus-within {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 10px;
+    height: 46px;
+    z-index: 96;
+    width: auto;
+    flex: none;
+    padding: 0 14px;
+    background: var(--mkt-card);
+    border: 1.5px solid var(--sf-primary);
+  }
+  .hdr__search:focus-within .hdr__search-field {
+    flex: 1;
+    width: 100%;
+    opacity: 1;
   }
 }
 .hdr__icon {
@@ -3442,27 +3505,43 @@ a.tick__fact:hover {
   }
 }
 
-/* ── Header search panel: the input + live results ──────────────
-   The search input is BORDERLESS by design (it sits inside the
-   glass panel card) — but the global input:focus-visible rule
-   (specificity 0,1,1) beat its outline-none utility (0,1,0) and
-   painted a hard primary box around it (Ahsan's screenshot,
-   2026-11-26: "box q hai search ka"). This scoped rule (0,2,0)
-   wins for THIS input only, in both themes; every real form
-   field elsewhere keeps the global focus ring. */
-.hdr__search-input {
-  -webkit-appearance: none;
-  appearance: none;
-}
-.hdr__search-input:focus,
-.hdr__search-input:focus-visible {
+/* ── Header search: the in-bar field + its results dropdown ────
+   The search field is BORDERLESS by design (it sits inside the
+   bar's pill) — but the global input:focus-visible rule would
+   paint a hard primary box around it (Ahsan's screenshot,
+   2026-11-26: "box q hai search ka"). This scoped rule wins for
+   THIS input only, in both themes; every real form field
+   elsewhere keeps the global focus ring. The pill itself shows
+   the focus state (border colour, .hdr__search:focus-within). */
+.hdr__search-field:focus,
+.hdr__search-field:focus-visible {
   outline: none;
   box-shadow: none;
 }
-/* Live results under the input (Ahsan, 2026-11-26: results
+/* The results dropdown (Ahsan, 2026-12-07: the expanded search
+   panel is removed — this card hangs directly under the bar,
+   inside the same container as the header row, right-aligned
+   under the search field; on small screens it spans the
+   container). It reuses the panel card's glass language. */
+.hdr__searchdrop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  padding-top: 10px;
+  animation: panelin 0.4s var(--ease);
+}
+.hdr__panel-card.hdr__searchdrop-card {
+  max-width: 560px;
+  margin: 0 0 0 auto;
+}
+.hdr__searchdrop-card .hdr__search-results {
+  border-top: 0;
+}
+/* Live results in the dropdown (Ahsan, 2026-11-26: results
    inside the search box, not only on the results page): rows in
-   the panel's own glass language, capped + scrollable, with a
-   "see all" foot that goes to the full /shop?q= page. */
+   the panel card's own glass language, capped + scrollable,
+   with a "see all" foot that goes to the full /shop?q= page. */
 .hdr__search-results {
   border-top: 1px solid var(--sf-line);
   padding: 10px 14px 12px;
@@ -3470,16 +3549,72 @@ a.tick__fact:hover {
   overflow-y: auto;
 }
 .hdr__search-row {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 7px 10px;
+  gap: 6px;
+  padding: 6px 8px;
   border-radius: 14px;
   transition: background-color 0.25s ease;
 }
 .hdr__search-row:hover {
   background: color-mix(in srgb, var(--sf-text) 5%, transparent);
+}
+.hdr__search-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.hdr__search-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.hdr__search-prices {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.hdr__search-was {
+  font-size: 12.5px;
+  white-space: nowrap;
+  color: var(--sf-muted-2);
+  text-decoration: line-through;
+}
+.hdr__search-off {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-deal);
+}
+.hdr__search-add {
+  flex: none;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sf-primary);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.hdr__search-add:hover {
+  background: var(--sf-primary-dark);
+}
+.hdr__search-picks-head {
+  margin-top: 8px;
+  padding: 10px 10px 4px;
+  border-top: 1px solid var(--sf-line);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted-2);
 }
 .hdr__search-thumb {
   width: 46px;
@@ -4460,6 +4595,11 @@ body {
   }
   .hdr__actions {
     flex: 1 1 auto;
+    /* The group grows to fill the row, but its contents pack to
+       the RIGHT, so the cart lands on the container's right edge
+       (before this the contents packed left inside the grown
+       group and the cart floated mid-bar). */
+    justify-content: flex-end;
   }
   .hdr__search {
     flex: 0 1 560px;
@@ -4478,14 +4618,6 @@ body {
     height: 18px;
     color: var(--sf-primary);
     flex: none;
-  }
-  .hdr__search-label {
-    display: block;
-    flex: 1;
-    min-width: 0;
-    text-align: left;
-    font-size: 14px;
-    color: var(--sf-muted);
   }
 }
 
@@ -5783,6 +5915,64 @@ body {
   color: var(--sf-primary-dark);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* Filter bar polish (Ahsan, 2026-12-07: "ye bohat ugly sa
+   hai") — same fields, same behaviour, cleaned presentation:
+   the panel slims down, every control shares one 46px height,
+   and the fields sit in page-tinted wells so they read as
+   fields against the white card (before, field and panel wore
+   the same card colour and the controls all but vanished into
+   the slab). Labels tighten to a 6px seat above their field. */
+.mk-filters {
+  padding: 14px;
+  border-radius: 18px;
+}
+@media (min-width: 1024px) {
+  .mk-filters {
+    padding: 16px 18px;
+  }
+}
+.mk-filters .flabel {
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.mk-filters .input,
+.mk-filters .csel__trigger {
+  height: 46px;
+  background: var(--sf-bg);
+}
+.mk-filters .uibtn {
+  height: 46px;
+  min-height: 46px;
+}
+.mk-filters__actions {
+  height: 46px;
+}
+@media (max-width: 767px) {
+  .mk-filters__actions {
+    height: auto;
+  }
+  .mk-filters__actions .uibtn {
+    flex: 1;
+  }
+}
+/* The search field carries its icon inside the well, like the
+   header's search — the primary field reads first. */
+.mk-fsearch {
+  position: relative;
+}
+.mk-fsearch__icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: var(--sf-muted-2);
+  pointer-events: none;
+}
+.mk-filters .mk-fsearch__input {
+  padding-left: 40px;
 }
 
 /* ── Chip rows (categories / subcategories) ──────────────────── */
