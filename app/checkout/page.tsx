@@ -568,7 +568,12 @@ export default function CheckoutPage() {
         // account-only now), so nothing needs stashing.
         try {
           const intent = await apiCall<{ clientSecret: string }>(
-            "POST", `/api/storefront/orders/${order._id}/stripe-intent`, {}, user?.token,
+            "POST", `/api/storefront/orders/${order._id}/stripe-intent`,
+            // Ownership proof for the payment session: a signed-in
+            // token decides on its own; a guest proves the order is
+            // theirs with its number + the checkout email (the
+            // backend refuses anyone else).
+            { orderNumber: order.orderNumber, email }, user?.token,
           );
           setPlaced(order);
           setPayStep({ order, clientSecret: intent.clientSecret });
@@ -585,7 +590,11 @@ export default function CheckoutPage() {
         // (/paypal/return) — never by the redirect itself.
         try {
           const session = await apiCall<{ url: string }>(
-            "POST", `/api/storefront/orders/${order._id}/paypal-session`, {}, user?.token,
+            "POST", `/api/storefront/orders/${order._id}/paypal-session`,
+            // Same ownership proof as the card session beside it:
+            // token when signed in, order number + checkout email
+            // for a guest.
+            { orderNumber: order.orderNumber, email }, user?.token,
           );
           window.location.href = session.url;
           return;
