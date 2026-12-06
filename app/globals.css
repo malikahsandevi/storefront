@@ -110,7 +110,12 @@
   --sf-primary-dark: color-mix(in srgb, var(--sf-primary) 74%, #000);
   --sf-secondary: #334155;
   --sf-muted: color-mix(in srgb, var(--sf-text) 72%, var(--sf-bg));
-  --sf-muted-2: color-mix(in srgb, var(--sf-text) 50%, var(--sf-bg));
+  /* 65% (was 50%): at 50% the faintest text tier fell to ~3.1:1 on
+     some palette/background pairs — below WCAG AA for small text
+     (Phase C axe scan, PC5-04). 65% keeps the tier visibly softer
+     than --sf-muted while holding ≥4.78:1 across all 7 palettes in
+     both modes. */
+  --sf-muted-2: color-mix(in srgb, var(--sf-text) 65%, var(--sf-bg));
   --sf-glow: color-mix(in srgb, var(--sf-primary) 42%, transparent);
 
   /* Derived roles the reference design needs beyond the token set:

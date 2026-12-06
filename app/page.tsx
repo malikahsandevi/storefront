@@ -24,6 +24,7 @@ import {
   fetchProducts,
   fetchStoreConfig,
   formatMoney,
+  SITE_URL,
   storeDisplayName,
   whatsAppUrl,
 } from "@/lib/api";
@@ -143,8 +144,38 @@ export default async function HomePage() {
   const catalogEmpty =
     featured.products.length === 0 && arrivalProducts.length === 0 && tiles.length === 0;
 
+  // Structured data for the store itself (Phase C, PC5-08): the
+  // product pages already carry Product JSON-LD; the home page now
+  // identifies the Organization and the WebSite (with its search
+  // entry point) in the same style. Everything is config-derived —
+  // the store's real name and URLs, never placeholders.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name,
+        url: SITE_URL,
+        ...(config.logo ? { logo: config.logo } : {}),
+        ...(config.contactEmail ? { email: config.contactEmail } : {}),
+        ...(config.phone ? { telephone: config.phone } : {}),
+      },
+      {
+        "@type": "WebSite",
+        name,
+        url: SITE_URL,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${SITE_URL}/shop?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* ── Hero ─────────────────────────────────────────────── */}
       <div className="wrap">
         <section className="mk-hero" aria-label={`Welcome to ${name}`}>

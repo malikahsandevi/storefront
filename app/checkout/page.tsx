@@ -525,7 +525,20 @@ export default function CheckoutPage() {
     setPlacing(true);
     setError("");
     try {
+      // Idempotency (Phase C, PC1-04): one key per checkout attempt,
+      // kept in sessionStorage so a double-click, a retried submit or
+      // a refresh mid-submit all carry the SAME key and the backend
+      // answers with the order already placed instead of placing a
+      // second one. The key is dropped once the order lands, so the
+      // next checkout mints a fresh one.
+      const IDEM_KEY = "sf-checkout-idem";
+      let idempotencyKey = sessionStorage.getItem(IDEM_KEY);
+      if (!idempotencyKey) {
+        idempotencyKey = crypto.randomUUID();
+        sessionStorage.setItem(IDEM_KEY, idempotencyKey);
+      }
       const order = await apiCall<PlacedOrder>("POST", "/api/storefront/orders", {
+        idempotencyKey,
         // The contact block ALWAYS goes with the order, signed in or
         // not: the backend trusts a valid session token and ignores
         // the block, but if it no longer accepts the browser's saved
@@ -540,6 +553,10 @@ export default function CheckoutPage() {
         shippingMethodId: methodId || undefined,
         deliveryOptionId: optionId || undefined,
       }, user?.token);
+      // The order exists from here on — the next checkout (even in
+      // this same tab, e.g. after the PayPal round-trip) must mint a
+      // fresh key, never replay this order.
+      sessionStorage.removeItem(IDEM_KEY);
       if (stripeOnline && !config?.stripePublishableKey) {
         // Gateway on but no publishable key served — the element
         // cannot mount, so skip straight to the honest line.
