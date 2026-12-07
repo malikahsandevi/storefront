@@ -14,6 +14,7 @@ import {
 } from "@/lib/api";
 import { useShop, type ProductLike } from "@/lib/store";
 import AccountAvatar from "@/components/AccountAvatar";
+import PasswordInput from "@/components/PasswordInput";
 import ImageCropper from "@/components/ImageCropper";
 import RatingStars from "@/components/RatingStars";
 import {
@@ -1139,12 +1140,10 @@ export default function AccountPage() {
                       <label htmlFor="ac-pw-current" className={labelCls}>
                         Current Password
                       </label>
-                      <input
+                      <PasswordInput
                         id="ac-pw-current"
-                        type="password"
                         value={currentPassword}
                         onChange={(e) => setCurrentPassword(e.target.value)}
-                        className="input"
                         autoComplete="current-password"
                         placeholder="Enter current password"
                       />
@@ -1153,12 +1152,10 @@ export default function AccountPage() {
                       <label htmlFor="ac-pw-new" className={labelCls}>
                         New Password
                       </label>
-                      <input
+                      <PasswordInput
                         id="ac-pw-new"
-                        type="password"
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
-                        className="input"
                         autoComplete="new-password"
                         placeholder="Enter new password"
                       />
@@ -1167,12 +1164,10 @@ export default function AccountPage() {
                       <label htmlFor="ac-pw-confirm" className={labelCls}>
                         Confirm New Password
                       </label>
-                      <input
+                      <PasswordInput
                         id="ac-pw-confirm"
-                        type="password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="input"
                         autoComplete="new-password"
                         placeholder="Confirm new password"
                       />

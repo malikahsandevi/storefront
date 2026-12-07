@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { apiCall } from "@/lib/api";
 import { useShop } from "@/lib/store";
+import PasswordInput from "@/components/PasswordInput";
 
 /** Reset password: the emailed link lands here with ?token=… — the
  *  token is the credential (single-use, 1-hour expiry, enforced by
@@ -74,11 +75,11 @@ function ResetForm() {
     >
       <div>
         <label htmlFor="rp-password" className="flabel">New password *</label>
-        <input id="rp-password" required type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="input" autoComplete="new-password" />
+        <PasswordInput id="rp-password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
       </div>
       <div>
         <label htmlFor="rp-confirm" className="flabel">Confirm new password *</label>
-        <input id="rp-confirm" required type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="input" autoComplete="new-password" />
+        <PasswordInput id="rp-confirm" required value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
       </div>
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
       <button type="submit" disabled={busy} className="btn btn--primary btn--block disabled:opacity-60">

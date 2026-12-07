@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useShop, type AuthMode } from "@/lib/store";
 import { IconClose } from "./icons";
+import PasswordInput from "./PasswordInput";
 
 /**
  * Sign in / Create account as ONE popup — the industry-standard
@@ -183,13 +184,11 @@ export default function AuthModal() {
             </div>
             <div>
               <label htmlFor="am-password" className="flabel">Password *</label>
-              <input
+              <PasswordInput
                 id="am-password"
                 required
-                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="input"
                 autoComplete="current-password"
               />
               <p className="mt-2 text-right text-sm">
@@ -247,14 +246,12 @@ export default function AuthModal() {
             </div>
             <div>
               <label htmlFor="am-rg-password" className="flabel">Password *</label>
-              <input
+              <PasswordInput
                 id="am-rg-password"
                 required
-                type="password"
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="input"
                 autoComplete="new-password"
               />
               <p className="mt-1.5 text-xs text-muted-2">At least 6 characters.</p>

@@ -194,6 +194,17 @@ export function IconEye({ className }: P) {
   );
 }
 
+export function IconEyeOff({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4 4l16 16" />
+      <path d="M10.6 6.1A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17.4 17.4 0 0 1-3.4 4" />
+      <path d="M6.2 8.1A16.7 16.7 0 0 0 2.5 12S6 18.5 12 18.5c1.4 0 2.7-.4 3.9-1" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+    </svg>
+  );
+}
+
 export function IconClose({ className }: P) {
   return (
     <svg {...base} className={className}>
