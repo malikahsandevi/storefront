@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { IconClose } from "@/components/icons";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 const OUTPUT_MAX = 512;
 
@@ -71,21 +72,21 @@ export default function ImageCropper({
     return () => window.removeEventListener("resize", measure);
   }, [imageSrc]);
 
-  // Escape cancels; the page behind locks its scroll while cropping
-  // (the same contract as the page's other modals).
+  // Escape cancels.
   useEffect(() => {
     if (!imageSrc) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [imageSrc, onClose]);
+
+  // Scroll lock (shared popup rule) — the counted lock replaces
+  // the cropper's old per-component overflow save/restore, so
+  // closing the cropper stacked over the Edit Profile popup leaves
+  // that popup's lock in place.
+  useScrollLock(Boolean(imageSrc));
 
   if (!imageSrc) return null;
 

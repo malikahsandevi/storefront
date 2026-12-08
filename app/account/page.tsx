@@ -13,6 +13,7 @@ import {
   type MyReview,
 } from "@/lib/api";
 import { useShop, type ProductLike } from "@/lib/store";
+import { useScrollLock } from "@/lib/useScrollLock";
 import AccountAvatar from "@/components/AccountAvatar";
 import PasswordInput from "@/components/PasswordInput";
 import ImageCropper from "@/components/ImageCropper";
@@ -192,6 +193,12 @@ export default function AccountPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [editOpen]);
+
+  // Scroll lock (shared popup rule): the page behind never scrolls
+  // while the Edit Profile popup is open — this popup previously
+  // had no lock at all. The counted lock also covers the photo
+  // cropper stacked above it.
+  useScrollLock(editOpen);
 
   if (!ready) {
     return <p className="wrap py-16 text-center text-muted">Loading…</p>;

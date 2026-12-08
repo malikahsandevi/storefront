@@ -13,6 +13,7 @@ import {
 } from "react";
 import { apiCall, formatMoney, type ShippingOptionSet, type StoreConfig } from "@/lib/api";
 import { useShop } from "@/lib/store";
+import { useScrollLock } from "@/lib/useScrollLock";
 import { IconArrow, IconBox, IconCheck, IconClose } from "./icons";
 import Offers, { stashAppliedCoupon } from "./Offers";
 import Button from "./ui/Button";
@@ -68,13 +69,13 @@ export default function CartDrawer() {
       if (e.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open, setOpen]);
+
+  // Scroll lock (shared popup rule) — the counted lock replaces
+  // the drawer's old per-component overflow save/restore, which
+  // could unlock the page while the sign-in modal was still open.
+  useScrollLock(open);
 
   const freeShip = useMemo(() => {
     if (!shipping?.configured) return null;

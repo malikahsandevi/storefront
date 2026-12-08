@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useShop, type AuthMode } from "@/lib/store";
+import { useScrollLock } from "@/lib/useScrollLock";
 import { IconClose } from "./icons";
 import PasswordInput from "./PasswordInput";
 
@@ -50,21 +51,20 @@ export default function AuthModal() {
     if (authOpen) firstFieldRef.current?.focus();
   }, [authOpen, authMode]);
 
-  // Escape closes and the page behind locks its scroll — the
-  // same behaviour as the cart drawer.
+  // Escape closes.
   useEffect(() => {
     if (!authOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeAuth();
     };
     document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [authOpen, closeAuth]);
+
+  // Scroll lock (shared popup rule) — the counted lock replaces
+  // this modal's old per-component overflow save/restore, which
+  // could unlock the page while the cart drawer was still open.
+  useScrollLock(authOpen);
 
   // If a session lands while the popup is open — the visitor
   // clicked Login during the validation window and the stored
