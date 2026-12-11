@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { apiCall } from "@/lib/api";
 
 /**
- * The newsletter band (Phase B home). The platform has no
- * newsletter endpoint yet, so joining works through the store's
- * own channels: submitting opens the visitor's email app with a
- * pre-addressed signup message to the store (or a WhatsApp chat
- * when the store has no email). Nothing is collected or stored
- * by this page, and the band hides entirely when the store has
- * no contact channel configured — no fake signup form.
+ * The newsletter band (Phase B home). Joining stores the address
+ * through the platform's newsletter endpoint; if that call fails,
+ * it falls back to the store's own channels (email app / WhatsApp)
+ * so a signup is never silently lost.
  */
 export default function NewsletterBand({
   storeName,
@@ -23,12 +21,20 @@ export default function NewsletterBand({
   const [email, setEmail] = useState("");
   const [note, setNote] = useState<string | null>(null);
 
-  if (!contactEmail && !whatsappUrl) return null;
-
-  const join = (e: React.FormEvent) => {
+  const join = async (e: React.FormEvent) => {
     e.preventDefault();
     const address = email.trim();
     if (!address) return;
+    // Real signup first: the address is stored by the platform.
+    // The email-app / WhatsApp path stays as a fallback only.
+    try {
+      await apiCall("POST", "/api/storefront/newsletter", { email: address });
+      setNote("You are on the list — welcome aboard.");
+      setEmail("");
+      return;
+    } catch {
+      // fall through to the contact-channel fallback
+    }
     if (contactEmail) {
       const subject = encodeURIComponent(`Newsletter signup — ${storeName}`);
       const body = encodeURIComponent(
