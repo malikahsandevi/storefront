@@ -66,7 +66,7 @@ export default function AccountWishlistPage() {
             {wishlist.map((entry) => (
               <article
                 key={entry.productId}
-                className="overflow-hidden rounded-2xl border border-line"
+                className="overflow-hidden acct-inner"
               >
                 <Link
                   href={`/product/${entry.slug}`}

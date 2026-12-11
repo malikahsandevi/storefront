@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Loader from "@/components/Loader";
 import { apiCall, type CatalogProduct } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import Button from "./ui/Button";
@@ -38,7 +39,7 @@ export default function ReviewForm({ product }: { product: CatalogProduct }) {
   if (!ready) {
     return (
       <div className="uicard mk-formcard">
-        <p className="text-sm text-muted">Loading…</p>
+        <Loader label="Loading reviews" />
       </div>
     );
   }

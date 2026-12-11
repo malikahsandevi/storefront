@@ -30,6 +30,8 @@ import {
   type StoreOffer,
 } from "@/lib/api";
 import { useShop } from "@/lib/store";
+import Loader from "@/components/Loader";
+import { IconArrow } from "@/components/icons";
 import { AvatarCircle } from "./ui";
 import {
   IconBox,
@@ -150,7 +152,7 @@ export default function AccountShell({ children }: { children: ReactNode }) {
   }, [user, expireSession, refreshStats]);
 
   if (!ready) {
-    return <p className="wrap py-16 text-center text-muted">Loading…</p>;
+    return <div className="wrap py-16"><Loader label="Loading your account" /></div>;
   }
   if (!user) {
     return <p className="wrap py-16 text-center text-muted">Opening sign in…</p>;
@@ -176,6 +178,29 @@ export default function AccountShell({ children }: { children: ReactNode }) {
       value={{ profile, stats, config, currency, offers, setProfile, refreshStats }}
     >
       <div className="wrap mk-scope py-8 md:py-12">
+        {pathname === "/account" && (
+          <div className="acct-hero mb-6">
+            <div className="relative z-10 max-w-xl">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-white/80">
+                — Your Account
+              </p>
+              <h1 className="mt-3 font-display text-[34px] font-bold leading-tight md:text-[40px]">
+                Manage Your Profile
+                <span className="block">&amp; Enjoy a Better Shopping Experience</span>
+              </h1>
+              <p className="mt-3 text-[15px] text-white/85">
+                Track orders, manage addresses, and more — all in one place at{" "}
+                {config?.storeName || "our store"}.
+              </p>
+              <Link
+                href="/shop"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[var(--sf-primary-dark)]"
+              >
+                Start Shopping <IconArrow className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        )}
         <div className="acct-layout">
           <aside className="acct-sidebar">
             <div className="acct-card">

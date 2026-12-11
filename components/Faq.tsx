@@ -9,7 +9,7 @@ import { useId, useState } from "react";
  *  the full text is in the server-rendered HTML for crawlers
  *  and no-JS readers, exactly as it is for clickers. */
 export default function Faq({ items }: { items: { q: string; a: string }[] }) {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1); // Ahsan rule: FAQs start fully closed, one open at a time
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <div className="faq" data-reveal>

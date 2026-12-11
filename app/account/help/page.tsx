@@ -101,7 +101,7 @@ export default function HelpPage() {
             {contactCards.map((card) => {
               const Icon = card.icon;
               return (
-                <div key={card.title} className="rounded-2xl border border-line p-5">
+                <div key={card.title} className="acct-inner p-5">
                   <span className="acct-icon-badge">
                     <Icon />
                   </span>
@@ -142,7 +142,7 @@ export default function HelpPage() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3.5 text-[14.5px] font-medium text-cream transition hover:border-[var(--sf-primary)]"
+                className="flex items-center gap-3 acct-inner px-4 py-3.5 text-[14.5px] font-medium text-cream transition hover:border-[var(--sf-primary)]"
               >
                 <span className="flex-1">{link.label}</span>
                 <IconArrow className="h-4 w-4 text-muted" />
@@ -170,7 +170,7 @@ export default function HelpPage() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3.5 text-[14.5px] font-medium text-cream transition hover:border-[var(--sf-primary)]"
+                  className="flex items-center gap-3 acct-inner px-4 py-3.5 text-[14.5px] font-medium text-cream transition hover:border-[var(--sf-primary)]"
                 >
                   <Icon className="h-5 w-5 flex-none text-[var(--sf-primary)]" />
                   <span className="flex-1">{link.label}</span>

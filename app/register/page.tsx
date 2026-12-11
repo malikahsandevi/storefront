@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Loader from "@/components/Loader";
 import { useEffect } from "react";
 import { useShop } from "@/lib/store";
 
@@ -22,5 +23,5 @@ export default function RegisterPage() {
     router.replace("/");
   }, [ready, user, openAuth, router]);
 
-  return <p className="wrap py-16 text-center text-muted">Loading…</p>;
+  return <div className="wrap py-16"><Loader label="Loading" /></div>;
 }

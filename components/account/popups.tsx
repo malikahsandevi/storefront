@@ -7,6 +7,7 @@
 // backend endpoints the old account page used.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Loader from "@/components/Loader";
 import { useRouter } from "next/navigation";
 import {
   apiCall,
@@ -790,7 +791,7 @@ export function TwoFactorModal({
             each works once if you lose your phone. They will not be shown
             again.
           </p>
-          <ul className="grid grid-cols-2 gap-1 rounded-lg border border-line p-4 font-mono text-sm text-muted sm:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-1 acct-inner p-4 font-mono text-sm text-muted sm:grid-cols-3">
             {recoveryCodes.map((recovery) => (
               <li key={recovery}>{recovery}</li>
             ))}
@@ -871,7 +872,7 @@ export function SessionsModal({
       onClose={onClose}
     >
       <div className="mt-6 space-y-4">
-        {sessions === null && <p className="text-sm text-muted">Loading your sessions…</p>}
+        {sessions === null && <Loader label="Loading your sessions" />}
         {sessions !== null && sessions.length === 0 && (
           <p className="text-sm text-muted">
             No login sessions recorded yet. New sign-ins will appear here.

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Loader from "@/components/Loader";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { apiCall, ApiError, formatMoney, type MyOrder, type MyReturn, type OrderReturnsInfo } from "@/lib/api";
@@ -54,7 +55,7 @@ export default function MyOrderDetailPage() {
       });
   }, [user, params, expireSession]);
 
-  if (!ready) return <p className="py-16 text-center text-muted">Loading…</p>;
+  if (!ready) return <Loader label="Loading" />;
   if (!user) return <p className="py-16 text-center text-muted">Opening sign in…</p>;
   if (error) {
     return (
@@ -67,7 +68,7 @@ export default function MyOrderDetailPage() {
       </div>
     );
   }
-  if (!order) return <p className="py-16 text-center text-muted">Loading order…</p>;
+  if (!order) return <Loader label="Loading order" />;
 
   return (
     <div className="mk-scope">

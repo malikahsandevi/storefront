@@ -6,6 +6,7 @@
 // expMonth, expYear, holderName} and nothing else, ever.
 
 import { useEffect, useState } from "react";
+import Loader from "@/components/Loader";
 import { apiCall, ApiError } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import {
@@ -208,7 +209,7 @@ export default function PaymentMethodsPage() {
         {message && (
           <p className="mt-5 text-sm text-success" role="status">{message}</p>
         )}
-        {cards === null && <p className="mt-6 text-muted">Loading your cards…</p>}
+        {cards === null && <Loader label="Loading your cards" />}
         {cards !== null && cards.length === 0 && (
           <EmptyState
             title="No saved cards yet."
@@ -218,32 +219,41 @@ export default function PaymentMethodsPage() {
         {cards !== null && cards.length > 0 && (
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
             {cards.map((card) => (
-              <article key={card._id} className="rounded-2xl border border-line p-5">
-                <div className="flex items-center gap-4">
-                  <span
-                    className="flex h-[52px] w-[84px] flex-none flex-col justify-between rounded-xl p-2.5 text-white"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, var(--sf-primary-dark), var(--sf-primary) 65%, #0d9488 140%)",
-                    }}
-                    aria-hidden
-                  >
-                    <span className="text-[10px] font-semibold uppercase tracking-wider">
-                      {card.brand}
+              <article key={card._id}>
+                <div className="acct-creditcard">
+                  <div className="relative z-10 flex items-start justify-between">
+                    <span className="acct-creditcard__chip" aria-hidden />
+                    <span className="text-right">
+                      <span className="block font-display text-[17px] font-bold uppercase tracking-widest">
+                        {card.brand}
+                      </span>
+                      {card.isDefault && (
+                        <span className="mt-1 inline-block rounded-full bg-white/25 px-2.5 py-0.5 text-[11px] font-semibold">
+                          ★ Default
+                        </span>
+                      )}
                     </span>
-                    <span className="font-mono text-[12px] tracking-wider">
-                      •••• {card.last4}
+                  </div>
+                  <p className="acct-creditcard__number relative z-10">
+                    ••••&ensp;••••&ensp;••••&ensp;{card.last4}
+                  </p>
+                  <div className="relative z-10 flex items-end justify-between gap-4">
+                    <span className="min-w-0">
+                      <span className="block text-[10px] uppercase tracking-[0.18em] text-white/70">
+                        Card holder
+                      </span>
+                      <span className="block truncate text-[14.5px] font-semibold uppercase tracking-wide">
+                        {card.holderName || "—"}
+                      </span>
                     </span>
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-display font-semibold text-cream">
-                      {card.brand} •••• {card.last4}
-                    </p>
-                    <p className="mt-0.5 text-sm text-muted">
-                      {card.holderName ? `${card.holderName} · ` : ""}
-                      Expires {String(card.expMonth).padStart(2, "0")}/{card.expYear}
-                    </p>
-                    {card.isDefault && <span className="acct-tier mt-2">Default</span>}
+                    <span className="text-right">
+                      <span className="block text-[10px] uppercase tracking-[0.18em] text-white/70">
+                        Expires
+                      </span>
+                      <span className="block font-mono text-[14.5px] font-semibold">
+                        {String(card.expMonth).padStart(2, "0")}/{String(card.expYear).slice(-2)}
+                      </span>
+                    </span>
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2.5">

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Loader from "@/components/Loader";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { apiCall } from "@/lib/api";
@@ -97,7 +98,7 @@ export default function PaypalReturnPage() {
         <span className="kicker__bar" aria-hidden />
       </p>
       <h1 className="h1-page mt-4">PayPal Payment</h1>
-      <Suspense fallback={<p className="mt-7 text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<Loader label="Loading" />}>
         <PaypalReturn />
       </Suspense>
     </div>

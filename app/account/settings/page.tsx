@@ -7,6 +7,7 @@
 // every control wired to the real backend.
 
 import Link from "next/link";
+import Loader from "@/components/Loader";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiCall, ApiError } from "@/lib/api";
@@ -141,7 +142,7 @@ export default function AccountSettingsPage() {
   }, [user, expireSession]);
 
   if (!profile) {
-    return <p className="py-10 text-muted">Loading your settings…</p>;
+    return <Loader label="Loading your settings" />;
   }
 
   const fullName = `${profile.firstName} ${profile.lastName}`.trim() || profile.email;
@@ -280,7 +281,7 @@ export default function AccountSettingsPage() {
             }
           />
           {defaultAddress ? (
-            <div className="mt-5 flex items-start gap-4 rounded-2xl border border-line p-4">
+            <div className="mt-5 flex items-start gap-4 acct-inner p-4">
               <span className="acct-icon-badge acct-icon-badge--teal">
                 <IconHome />
               </span>
@@ -320,7 +321,7 @@ export default function AccountSettingsPage() {
               </PillButton>
             }
           />
-          <div className="mt-5 flex flex-wrap items-center gap-4 rounded-2xl border border-line p-4">
+          <div className="mt-5 flex flex-wrap items-center gap-4 acct-inner p-4">
             <span className="acct-icon-badge acct-icon-badge--teal">
               <IconShield />
             </span>

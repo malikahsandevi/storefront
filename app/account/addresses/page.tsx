@@ -6,6 +6,7 @@
 // account page used.
 
 import { useState } from "react";
+import Loader from "@/components/Loader";
 import {
   apiCall,
   ApiError,
@@ -43,7 +44,7 @@ export default function AddressesPage() {
   const [message, setMessage] = useState("");
 
   if (!profile) {
-    return <p className="py-10 text-muted">Loading your addresses…</p>;
+    return <Loader label="Loading your addresses" />;
   }
 
   const saveList = async (addresses: CustomerAddress[], doneMessage: string) => {
@@ -152,7 +153,7 @@ export default function AddressesPage() {
             {profile.addresses.map((address, i) => (
               <article
                 key={`${address.street}-${i}`}
-                className="rounded-2xl border border-line p-5"
+                className="acct-inner relative p-5"
               >
                 <div className="flex items-start gap-4">
                   <span className="acct-icon-badge acct-icon-badge--teal">
@@ -166,7 +167,9 @@ export default function AddressesPage() {
                         .join(", ")}
                       {address.country ? `, ${address.country}` : ""}
                     </p>
-                    {address.isDefault && <span className="acct-tier mt-2.5">Default</span>}
+                    {address.isDefault && (
+                      <span className="acct-tier absolute right-4 top-4">★ Default</span>
+                    )}
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2.5">

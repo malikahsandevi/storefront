@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Loader from "@/components/Loader";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { apiCall } from "@/lib/api";
@@ -97,7 +98,7 @@ export default function ResetPasswordPage() {
         <h1 className="mk-phead__title">Reset Password</h1>
         <p className="mk-phead__lead">Choose a new password for your account.</p>
       </div>
-      <Suspense fallback={<p className="mt-7 text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<Loader label="Loading" />}>
         <ResetForm />
       </Suspense>
     </div>

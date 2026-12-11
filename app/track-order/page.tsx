@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Loader from "@/components/Loader";
 import { ApiError, apiCall, formatMoney, type GuestTrackedOrder, type TrackedOrder } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import PayNowButton from "@/components/PayNowButton";
@@ -164,7 +165,7 @@ export default function TrackOrderPage() {
 
       {!ready ? (
         <div className="panel panel--pad mt-9">
-          <p className="text-sm text-muted">Loading…</p>
+          <Loader label="Loading" />
         </div>
       ) : !user ? (
         <>

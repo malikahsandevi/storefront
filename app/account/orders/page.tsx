@@ -4,6 +4,7 @@
 // shell, as a table with status pills. Data: GET /me/orders.
 
 import Link from "next/link";
+import Loader from "@/components/Loader";
 import { useEffect, useState } from "react";
 import { apiCall, ApiError, formatMoney, type MyOrder } from "@/lib/api";
 import { useShop } from "@/lib/store";
@@ -60,7 +61,7 @@ export default function MyOrdersPage() {
           <p className="mt-5 text-sm text-danger" role="alert">{error}</p>
         )}
         {orders === null && !error && (
-          <p className="mt-6 text-muted">Loading your orders…</p>
+          <Loader label="Loading your orders" />
         )}
         {orders !== null && orders.length === 0 && (
           <EmptyState

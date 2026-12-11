@@ -6,6 +6,7 @@
 // My Reviews — reference layout, site theme, real data only.
 
 import Link from "next/link";
+import Loader from "@/components/Loader";
 import { useEffect, useState } from "react";
 import {
   apiCall,
@@ -86,7 +87,7 @@ export default function MyProfilePage() {
   }, [user, expireSession]);
 
   if (!profile) {
-    return <p className="py-10 text-muted">Loading your profile…</p>;
+    return <Loader label="Loading your profile" />;
   }
 
   const fullName = `${profile.firstName} ${profile.lastName}`.trim() || profile.email;
@@ -99,28 +100,6 @@ export default function MyProfilePage() {
 
   return (
     <div className="space-y-6">
-      {/* ── Hero band ─────────────────────────────────────── */}
-      <div className="acct-hero">
-        <div className="relative z-10 max-w-xl">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-white/80">
-            — Your Account
-          </p>
-          <h1 className="mt-3 font-display text-[34px] font-bold leading-tight md:text-[40px]">
-            Manage Your Profile
-            <span className="block">&amp; Enjoy a Better Shopping Experience</span>
-          </h1>
-          <p className="mt-3 text-[15px] text-white/85">
-            Track orders, manage addresses, and more — all in one place at {storeName}.
-          </p>
-          <Link
-            href="/shop"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[var(--sf-primary-dark)]"
-          >
-            Start Shopping <IconArrow className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
-
       {/* ── Profile Information ───────────────────────────── */}
       <AccountCard>
         <CardHead
@@ -208,7 +187,7 @@ export default function MyProfilePage() {
             </PillLink>
           }
         />
-        {recentOrders === null && <p className="mt-6 text-muted">Loading your orders…</p>}
+        {recentOrders === null && <Loader label="Loading your orders" />}
         {recentOrders !== null && recentOrders.length === 0 && (
           <EmptyState
             title="No orders yet."
@@ -307,7 +286,7 @@ export default function MyProfilePage() {
               </PillLink>
             }
           />
-          {cards === null && <p className="mt-6 text-muted">Loading…</p>}
+          {cards === null && <Loader label="Loading" />}
           {cards !== null && !defaultCard && (
             <EmptyState
               title="No saved cards yet."
@@ -319,18 +298,15 @@ export default function MyProfilePage() {
           {defaultCard && (
             <div className="mt-5 flex flex-wrap items-center gap-4">
               <span
-                className="flex h-[52px] w-[84px] flex-none flex-col justify-between rounded-xl p-2.5 text-white"
+                className="flex h-[52px] w-[84px] flex-none items-center justify-center rounded-xl p-2.5 text-white"
                 style={{
                   background:
                     "linear-gradient(135deg, var(--sf-primary-dark), var(--sf-primary) 65%, #0d9488 140%)",
                 }}
                 aria-hidden
               >
-                <span className="text-[10px] font-semibold uppercase tracking-wider">
+                <span className="font-display text-[15px] font-bold uppercase tracking-widest">
                   {defaultCard.brand}
-                </span>
-                <span className="font-mono text-[12px] tracking-wider">
-                  •••• {defaultCard.last4}
                 </span>
               </span>
               <div>
@@ -367,7 +343,7 @@ export default function MyProfilePage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3.5 text-[14.5px] font-medium text-cream transition hover:border-[var(--sf-primary)]"
+                className="flex items-center gap-3 acct-inner px-4 py-3.5 text-[14.5px] font-medium text-cream transition hover:border-[var(--sf-primary)]"
               >
                 <Icon className="h-5 w-5 flex-none text-[var(--sf-primary)]" />
                 <span className="flex-1">{item.label}</span>
@@ -385,7 +361,7 @@ export default function MyProfilePage() {
           title="My Reviews"
           subtitle="Reviews you have written"
         />
-        {myReviews === null && <p className="mt-6 text-muted">Loading your reviews…</p>}
+        {myReviews === null && <Loader label="Loading your reviews" />}
         {myReviews !== null && myReviews.length === 0 && (
           <p className="mt-5 text-[15px] text-muted">No reviews yet.</p>
         )}
@@ -394,7 +370,7 @@ export default function MyProfilePage() {
             {myReviews.map((review) => (
               <article
                 key={review._id}
-                className="flex gap-4 rounded-2xl border border-line p-4"
+                className="flex gap-4 acct-inner p-4"
               >
                 {review.product.image ? (
                   <Link

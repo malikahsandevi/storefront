@@ -7387,3 +7387,124 @@ body {
   .acct-nav::-webkit-scrollbar { display: none; }
   .acct-hero { padding: 26px 22px; }
 }
+
+/* Account inner cards: borders must read clearly on the panel in
+   both modes (the plain --sf-line was near-invisible in dark). */
+.acct-card {
+  border-color: color-mix(in srgb, var(--sf-text) 26%, var(--sf-bg));
+}
+.acct-inner {
+  border: 1.5px solid color-mix(in srgb, var(--sf-text) 30%, var(--sf-bg));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--sf-text) 4%, transparent);
+}
+.acct-inner:hover {
+  border-color: color-mix(in srgb, var(--sf-text) 42%, var(--sf-bg));
+}
+
+/* Saved card rendered like a real bank card: standard card
+   proportions (85.6 × 54 mm), chip, number, holder, expiry. */
+.acct-creditcard {
+  position: relative;
+  width: min(360px, 100%);
+  aspect-ratio: 1.586;
+  border-radius: 18px;
+  padding: 22px 24px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background:
+    radial-gradient(420px 220px at 110% -30%, rgb(255 255 255 / 0.28), transparent 60%),
+    linear-gradient(130deg, var(--sf-primary-dark), var(--sf-primary) 58%, #0d9488 135%);
+  box-shadow: 0 24px 44px -20px rgb(0 0 0 / 0.55);
+}
+.acct-creditcard::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  bottom: -90px;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  border: 34px solid rgb(255 255 255 / 0.10);
+}
+.acct-creditcard__chip {
+  width: 42px;
+  height: 31px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #f6d365, #d4a017 60%, #f9e08a);
+  box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.22);
+  position: relative;
+}
+.acct-creditcard__chip::before,
+.acct-creditcard__chip::after {
+  content: "";
+  position: absolute;
+  background: rgb(0 0 0 / 0.28);
+}
+.acct-creditcard__chip::before { left: 0; right: 0; top: 50%; height: 1.5px; }
+.acct-creditcard__chip::after { top: 0; bottom: 0; left: 50%; width: 1.5px; }
+.acct-creditcard__number {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(17px, 5.4vw, 21px);
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+/* Custom store loader (components/Loader.tsx). */
+.sf-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px 0;
+  color: var(--sf-muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+.sf-loader__ring {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  border: 3.5px solid color-mix(in srgb, var(--sf-primary) 22%, transparent);
+  border-top-color: var(--sf-primary);
+  border-right-color: #0d9488;
+  animation: sf-loader-spin 0.85s linear infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sf-loader__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sf-primary);
+  animation: sf-loader-pulse 0.85s ease-in-out infinite;
+}
+.sf-loader__label { display: inline-flex; align-items: baseline; gap: 3px; }
+.sf-loader__dots { display: inline-flex; gap: 3px; margin-left: 2px; }
+.sf-loader__dots i {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--sf-primary);
+  animation: sf-loader-bounce 1.05s ease-in-out infinite;
+}
+.sf-loader__dots i:nth-child(2) { animation-delay: 0.15s; background: #0d9488; }
+.sf-loader__dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes sf-loader-spin { to { transform: rotate(360deg); } }
+@keyframes sf-loader-pulse {
+  0%, 100% { transform: scale(0.65); opacity: 0.55; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+@keyframes sf-loader-bounce {
+  0%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-loader__ring, .sf-loader__dot, .sf-loader__dots i { animation: none; }
+}

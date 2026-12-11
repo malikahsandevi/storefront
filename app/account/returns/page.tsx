@@ -5,6 +5,7 @@
 // cancelled. Data: GET /me/returns, POST /me/returns/:id/cancel.
 
 import { useEffect, useState } from "react";
+import Loader from "@/components/Loader";
 import { apiCall, ApiError, formatMoney, type MyReturn } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { useAccount } from "@/components/account/AccountShell";
@@ -98,7 +99,7 @@ export default function ReturnsPage() {
         {message && (
           <p className="mt-5 text-sm text-success" role="status">{message}</p>
         )}
-        {returns === null && <p className="mt-6 text-muted">Loading your returns…</p>}
+        {returns === null && <Loader label="Loading your returns" />}
         {returns !== null && returns.length === 0 && (
           <EmptyState
             title="No returns yet."
@@ -110,7 +111,7 @@ export default function ReturnsPage() {
         {returns !== null && returns.length > 0 && (
           <div className="mt-6 space-y-4">
             {returns.map((ret) => (
-              <article key={ret._id} className="rounded-2xl border border-line p-5">
+              <article key={ret._id} className="acct-inner p-5">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <p className="font-display text-[17px] font-semibold text-cream">
                     Order {ret.orderNumber}
