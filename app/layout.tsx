@@ -138,7 +138,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-ground font-sans text-cream">
         <ShopProvider>
           <CartUIProvider>
-            <Header storeName={name} logo={config.logo} tagline={config.tagline} categories={categories} featured={featured} currency={config.currency} contactEmail={config.contactEmail} phone={config.phone} defaultMode={themeMode(config.appearance)} announcement={announcement} />
+            <Header storeName={name} logo={config.logo} tagline={config.tagline} categories={categories} featured={featured} currency={config.currency} exchangeRates={config.exchangeRates || []} contactEmail={config.contactEmail} phone={config.phone} defaultMode={themeMode(config.appearance)} announcement={announcement} />
             <main className="w-full flex-1">{children}</main>
             <Footer config={config} categories={categories} />
             <BottomNav />

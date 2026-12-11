@@ -4,6 +4,8 @@
 // place. All data is the store's REAL catalog: nothing is invented
 // client-side.
 
+import { convertForDisplay } from "./currency";
+
 export const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "https://ecommerce-backend-eta-one.vercel.app"
 ).replace(/\/+$/, "");
@@ -33,6 +35,8 @@ export interface StoreAppearance {
 
 export interface StoreConfig {
   storeName: string;
+  /** Owner-set display-currency rates (Settings → General). */
+  exchangeRates?: { code: string; rate: number }[];
   tagline: string;
   logo: string;
   favicon: string;
@@ -326,10 +330,18 @@ export function storeDisplayName(config: StoreConfig): string {
 }
 
 export function formatMoney(amount: number, currency = "PKR"): string {
+  // Display-currency conversion: when the shopper picked another
+  // currency, amounts in the store currency render converted.
+  // Server rendering has no selection, so it stays in the store
+  // currency and the client re-renders after mount.
+  const converted =
+    typeof window !== "undefined"
+      ? convertForDisplay(Number(amount) || 0, currency || "PKR")
+      : { amount: Number(amount) || 0, currency: currency || "PKR" };
   try {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: currency || "PKR",
+      currency: converted.currency,
       // Explicit fraction digits: the currency DEFAULT differs
       // between Node's ICU ("PKR 1,999.00") and Chromium's
       // ("PKR 1,999"), which broke hydration on server-rendered
@@ -337,9 +349,9 @@ export function formatMoney(amount: number, currency = "PKR"): string {
       // fractional amounts keep up to two digits.
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
-    }).format(Number(amount) || 0);
+    }).format(converted.amount);
   } catch {
-    return `PKR ${(Number(amount) || 0).toFixed(2)}`;
+    return `${converted.currency} ${converted.amount.toFixed(2)}`;
   }
 }
 

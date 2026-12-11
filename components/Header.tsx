@@ -6,6 +6,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { apiCall, discountPercent, formatMoney, type CatalogCategory, type CatalogProduct } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { useCartUI } from "./CartDrawer";
+import CurrencySwitcher from "./CurrencySwitcher";
 import { IconArrow, IconBag, IconCaretDown, IconChevron, IconHeart, IconMoon, IconSearch, IconSun, IconUser } from "./icons";
 
 /* Mega panel morph geometry — the admin AvatarViewer's FLIP
@@ -66,6 +67,7 @@ export default function Header({
   categories,
   featured,
   currency,
+  exchangeRates = [],
   defaultMode,
   announcement,
 }: {
@@ -77,6 +79,7 @@ export default function Header({
    *  the hover mega panel's featured card (server-fetched). */
   featured: Record<string, CatalogProduct>;
   currency: string;
+  exchangeRates?: { code: string; rate: number }[];
   contactEmail: string;
   phone: string;
   /** The admin-kept mode as the server resolved it — the theme
@@ -933,6 +936,7 @@ export default function Header({
                 Login
               </button>
             )}
+            <CurrencySwitcher baseCurrency={currency} exchangeRates={exchangeRates} />
             <button
               type="button"
               className="hdr__icon hdr__theme-toggle"

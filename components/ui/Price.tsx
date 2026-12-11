@@ -1,4 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { formatMoney } from "@/lib/api";
+import { subscribeCurrency } from "@/lib/currency";
 import Badge from "./Badge";
 
 /**
@@ -26,6 +30,12 @@ export default function Price({
   showBadge = false,
   className = "",
 }: PriceProps) {
+  // Re-render converted when the shopper switches display currency.
+  const [, setCurrencyVersion] = useState(0);
+  useEffect(
+    () => subscribeCurrency(() => setCurrencyVersion((v) => v + 1)),
+    [],
+  );
   const hasCompare = comparePrice != null && comparePrice > price;
   const pct = hasCompare ? Math.round((1 - price / comparePrice) * 100) : null;
   return (

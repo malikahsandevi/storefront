@@ -17,6 +17,7 @@ import {
   type ReactNode,
 } from "react";
 import { apiCall, ApiError, type CatalogProduct, type CustomerProfile, type StoreOffer } from "./api";
+import { subscribeCurrency } from "./currency";
 
 export type ProductLike = Pick<
   CatalogProduct,
@@ -57,6 +58,8 @@ export interface WishlistEntry {
 }
 
 interface ShopState {
+  /** Bumps on display-currency change to re-render prices. */
+  currencyVersion?: number;
   user: SessionUser | null;
   ready: boolean;
   cart: CartLine[];
@@ -159,6 +162,13 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [welcomeNotice, setWelcomeNotice] = useState<StoreOffer | null>(null);
   const [stockNotice, setStockNotice] = useState<string | null>(null);
+  // Bumped when the display currency changes so every price in
+  // the tree re-renders converted (formatMoney reads lib/currency).
+  const [currencyVersion, setCurrencyVersion] = useState(0);
+  useEffect(
+    () => subscribeCurrency(() => setCurrencyVersion((v) => v + 1)),
+    [],
+  );
   const dismissStockNotice = useCallback(() => setStockNotice(null), []);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
@@ -651,8 +661,10 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       isWishlisted,
       stockNotice,
       dismissStockNotice,
-    }),
-    [user, ready, cart, wishlist, login, verifyTwoFactor, register, welcomeNotice, dismissWelcomeNotice, authOpen, authMode, authNext, openAuth, closeAuth, switchAuthMode, logout, expireSession, addToCart, updateQty, removeLine, clearCart, toggleWishlist, isWishlisted, stockNotice, dismissStockNotice],
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      currencyVersion,
+    } as ShopState),
+    [user, ready, cart, wishlist, login, verifyTwoFactor, register, welcomeNotice, dismissWelcomeNotice, authOpen, authMode, authNext, openAuth, closeAuth, switchAuthMode, logout, expireSession, addToCart, updateQty, removeLine, clearCart, toggleWishlist, isWishlisted, stockNotice, dismissStockNotice, currencyVersion],
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
