@@ -6300,29 +6300,36 @@ body {
     padding: 34px 0 8px;
   }
 }
+/* At a Glance (redesigned 2026-12-12): a grid of detail tiles —
+   label over value, each in its own soft tile. Same information,
+   nothing dropped. */
 .mk-spec {
-  padding: 4px 20px;
+  padding: 18px;
+}
+.mk-spec dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
 }
 .mk-spec__row {
-  display: grid;
-  grid-template-columns: 128px 1fr;
-  gap: 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--mkt-line);
-}
-.mk-spec__row:last-child {
-  border-bottom: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--mkt-line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--sf-text) 3%, transparent);
 }
 .mk-spec dt {
-  padding-top: 2px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--sf-muted-2);
+  color: var(--sf-primary);
+  margin-bottom: 5px;
 }
 .mk-spec dd {
-  font-size: 14.5px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--sf-text);
 }
 .mk-spec dd a {
