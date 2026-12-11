@@ -2591,7 +2591,10 @@ a.tick__fact:hover {
   z-index: 3;
   display: flex;
   align-items: center;
-  pointer-events: none;
+  /* The whole arrow zone captures hover: a category hiding
+     under the fade must NOT open its mega panel (Ahsan
+     2026-12-12). Only the visible tab area hovers. */
+  pointer-events: auto;
 }
 .hdr__nav-fade--prev {
   left: 0;
@@ -2998,7 +3001,7 @@ a.tick__fact:hover {
   left: 0;
   right: 0;
   top: 100%;
-  padding: 10px 24px 0;
+  padding: 10px 16px 0;
   animation: panelin 0.4s var(--ease);
 }
 @keyframes panelin {
@@ -3007,7 +3010,8 @@ a.tick__fact:hover {
 }
 .hdr__panel-card {
   position: relative;
-  max-width: 1240px;
+  /* Never wider than the page width (1140). */
+  max-width: 1140px;
   margin: 0 auto;
   border-radius: 26px;
   background:
