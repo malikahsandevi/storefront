@@ -218,7 +218,7 @@ export default function Header({
   const [mega, setMega] = useState<string | null>(null);
   const topCategories = categories.filter((c) => !c.parent);
   const subsOf = (id: string) =>
-    categories.filter((c) => c.parent && String(c.parent._id) === String(id));
+    categories.filter((c) => (c.parent && String(c.parent._id) === String(id)) || (c.alsoParents || []).map(String).includes(String(id)));
   const megaCategory = mega
     ? topCategories.find((c) => String(c._id) === mega) || null
     : null;

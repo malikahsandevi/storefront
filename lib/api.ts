@@ -117,6 +117,7 @@ export interface CatalogCategory {
   description: string;
   image: string;
   parent: { _id: string; name: string; slug: string } | null;
+  alsoParents?: string[];
   productsCount: number;
 }
 
