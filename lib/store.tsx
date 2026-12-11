@@ -452,9 +452,16 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
+    // End the session server-side too (kills every token for this
+    // account); best-effort — local sign-out happens regardless.
+    if (user?.token) {
+      apiCall("POST", "/api/storefront/auth/logout", {}, user.token).catch(
+        () => {},
+      );
+    }
     sessionTokenRef.current = null;
     setUser(null);
-  }, []);
+  }, [user]);
 
   // Auth popup controls. openAuth always starts from a clean
   // destination: callers that bounce a visitor (the account
