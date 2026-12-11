@@ -54,11 +54,11 @@ export default function MyOrderDetailPage() {
       });
   }, [user, params, expireSession]);
 
-  if (!ready) return <p className="wrap py-16 text-center text-muted">Loading…</p>;
-  if (!user) return <p className="wrap py-16 text-center text-muted">Opening sign in…</p>;
+  if (!ready) return <p className="py-16 text-center text-muted">Loading…</p>;
+  if (!user) return <p className="py-16 text-center text-muted">Opening sign in…</p>;
   if (error) {
     return (
-      <div className="wrap mk-scope py-16 text-center">
+      <div className="mk-scope py-16 text-center">
         <h1 className="font-display text-2xl font-semibold text-cream">Order not found</h1>
         <p className="mt-2 text-muted">{error}</p>
         <Link href="/account/orders" className="btn btn--primary btn--sm mt-6">
@@ -67,10 +67,10 @@ export default function MyOrderDetailPage() {
       </div>
     );
   }
-  if (!order) return <p className="wrap py-16 text-center text-muted">Loading order…</p>;
+  if (!order) return <p className="py-16 text-center text-muted">Loading order…</p>;
 
   return (
-    <div className="wrap mk-scope max-w-3xl py-12 md:py-16">
+    <div className="mk-scope">
       <Link href="/account/orders" className="vlink">← My Orders</Link>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="h1-page">{order.orderNumber}</h1>

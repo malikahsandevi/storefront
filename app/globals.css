@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@source "../app";
+@source "../components";
+@source "../lib";
 
 /* ─────────────────────────────────────────────────────────────────
    The vault design system — a from-scratch port of the reference
@@ -7177,4 +7180,210 @@ body {
 .pw-field__toggle svg {
   width: 20px;
   height: 20px;
+}
+
+/* ── Customer account area (2026-12-11 redesign) ─────────────────
+   Reference layout (sidebar + cards + pill actions) in the SITE's
+   own theme tokens only — every colour below resolves through the
+   --sf-* palette variables, so admin palette/mode changes carry. */
+.acct-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.acct-sidebar {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.acct-card {
+  border: 1px solid var(--sf-line);
+  border-radius: 20px;
+  background: var(--panel-grad);
+  box-shadow: 0 18px 44px -28px rgb(0 0 0 / 0.45);
+  padding: 22px;
+}
+.acct-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 18px;
+}
+.acct-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--sf-text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+.acct-nav__item svg { width: 20px; height: 20px; flex: none; color: var(--sf-muted); }
+.acct-nav__item:hover { background: color-mix(in srgb, var(--sf-primary) 8%, transparent); }
+.acct-nav__item[data-active="true"] {
+  background: var(--grad-btn);
+  color: #fff;
+  box-shadow: 0 12px 26px -14px var(--sf-glow);
+}
+.acct-nav__item[data-active="true"] svg { color: #fff; }
+.acct-nav__item--danger { color: var(--color-danger); }
+.acct-nav__item--danger svg { color: var(--color-danger); }
+.acct-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sf-primary-dark);
+  background: var(--color-primary-soft);
+}
+.acct-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--sf-primary);
+  background: var(--color-primary-soft);
+}
+.acct-icon-badge svg { width: 22px; height: 22px; }
+.acct-icon-badge--teal { color: #0d9488; background: var(--color-accent-soft); }
+.acct-icon-badge--danger { color: var(--color-danger); background: var(--color-danger-soft); }
+.acct-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--sf-primary) 45%, var(--sf-line));
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sf-text);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.acct-pill-btn:hover { background: color-mix(in srgb, var(--sf-primary) 10%, transparent); }
+.acct-pill-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.acct-pill-btn--solid {
+  background: var(--grad-btn);
+  border-color: transparent;
+  color: #fff;
+}
+.acct-pill-btn--danger {
+  border-color: color-mix(in srgb, var(--color-danger) 55%, transparent);
+  color: var(--color-danger);
+}
+.acct-pill-btn--danger-solid {
+  background: var(--color-danger);
+  border-color: transparent;
+  color: #fff;
+}
+.acct-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 34px;
+  color: #fff;
+  background: linear-gradient(115deg, var(--sf-primary-dark), var(--sf-primary) 55%, #0d9488 130%);
+  box-shadow: 0 26px 54px -30px var(--sf-glow);
+}
+.acct-hero::after {
+  content: "";
+  position: absolute;
+  right: -90px;
+  top: -120px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.14);
+}
+.acct-table { width: 100%; border-collapse: collapse; }
+.acct-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sf-line);
+}
+.acct-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--sf-line);
+  font-size: 14.5px;
+  vertical-align: middle;
+}
+.acct-table tr:last-child td { border-bottom: 0; }
+.acct-toggle {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sf-text) 22%, transparent);
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+.acct-toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+  transition: transform 0.25s ease;
+}
+.acct-toggle[aria-pressed="true"] { background: var(--sf-primary); }
+.acct-toggle[aria-pressed="true"]::after { transform: translateX(22px); }
+.acct-toggle:disabled { opacity: 0.55; cursor: not-allowed; }
+.acct-danger-card {
+  border-color: color-mix(in srgb, var(--color-danger) 40%, var(--sf-line));
+  background: color-mix(in srgb, var(--color-danger) 6%, var(--sf-surface));
+}
+.acct-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--sf-line);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sf-text);
+  background: transparent;
+  cursor: pointer;
+}
+.acct-chip[data-active="true"] {
+  border-color: var(--sf-primary);
+  color: var(--sf-primary-dark);
+  background: var(--color-primary-soft);
+}
+@media (max-width: 1023px) {
+  .acct-layout { grid-template-columns: minmax(0, 1fr); }
+  .acct-sidebar { position: static; }
+  .acct-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .acct-nav::-webkit-scrollbar { display: none; }
+  .acct-hero { padding: 26px 22px; }
 }

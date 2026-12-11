@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/api";
+import AccountShell from "@/components/account/AccountShell";
 
 const description = "Your profile, orders, addresses and reviews — all in one place.";
 
@@ -11,6 +12,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function PrivateLayout({ children }: { children: React.ReactNode }) {
-  return children;
+export default function AccountLayout({ children }: { children: React.ReactNode }) {
+  return <AccountShell>{children}</AccountShell>;
 }

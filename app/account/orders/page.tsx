@@ -1,47 +1,34 @@
 "use client";
 
+// My Orders (2026-12-11 redesign): every order in the account
+// shell, as a table with status pills. Data: GET /me/orders.
+
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { apiCall, ApiError, formatMoney, type MyOrder } from "@/lib/api";
 import { useShop } from "@/lib/store";
+import { useAccount } from "@/components/account/AccountShell";
+import {
+  AccountCard,
+  CardHead,
+  EmptyState,
+  PillLink,
+  StatusPill,
+  formatDate,
+} from "@/components/account/ui";
+import { IconArrow, IconBox } from "@/components/icons";
 
-/** My Orders list: the previous build's fetch (/me/orders with
- *  the session token), rows as panels — Phase B (Group 4) skin:
- *  marketplace page head, card panels, token status pill. */
-
-function statusTone(status: string): string {
-  const s = status.toLowerCase();
-  if (s.includes("deliver") || s.includes("complete")) return "mk-status--success";
-  if (s.includes("cancel") || s.includes("refund") || s.includes("fail")) return "mk-status--danger";
-  return "mk-status--progress";
-}
 export default function MyOrdersPage() {
-  const { user, ready, expireSession, openAuth } = useShop();
-  const router = useRouter();
+  const { user, expireSession } = useShop();
+  const { currency } = useAccount();
   const [orders, setOrders] = useState<MyOrder[] | null>(null);
-  const [currency, setCurrency] = useState("PKR");
   const [error, setError] = useState("");
 
-  // No valid session: home with the sign-in POPUP open,
-  // remembering this page (see app/account/page.tsx).
   useEffect(() => {
-    if (ready && !user) {
-      openAuth("login", "/account/orders");
-      router.replace("/");
-    }
-  }, [ready, user, openAuth, router]);
-
-  useEffect(() => {
-    apiCall<{ currency: string }>("GET", "/api/storefront/config")
-      .then((config) => setCurrency(config.currency || "PKR"))
-      .catch(() => {});
     if (!user) return;
     apiCall<MyOrder[]>("GET", "/api/storefront/me/orders", undefined, user.token)
       .then(setOrders)
       .catch((err) => {
-        // Session died after restore → sign-out path (the
-        // redirect above fires); other failures keep the error.
         if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
           expireSession();
         } else {
@@ -50,49 +37,98 @@ export default function MyOrdersPage() {
       });
   }, [user, expireSession]);
 
-  if (!ready) return <p className="wrap py-16 text-center text-muted">Loading…</p>;
-  if (!user) return <p className="wrap py-16 text-center text-muted">Opening sign in…</p>;
-
   return (
-    <div className="wrap mk-scope max-w-4xl pb-14 md:pb-20">
-      <div className="mk-phead">
-        <p className="mk-phead__eyebrow">Account</p>
-        <h1 className="mk-phead__title">My Orders</h1>
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-[32px] font-bold leading-tight text-cream">
+          My Orders
+        </h1>
+        <p className="mt-1 text-[15px] text-muted">
+          View and track all of your orders.
+        </p>
       </div>
-      {error && <p className="mt-5 text-sm text-danger" role="alert">{error}</p>}
-      {orders === null && !error && <p className="mt-6 text-muted">Loading your orders…</p>}
-      {orders !== null && orders.length === 0 && (
-        <div className="panel panel--pad mt-8 text-center">
-          <p className="font-semibold text-cream">You have not placed any orders yet.</p>
-          <Link href="/shop" className="btn btn--primary btn--sm mt-5">Start Shopping</Link>
-        </div>
-      )}
-      {orders !== null && orders.length > 0 && (
-        <ul className="mt-8 space-y-4">
-          {orders.map((order) => (
-            <li key={order._id}>
-              <Link
-                href={`/account/orders/${order._id}`}
-                className="panel flex flex-wrap items-center justify-between gap-3 px-6 py-5 transition hover:border-primary/50"
-              >
-                <span>
-                  <span className="block font-display text-lg font-medium text-cream">{order.orderNumber}</span>
-                  <span className="text-sm text-muted">
-                    {new Date(order.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
-                    {" · "}{order.items.reduce((sum, item) => sum + item.quantity, 0)} item(s)
-                  </span>
-                </span>
-                <span className="flex items-center gap-3.5">
-                  <span className={`mk-status ${statusTone(order.status)}`}>
-                    {order.status}
-                  </span>
-                  <span className="font-display text-lg font-semibold text-cream">{formatMoney(order.total, currency)}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+
+      <AccountCard>
+        <CardHead
+          icon={<IconBox />}
+          title="Order History"
+          subtitle={
+            orders ? `${orders.length} order${orders.length === 1 ? "" : "s"} placed` : undefined
+          }
+        />
+        {error && (
+          <p className="mt-5 text-sm text-danger" role="alert">{error}</p>
+        )}
+        {orders === null && !error && (
+          <p className="mt-6 text-muted">Loading your orders…</p>
+        )}
+        {orders !== null && orders.length === 0 && (
+          <EmptyState
+            title="You have not placed any orders yet."
+            text="When you place an order it will appear here with its live status."
+            actionHref="/shop"
+            actionLabel="Start Shopping"
+          />
+        )}
+        {orders !== null && orders.length > 0 && (
+          <div className="mt-4 overflow-x-auto">
+            <table className="acct-table min-w-[640px]">
+              <thead>
+                <tr>
+                  <th>Order #</th>
+                  <th>Date</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th className="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.map((order) => (
+                  <tr key={order._id}>
+                    <td>
+                      <Link
+                        href={`/account/orders/${order._id}`}
+                        className="flex items-center gap-3 font-display font-semibold text-cream hover:text-primary"
+                      >
+                        {order.items[0]?.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={order.items[0].image}
+                            alt=""
+                            loading="lazy"
+                            className="h-11 w-11 flex-none rounded-lg object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-primary/15 font-display text-primary">
+                            {(order.items[0]?.name || order.orderNumber).charAt(0)}
+                          </span>
+                        )}
+                        {order.orderNumber}
+                      </Link>
+                    </td>
+                    <td className="text-muted">{formatDate(order.createdAt)}</td>
+                    <td className="text-muted">
+                      {order.items.reduce((sum, item) => sum + item.quantity, 0)}
+                    </td>
+                    <td className="font-display font-semibold text-cream">
+                      {formatMoney(order.total, currency)}
+                    </td>
+                    <td>
+                      <StatusPill status={order.status} />
+                    </td>
+                    <td className="text-right">
+                      <PillLink href={`/account/orders/${order._id}`}>
+                        View Details <IconArrow className="h-3.5 w-3.5" />
+                      </PillLink>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </AccountCard>
     </div>
   );
 }
