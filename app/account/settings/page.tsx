@@ -25,6 +25,7 @@ import {
   ChangePasswordModal,
   DeleteAccountModal,
   EditProfileModal,
+  SessionsModal,
 } from "@/components/account/popups";
 import TwoFactorSection from "@/components/TwoFactorSection";
 import {
@@ -404,52 +405,10 @@ export default function AccountSettingsPage() {
                     : `${activeSessions.length} active session${activeSessions.length === 1 ? "" : "s"} on your account`}
                 </p>
               </div>
-              <PillButton onClick={() => setSessionsOpen((v) => !v)}>
-                {sessionsOpen ? "Hide Sessions" : "View Sessions"}
+              <PillButton onClick={() => setSessionsOpen(true)}>
+                View Sessions
               </PillButton>
             </div>
-
-            {sessionsOpen && (
-              <div className="mt-4">
-                {sessions !== null && sessions.length === 0 && (
-                  <p className="text-sm text-muted">
-                    No login sessions recorded yet. New sign-ins will appear here.
-                  </p>
-                )}
-                {sessions !== null && sessions.length > 0 && (
-                  <ul className="divide-y divide-[var(--sf-line)]">
-                    {sessions.map((session) => (
-                      <li key={session._id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[14.5px] font-medium text-cream">
-                            {deviceLabel(session.userAgent)}
-                          </p>
-                          <p className="text-[12.5px] text-muted">
-                            {formatDate(session.createdAt)}
-                            {session.ip ? ` · ${session.ip}` : ""}
-                          </p>
-                        </div>
-                        {session.revokedAt ? (
-                          <span className="mk-status mk-status--neutral">Signed out</span>
-                        ) : (
-                          <span className="mk-status mk-status--success">Active</span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {activeSessions.length > 0 && (
-                  <div className="mt-4 flex flex-wrap items-center gap-3">
-                    <PillButton danger onClick={() => void revokeAll()} disabled={revoking}>
-                      {revoking ? "Signing out…" : "Sign Out Everywhere"}
-                    </PillButton>
-                    <p className="text-[12.5px] text-muted">
-                      Ends every session, including this browser.
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </AccountCard>
       </div>
@@ -477,6 +436,16 @@ export default function AccountSettingsPage() {
       {editOpen && <EditProfileModal onClose={() => setEditOpen(false)} />}
       {passwordOpen && <ChangePasswordModal onClose={() => setPasswordOpen(false)} />}
       {deleteOpen && <DeleteAccountModal onClose={() => setDeleteOpen(false)} />}
+      {sessionsOpen && (
+        <SessionsModal
+          sessions={sessions}
+          deviceLabel={deviceLabel}
+          formatDate={formatDate}
+          onRevokeAll={() => void revokeAll()}
+          revoking={revoking}
+          onClose={() => setSessionsOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -604,3 +604,320 @@ export function DeleteAccountModal({ onClose }: { onClose: () => void }) {
     </Modal>
   );
 }
+
+// ── Two-Factor Authentication popup ─────────────────────────────
+// Setup and disable both live here, not expanded inline on the
+// settings page. Setting up asks for the account password FIRST;
+// the backend refuses to issue a secret without it.
+export function TwoFactorModal({
+  token,
+  enabled,
+  onChanged,
+  onClose,
+}: {
+  token: string;
+  enabled: boolean;
+  onChanged: (enabled: boolean) => void;
+  onClose: () => void;
+}) {
+  const [password, setPassword] = useState("");
+  const [qrCode, setQrCode] = useState("");
+  const [secret, setSecret] = useState("");
+  const [code, setCode] = useState("");
+  const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const startSetup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const res = await apiCall<{ secret: string; qrCode: string }>(
+        "POST",
+        "/api/storefront/me/2fa/setup",
+        { password },
+        token,
+      );
+      setSecret(res.secret);
+      setQrCode(res.qrCode);
+      setPassword("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not start setup.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const enable = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const res = await apiCall<{ enabled: boolean; recoveryCodes: string[] }>(
+        "POST",
+        "/api/storefront/me/2fa/enable",
+        { code: code.trim() },
+        token,
+      );
+      setRecoveryCodes(res.recoveryCodes || []);
+      setQrCode("");
+      setSecret("");
+      setCode("");
+      onChanged(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid code.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const disable = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await apiCall("POST", "/api/storefront/me/2fa/disable", { password }, token);
+      onChanged(false);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not turn it off.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal
+      title="Two-Factor Authentication"
+      subtitle={
+        enabled
+          ? "On — signing in asks for a code from your authenticator app."
+          : "Add a second step at sign-in with an authenticator app."
+      }
+      icon={<IconLock />}
+      onClose={onClose}
+    >
+      {!enabled && !qrCode && recoveryCodes.length === 0 && (
+        <form onSubmit={startSetup} className="space-y-4">
+          <p className="text-sm text-muted">
+            Enter your account password first — then scan the QR code with
+            your authenticator app.
+          </p>
+          <div>
+            <label htmlFor="ac-2fa-setup-password" className={labelCls}>
+              Account password *
+            </label>
+            <PasswordInput
+              id="ac-2fa-setup-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+            />
+          </div>
+          {error && (
+            <p className="text-sm text-danger" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="flex justify-end gap-3">
+            <PillButton onClick={onClose}>Cancel</PillButton>
+            <button
+              type="submit"
+              disabled={busy || !password}
+              className="btn btn--primary btn--sm disabled:opacity-60"
+            >
+              {busy ? "Checking…" : "Continue"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {!enabled && qrCode && (
+        <form onSubmit={enable} className="space-y-4">
+          <div className="flex flex-wrap items-start gap-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={qrCode}
+              alt="Two-factor setup QR code"
+              width={160}
+              height={160}
+              className="rounded-lg bg-white p-2"
+            />
+            <div className="min-w-[220px] flex-1">
+              <p className="text-sm text-muted">
+                Scan with your authenticator app, or enter this key manually:
+              </p>
+              <p className="mt-1 break-all font-mono text-sm text-cream">{secret}</p>
+              <label htmlFor="ac-2fa-code" className="flabel mt-4">
+                Verification code *
+              </label>
+              <input
+                id="ac-2fa-code"
+                required
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                className="input"
+                placeholder="123456"
+              />
+            </div>
+          </div>
+          {error && (
+            <p className="text-sm text-danger" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="flex justify-end gap-3">
+            <PillButton onClick={onClose}>Cancel</PillButton>
+            <button
+              type="submit"
+              disabled={busy}
+              className="btn btn--primary btn--sm disabled:opacity-60"
+            >
+              {busy ? "Verifying…" : "Turn On"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {recoveryCodes.length > 0 && (
+        <div className="space-y-4">
+          <p className="text-sm font-semibold text-cream">
+            Two-factor authentication is on. Save these recovery codes —
+            each works once if you lose your phone. They will not be shown
+            again.
+          </p>
+          <ul className="grid grid-cols-2 gap-1 rounded-lg border border-line p-4 font-mono text-sm text-muted sm:grid-cols-3">
+            {recoveryCodes.map((recovery) => (
+              <li key={recovery}>{recovery}</li>
+            ))}
+          </ul>
+          <div className="flex justify-end">
+            <button type="button" onClick={onClose} className="btn btn--primary btn--sm">
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+
+      {enabled && recoveryCodes.length === 0 && (
+        <form onSubmit={disable} className="space-y-4">
+          <div>
+            <label htmlFor="ac-2fa-disable-password" className={labelCls}>
+              Account password to turn off *
+            </label>
+            <PasswordInput
+              id="ac-2fa-disable-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+            />
+          </div>
+          {error && (
+            <p className="text-sm text-danger" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="flex justify-end gap-3">
+            <PillButton onClick={onClose}>Cancel</PillButton>
+            <button
+              type="submit"
+              disabled={busy || !password}
+              className="btn btn--sm disabled:opacity-60"
+            >
+              {busy ? "Turning off…" : "Turn Off"}
+            </button>
+          </div>
+        </form>
+      )}
+    </Modal>
+  );
+}
+
+// ── Login Sessions popup ────────────────────────────────────────
+export type LoginSessionRow = {
+  _id: string;
+  userAgent: string;
+  ip: string;
+  createdAt: string;
+  revokedAt: string | null;
+};
+
+export function SessionsModal({
+  sessions,
+  deviceLabel,
+  formatDate,
+  onRevokeAll,
+  revoking,
+  onClose,
+}: {
+  sessions: LoginSessionRow[] | null;
+  deviceLabel: (userAgent: string) => string;
+  formatDate: (value: string) => string;
+  onRevokeAll: () => void;
+  revoking: boolean;
+  onClose: () => void;
+}) {
+  const active = (sessions || []).filter((s) => !s.revokedAt);
+  return (
+    <Modal
+      title="Login Sessions"
+      subtitle="Devices that have signed in to your account."
+      icon={<IconUser />}
+      onClose={onClose}
+    >
+      <div className="space-y-4">
+        {sessions === null && <p className="text-sm text-muted">Loading your sessions…</p>}
+        {sessions !== null && sessions.length === 0 && (
+          <p className="text-sm text-muted">
+            No login sessions recorded yet. New sign-ins will appear here.
+          </p>
+        )}
+        {sessions !== null && sessions.length > 0 && (
+          <ul className="max-h-[46vh] divide-y divide-[var(--sf-line)] overflow-y-auto">
+            {sessions.map((session) => (
+              <li
+                key={session._id}
+                className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14.5px] font-medium text-cream">
+                    {deviceLabel(session.userAgent)}
+                  </p>
+                  <p className="text-[12.5px] text-muted">
+                    {formatDate(session.createdAt)}
+                    {session.ip ? ` · ${session.ip}` : ""}
+                  </p>
+                </div>
+                {session.revokedAt ? (
+                  <span className="mk-status mk-status--neutral">Signed out</span>
+                ) : (
+                  <span className="mk-status mk-status--success">Active</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {active.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <PillButton danger onClick={onRevokeAll} disabled={revoking}>
+                {revoking ? "Signing out…" : "Sign Out Everywhere"}
+              </PillButton>
+              <p className="text-[12.5px] text-muted">
+                Ends every session, including this browser.
+              </p>
+            </div>
+          ) : (
+            <span />
+          )}
+          <PillButton onClick={onClose}>Close</PillButton>
+        </div>
+      </div>
+    </Modal>
+  );
+}
