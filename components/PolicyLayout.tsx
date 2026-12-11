@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import BackButton from "@/components/BackButton";
 
 /**
  * The shared frame for the store's policy / information pages
@@ -26,12 +27,15 @@ export default function PolicyLayout({
 }) {
   return (
     <div className="wrap mk-scope pb-14 md:pb-20">
+      <div className="pt-6">
+        <BackButton />
+      </div>
       <div className="mk-phead">
         <p className="mk-phead__eyebrow">{label}</p>
         <h1 className="mk-phead__title">{title}</h1>
         <p className="mk-phead__lead">{intro}</p>
       </div>
-      <div className="panel panel--pad mt-8 max-w-3xl">
+      <div className="panel panel--pad mt-8 w-full">
         {sections.map((section, i) => (
           <section key={section.heading} className={i > 0 ? "mt-8" : undefined}>
             <h2 className="font-display text-lg font-semibold text-cream">{section.heading}</h2>
