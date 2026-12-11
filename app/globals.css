@@ -4661,7 +4661,7 @@ body {
   background: var(--mkt-card);
   border: 1px solid var(--mkt-line);
   border-radius: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   overflow: hidden;
 }
 .faq__q {
@@ -4777,11 +4777,13 @@ body {
 
 /* ── Home sections ───────────────────────────────────────────── */
 .mk-sec {
-  padding: 26px 0 4px;
+  /* Proper breathing room top AND bottom (Ahsan 2026-12-11:
+     sections were jammed into each other / the footer). */
+  padding: 40px 0 44px;
 }
 @media (min-width: 1024px) {
   .mk-sec {
-    padding: 34px 0 6px;
+    padding: 52px 0 56px;
   }
 }
 .mk-shead {
