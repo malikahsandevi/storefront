@@ -699,7 +699,7 @@ export function TwoFactorModal({
       onClose={onClose}
     >
       {!enabled && !qrCode && recoveryCodes.length === 0 && (
-        <form onSubmit={startSetup} className="space-y-4">
+        <form onSubmit={startSetup} className="mt-6 space-y-4">
           <p className="text-sm text-muted">
             Enter your account password first — then scan the QR code with
             your authenticator app.
@@ -735,7 +735,7 @@ export function TwoFactorModal({
       )}
 
       {!enabled && qrCode && (
-        <form onSubmit={enable} className="space-y-4">
+        <form onSubmit={enable} className="mt-6 space-y-4">
           <div className="flex flex-wrap items-start gap-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -784,7 +784,7 @@ export function TwoFactorModal({
       )}
 
       {recoveryCodes.length > 0 && (
-        <div className="space-y-4">
+        <div className="mt-6 space-y-4">
           <p className="text-sm font-semibold text-cream">
             Two-factor authentication is on. Save these recovery codes —
             each works once if you lose your phone. They will not be shown
@@ -804,7 +804,7 @@ export function TwoFactorModal({
       )}
 
       {enabled && recoveryCodes.length === 0 && (
-        <form onSubmit={disable} className="space-y-4">
+        <form onSubmit={disable} className="mt-6 space-y-4">
           <div>
             <label htmlFor="ac-2fa-disable-password" className={labelCls}>
               Account password to turn off *
@@ -870,7 +870,7 @@ export function SessionsModal({
       icon={<IconUser />}
       onClose={onClose}
     >
-      <div className="space-y-4">
+      <div className="mt-6 space-y-4">
         {sessions === null && <p className="text-sm text-muted">Loading your sessions…</p>}
         {sessions !== null && sessions.length === 0 && (
           <p className="text-sm text-muted">
