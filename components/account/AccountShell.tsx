@@ -204,7 +204,7 @@ export default function AccountShell({ children }: { children: ReactNode }) {
         <div className="acct-layout">
           <aside className="acct-sidebar">
             <div className="acct-card">
-              <div className="flex items-center gap-4 lg:flex-col lg:items-start">
+              <div className="flex flex-col items-center gap-3 text-center">
                 <span className="relative flex-none">
                   <AvatarCircle name={fullName} avatar={profile?.avatar} size={72} />
                   <span
@@ -213,7 +213,7 @@ export default function AccountShell({ children }: { children: ReactNode }) {
                     className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-white bg-[#22c55e]"
                   />
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 max-w-full">
                   <p className="truncate font-display text-[19px] font-semibold text-cream">
                     {fullName}
                   </p>

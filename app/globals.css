@@ -7510,3 +7510,45 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sf-loader__ring, .sf-loader__dot, .sf-loader__dots i { animation: none; }
 }
+
+/* Real card faces per brand (Ahsan 2026-12-11: jaisa real card,
+   waisa UI). */
+.acct-creditcard--visa {
+  background:
+    radial-gradient(120% 140% at 85% -10%, rgba(255,255,255,.28), transparent 55%),
+    linear-gradient(135deg, #0a1f6e 0%, #1434a4 55%, #1a4fd6 100%);
+}
+.acct-creditcard--visa .acct-creditcard__brand {
+  font-style: italic;
+  letter-spacing: .14em;
+}
+.acct-creditcard--mastercard {
+  background:
+    radial-gradient(120% 140% at 85% -10%, rgba(255,255,255,.16), transparent 55%),
+    linear-gradient(135deg, #1b1b1f 0%, #2c2c33 60%, #3a3a44 100%);
+}
+.acct-creditcard--amex {
+  background:
+    radial-gradient(120% 140% at 85% -10%, rgba(255,255,255,.25), transparent 55%),
+    linear-gradient(135deg, #016a5e 0%, #01907f 60%, #2bb3a3 100%);
+}
+.acct-creditcard--discover {
+  background:
+    radial-gradient(120% 140% at 85% -10%, rgba(255,255,255,.3), transparent 55%),
+    linear-gradient(135deg, #b34700 0%, #f48120 60%, #ffb25e 100%);
+}
+.acct-creditcard__mc {
+  display: inline-flex;
+  align-items: center;
+}
+.acct-creditcard__mc i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: block;
+}
+.acct-creditcard__mc i:first-child { background: #eb001b; }
+.acct-creditcard__mc i:last-child {
+  background: rgba(247,158,27,.85);
+  margin-left: -14px;
+}

@@ -220,13 +220,20 @@ export default function PaymentMethodsPage() {
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
             {cards.map((card) => (
               <article key={card._id}>
-                <div className="acct-creditcard">
+                <div className={`acct-creditcard acct-creditcard--${card.brand.toLowerCase().replace(/[^a-z]/g, "")}`}>
                   <div className="relative z-10 flex items-start justify-between">
                     <span className="acct-creditcard__chip" aria-hidden />
                     <span className="text-right">
-                      <span className="block font-display text-[17px] font-bold uppercase tracking-widest">
-                        {card.brand}
-                      </span>
+                      {card.brand.toLowerCase() === "mastercard" ? (
+                        <span className="acct-creditcard__mc" aria-label="Mastercard">
+                          <i aria-hidden />
+                          <i aria-hidden />
+                        </span>
+                      ) : (
+                        <span className="acct-creditcard__brand block font-display text-[19px] font-bold uppercase tracking-widest">
+                          {card.brand}
+                        </span>
+                      )}
                       {card.isDefault && (
                         <span className="mt-1 inline-block rounded-full bg-white/25 px-2.5 py-0.5 text-[11px] font-semibold">
                           ★ Default
