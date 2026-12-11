@@ -191,12 +191,14 @@ textarea:focus-visible {
    aligns with the page headings and the cart with the frame's
    right edge). */
 .wrap {
-  max-width: 1320px;
+  /* Narrower content column (Ahsan 2026-12-12): left/right
+     space stays free for ads. */
+  max-width: 1140px;
   margin-inline: auto;
   padding-inline: 32px;
 }
 .hwrap {
-  max-width: 1320px;
+  max-width: 1140px;
   margin-inline: auto;
   padding-inline: 32px;
 }
