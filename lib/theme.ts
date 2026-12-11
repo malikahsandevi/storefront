@@ -42,6 +42,18 @@ function varsFor(colors: PaletteColors, light: boolean): string {
  *  (see themeBootScript). Token derivation stays in varsFor above,
  *  so the admin palette and the light-mode #DBDBDB rule behave
  *  identically whichever mode the attribute selects. */
+/** Inline vars for the <html> element itself: the very first
+ *  paint already carries the admin-set theme. */
+export function themeInlineVars(appearance: StoreAppearance): Record<string, string> {
+  const light = appearance.mode === "light";
+  const vars: Record<string, string> = {};
+  for (const pair of varsFor(light ? appearance.colorsLight : appearance.colorsDark, light).split(";")) {
+    const idx = pair.indexOf(":");
+    if (idx > 0) vars[pair.slice(0, idx)] = pair.slice(idx + 1);
+  }
+  return vars;
+}
+
 export function themeCss(appearance: StoreAppearance): string {
   return (
     `:root[data-mode="dark"]{${varsFor(appearance.colorsDark, false)}}` +

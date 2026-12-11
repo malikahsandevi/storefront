@@ -370,7 +370,12 @@ async function serverGet<T>(path: string): Promise<T> {
 
 export async function fetchStoreConfig(): Promise<StoreConfig> {
   try {
-    const config = await serverGet<StoreConfig>("/api/storefront/config");
+    // Theme/config must NEVER be stale: the admin-set palette is
+    // what the first paint ships (Ahsan 2026-12-12 — no orange
+    // flash before the set theme). No ISR cache for config.
+    const res = await fetch(`${API_URL}/api/storefront/config`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`API ${res.status} for config`);
+    const config = (await res.json()) as StoreConfig;
     return {
       ...FALLBACK_CONFIG,
       ...config,

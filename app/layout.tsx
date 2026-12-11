@@ -10,7 +10,7 @@ import Footer from "@/components/Footer";
 import Motion from "@/components/Motion";
 import ErrorReporter from "@/components/ErrorReporter";
 import { ShopProvider } from "@/lib/store";
-import { themeBootScript, themeCss, themeMode } from "@/lib/theme";
+import { themeBootScript, themeCss, themeInlineVars, themeMode } from "@/lib/theme";
 import {
   SITE_URL,
   fetchCategories,
@@ -123,6 +123,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-mode={themeMode(config.appearance)}
+      style={themeInlineVars(config.appearance) as React.CSSProperties}
       suppressHydrationWarning
       className={`h-full antialiased ${body.variable} ${display.variable}`}
     >

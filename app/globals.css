@@ -99,11 +99,11 @@
   --text-price-lg--line-height: 30px;
 }
 
-/* Fallback paint (Marketplace orange dark) before the layout's
-   theme <style> is read; the layout injection overrides all of
-   these. */
+/* Neutral fallback paint only — the admin-set theme arrives in
+   the layout <head> style and inline on <html>, so the first
+   paint is already the set theme, never a fixed colour. */
 :root {
-  --sf-primary: #ea580c;
+  --sf-primary: #64748b;
   --sf-text: #f3f4f6;
   --sf-bg: #0b0f19;
   --sf-bg-2: color-mix(in srgb, var(--sf-bg) 93%, var(--sf-text));
