@@ -8,6 +8,7 @@ import WelcomeNotice from "@/components/WelcomeNotice";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Motion from "@/components/Motion";
+import ErrorReporter from "@/components/ErrorReporter";
 import { ShopProvider } from "@/lib/store";
 import { themeBootScript, themeCss, themeMode } from "@/lib/theme";
 import {
@@ -147,6 +148,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </CartUIProvider>
         </ShopProvider>
         <Motion />
+        <ErrorReporter />
       </body>
     </html>
   );
