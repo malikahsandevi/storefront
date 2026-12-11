@@ -198,6 +198,32 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setCart(localCart);
     setWishlist(localWishlist);
     hydrated.current = true;
+    // Data consistency: cart/wishlist snapshots must never show a
+    // stale name/price/image — refresh every line from the server
+    // and drop products that no longer exist or are unpublished.
+    const revalidateIds = [...new Set([...localCart, ...localWishlist].map((l) => l.productId))];
+    if (revalidateIds.length) {
+      apiCall<{ products: Array<Record<string, unknown>> }>("POST", "/api/storefront/products/lookup", { ids: revalidateIds })
+        .then(({ products }) => {
+          const fresh = new Map(products.map((p) => [String(p._id), p]));
+          const refresh = <T extends CartLine | WishlistEntry>(line: T): T | null => {
+            const p = fresh.get(line.productId);
+            if (!p) return null;
+            return {
+              ...line,
+              slug: String(p.slug || line.slug),
+              name: String(p.name || line.name),
+              image: String(p.image || line.image),
+              price: Number(p.price ?? line.price),
+              comparePrice: (p.comparePrice as number | null) ?? null,
+              stock: Number(p.stock ?? line.stock),
+            };
+          };
+          setCart((prev) => prev.map(refresh).filter(Boolean) as CartLine[]);
+          setWishlist((prev) => prev.map(refresh).filter(Boolean) as WishlistEntry[]);
+        })
+        .catch(() => { /* offline: keep snapshots, checkout re-prices */ });
+    }
     const stored = readJSON<SessionUser>(AUTH_KEY);
     if (!stored?.token) {
       setReady(true);
