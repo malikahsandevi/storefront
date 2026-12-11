@@ -99,6 +99,12 @@ export default function AccountShell({ children }: { children: ReactNode }) {
   const { user, ready, logout, expireSession, openAuth } = useShop();
   const router = useRouter();
   const pathname = usePathname() || "/account";
+
+  // Every account page starts at the top (Ahsan 2026-12-12:
+  // sidebar page change used to land scrolled down).
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [pathname]);
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [stats, setStats] = useState<AccountStats | null>(null);
   const [config, setConfig] = useState<StoreConfig | null>(null);
