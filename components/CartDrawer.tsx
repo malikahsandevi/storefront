@@ -41,7 +41,7 @@ export function CartUIProvider({ children }: { children: ReactNode }) {
 export default function CartDrawer() {
   const { open, setOpen } = useCartUI();
   const router = useRouter();
-  const { cart, updateQty, removeLine, cartSubtotal, cartCount } = useShop();
+  const { cart, updateQty, removeLine, cartSubtotal, cartCount, stockNotice, dismissStockNotice } = useShop();
   const [currency, setCurrency] = useState("PKR");
   const [paymentNames, setPaymentNames] = useState<string[]>([]);
   const [shipping, setShipping] = useState<ShippingOptionSet | null>(null);
@@ -103,6 +103,22 @@ export default function CartDrawer() {
             <IconClose />
           </button>
         </div>
+
+        {stockNotice && (
+          <div className="border-b border-warmline bg-amber-500/10 px-[22px] py-3">
+            <p className="flex items-start justify-between gap-3 text-[13px] text-cream">
+              <span>{stockNotice}</span>
+              <button
+                type="button"
+                aria-label="Dismiss"
+                onClick={dismissStockNotice}
+                className="shrink-0 text-muted"
+              >
+                <IconClose />
+              </button>
+            </p>
+          </div>
+        )}
 
         {freeShip && cart.length > 0 && (
           <div className="border-b border-warmline px-[22px] py-4">

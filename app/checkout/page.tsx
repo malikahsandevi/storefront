@@ -552,6 +552,9 @@ export default function CheckoutPage() {
         couponCode: couponCode.trim() || undefined,
         shippingMethodId: methodId || undefined,
         deliveryOptionId: optionId || undefined,
+        // Releases this browser's cart stock holds once the order
+        // is placed (the quantities are the order's now).
+        guestId: localStorage.getItem("sf_guest_id") || undefined,
       }, user?.token);
       // The order exists from here on — the next checkout (even in
       // this same tab, e.g. after the PayPal round-trip) must mint a

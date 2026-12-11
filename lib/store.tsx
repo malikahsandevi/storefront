@@ -92,6 +92,10 @@ interface ShopState {
   clearCart: () => void;
   toggleWishlist: (product: ProductLike) => void;
   isWishlisted: (productId: string) => boolean;
+  /** Set when a cart quantity was reduced because other shoppers
+   *  hold the remaining stock (cart stock reservation). */
+  stockNotice: string | null;
+  dismissStockNotice: () => void;
 }
 
 const ShopContext = createContext<ShopState | null>(null);
@@ -153,6 +157,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlist] = useState<WishlistEntry[]>([]);
   const [ready, setReady] = useState(false);
   const [welcomeNotice, setWelcomeNotice] = useState<StoreOffer | null>(null);
+  const [stockNotice, setStockNotice] = useState<string | null>(null);
+  const dismissStockNotice = useCallback(() => setStockNotice(null), []);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [authNext, setAuthNext] = useState<string | null>(null);
@@ -261,6 +267,86 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (hydrated.current) localStorage.setItem(CART_KEY, JSON.stringify(cart));
   }, [cart]);
+
+  // Cart stock holds: whenever the cart changes, the backend holds
+  // these quantities for this shopper for 30 minutes (refreshed each
+  // sync), so two shoppers cannot both take the last piece to
+  // checkout. If another shopper already holds part of the stock,
+  // the line is reduced to what is actually available and the
+  // shopper is told in the cart drawer — never a surprise failure
+  // at checkout. Best-effort: a failed sync never breaks shopping.
+  useEffect(() => {
+    if (!hydrated.current) return;
+    const timer = setTimeout(() => {
+      let guestId = localStorage.getItem("sf_guest_id");
+      if (!guestId) {
+        guestId =
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `g-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem("sf_guest_id", guestId);
+      }
+      apiCall<{
+        items: Array<{
+          productId: string;
+          variantLabel: string;
+          qty: number;
+          grantedQty: number;
+          available: number;
+        }>;
+      }>(
+        "POST",
+        "/api/storefront/reservations",
+        {
+          guestId,
+          items: cart.map((line) => ({
+            productId: line.productId,
+            variantLabel: line.variant || "",
+            qty: line.quantity,
+          })),
+        },
+        user?.token,
+      )
+        .then((result) => {
+          const reduced = result.items.filter(
+            (item) => item.grantedQty < item.qty,
+          );
+          if (reduced.length === 0) return;
+          setCart((current) =>
+            current
+              .map((line) => {
+                const match = reduced.find(
+                  (item) =>
+                    item.productId === line.productId &&
+                    item.variantLabel === (line.variant || ""),
+                );
+                return match
+                  ? { ...line, quantity: match.grantedQty }
+                  : line;
+              })
+              .filter((line) => line.quantity > 0),
+          );
+          const names = reduced
+            .map((item) => {
+              const line = cart.find(
+                (entry) =>
+                  entry.productId === item.productId &&
+                  (entry.variant || "") === item.variantLabel,
+              );
+              return line
+                ? item.grantedQty > 0
+                  ? `${line.name}: only ${item.grantedQty} available right now, quantity updated.`
+                  : `${line.name} is held by another shopper right now and was removed from your cart.`
+                : null;
+            })
+            .filter(Boolean)
+            .join(" ");
+          if (names) setStockNotice(names);
+        })
+        .catch(() => {});
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [cart, user]);
   useEffect(() => {
     if (hydrated.current) localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
   }, [wishlist]);
@@ -533,8 +619,10 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       clearCart,
       toggleWishlist,
       isWishlisted,
+      stockNotice,
+      dismissStockNotice,
     }),
-    [user, ready, cart, wishlist, login, register, welcomeNotice, dismissWelcomeNotice, authOpen, authMode, authNext, openAuth, closeAuth, switchAuthMode, logout, expireSession, addToCart, updateQty, removeLine, clearCart, toggleWishlist, isWishlisted],
+    [user, ready, cart, wishlist, login, register, welcomeNotice, dismissWelcomeNotice, authOpen, authMode, authNext, openAuth, closeAuth, switchAuthMode, logout, expireSession, addToCart, updateQty, removeLine, clearCart, toggleWishlist, isWishlisted, stockNotice, dismissStockNotice],
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
