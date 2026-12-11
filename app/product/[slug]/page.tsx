@@ -220,10 +220,24 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <div className="mk-spec__row">
                 <dt>Availability</dt>
                 <dd>
-                  {product.stock > 0 ? `In stock — ${product.stock} available` : "Out of stock"}
+                  {product.stock > 0
+                    ? product.variants?.length
+                      ? "In stock"
+                      : `In stock — ${product.stock} available`
+                    : "Out of stock"}
                 </dd>
               </div>
-              {product.attributes.map((attr) => (
+              {product.attributes
+                // Derived rows above already show these live —
+                // never repeat a copied attribute (SKU/Brand/
+                // Category/Availability) underneath them.
+                .filter(
+                  (attr) =>
+                    !["sku", "brand", "category", "availability"].includes(
+                      attr.name.trim().toLowerCase(),
+                    ),
+                )
+                .map((attr) => (
                 <div key={attr.name} className="mk-spec__row">
                   <dt>{attr.name}</dt>
                   <dd>{attr.value}</dd>
