@@ -63,7 +63,8 @@ interface ShopState {
   wishlist: WishlistEntry[];
   cartCount: number;
   cartSubtotal: number;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<"done" | "two-factor">;
+  verifyTwoFactor: (code: string) => Promise<void>;
   register: (data: { firstName: string; lastName: string; email: string; password: string }) => Promise<void>;
   /** The welcome coupon granted at signup (coupon distribution):
    *  set by a successful register, shown once as a notice banner,
@@ -411,9 +412,30 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     [cart, wishlist, scheduleSync],
   );
 
+  const twoFactorTempToken = useRef<string | null>(null);
   const login = useCallback(
     async (email: string, password: string) => {
-      const session = await apiCall<SessionUser>("POST", "/api/storefront/auth/login", { email, password });
+      const session = await apiCall<
+        SessionUser & { twoFactorRequired?: boolean; tempToken?: string }
+      >("POST", "/api/storefront/auth/login", { email, password });
+      if (session.twoFactorRequired && session.tempToken) {
+        twoFactorTempToken.current = session.tempToken;
+        return "two-factor" as const;
+      }
+      await adoptSession(session);
+      return "done" as const;
+    },
+    [adoptSession],
+  );
+
+  const verifyTwoFactor = useCallback(
+    async (code: string) => {
+      const session = await apiCall<SessionUser>(
+        "POST",
+        "/api/storefront/auth/2fa/verify",
+        { tempToken: twoFactorTempToken.current, code },
+      );
+      twoFactorTempToken.current = null;
       await adoptSession(session);
     },
     [adoptSession],
@@ -609,6 +631,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       cartCount: cart.reduce((sum, line) => sum + line.quantity, 0),
       cartSubtotal: cart.reduce((sum, line) => sum + line.price * line.quantity, 0),
       login,
+      verifyTwoFactor,
       register,
       welcomeNotice,
       dismissWelcomeNotice,
@@ -629,7 +652,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       stockNotice,
       dismissStockNotice,
     }),
-    [user, ready, cart, wishlist, login, register, welcomeNotice, dismissWelcomeNotice, authOpen, authMode, authNext, openAuth, closeAuth, switchAuthMode, logout, expireSession, addToCart, updateQty, removeLine, clearCart, toggleWishlist, isWishlisted, stockNotice, dismissStockNotice],
+    [user, ready, cart, wishlist, login, verifyTwoFactor, register, welcomeNotice, dismissWelcomeNotice, authOpen, authMode, authNext, openAuth, closeAuth, switchAuthMode, logout, expireSession, addToCart, updateQty, removeLine, clearCart, toggleWishlist, isWishlisted, stockNotice, dismissStockNotice],
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;

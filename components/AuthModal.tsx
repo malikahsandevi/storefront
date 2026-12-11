@@ -23,7 +23,7 @@ import PasswordInput from "./PasswordInput";
  * page: the emailed reset link needs one.
  */
 export default function AuthModal() {
-  const { authOpen, authMode, authNext, closeAuth, switchAuthMode, login, register, user } =
+  const { authOpen, authMode, authNext, closeAuth, switchAuthMode, login, verifyTwoFactor, register, user } =
     useShop();
   const router = useRouter();
   const [firstName, setFirstName] = useState("");
@@ -31,6 +31,8 @@ export default function AuthModal() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [twoFactorStep, setTwoFactorStep] = useState(false);
+  const [twoFactorCode, setTwoFactorCode] = useState("");
   const [busy, setBusy] = useState(false);
   const firstFieldRef = useRef<HTMLInputElement>(null);
 
@@ -92,10 +94,30 @@ export default function AuthModal() {
     setBusy(true);
     setError("");
     try {
-      await login(email.trim(), password);
+      const result = await login(email.trim(), password);
+      if (result === "two-factor") {
+        setTwoFactorStep(true);
+        return;
+      }
       finish();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign in.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitTwoFactor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await verifyTwoFactor(twoFactorCode.trim());
+      setTwoFactorStep(false);
+      setTwoFactorCode("");
+      finish();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid code.");
     } finally {
       setBusy(false);
     }
@@ -167,7 +189,31 @@ export default function AuthModal() {
           </button>
         </div>
 
-        {mode === "login" ? (
+        {mode === "login" && twoFactorStep ? (
+          <form className="mt-6 space-y-4" onSubmit={submitTwoFactor}>
+            <p className="text-sm text-muted">
+              Enter the 6-digit code from your authenticator app — or one of
+              your recovery codes.
+            </p>
+            <div>
+              <label htmlFor="am-2fa" className="flabel">Verification code *</label>
+              <input
+                id="am-2fa"
+                required
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={twoFactorCode}
+                onChange={(e) => setTwoFactorCode(e.target.value)}
+                className="input"
+                placeholder="123456"
+              />
+            </div>
+            {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+            <button type="submit" disabled={busy} className="btn btn--primary btn--block disabled:opacity-60">
+              {busy ? "Verifying…" : "Verify and Sign In"}
+            </button>
+          </form>
+        ) : mode === "login" ? (
           <form className="mt-6 space-y-4" onSubmit={submitLogin}>
             <div>
               <label htmlFor="am-email" className="flabel">Email *</label>

@@ -16,6 +16,7 @@ import { useShop, type ProductLike } from "@/lib/store";
 import { useScrollLock } from "@/lib/useScrollLock";
 import AccountAvatar from "@/components/AccountAvatar";
 import PasswordInput from "@/components/PasswordInput";
+import TwoFactorSection from "@/components/TwoFactorSection";
 import ImageCropper from "@/components/ImageCropper";
 import RatingStars from "@/components/RatingStars";
 import {
@@ -1200,6 +1201,7 @@ export default function AccountPage() {
                     </button>
                   </div>
                 </form>
+                {user?.token && <TwoFactorSection token={user.token} />}
               </div>
             </div>
           )}
