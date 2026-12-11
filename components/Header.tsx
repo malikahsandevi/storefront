@@ -553,7 +553,7 @@ export default function Header({
     );
 
   const tailLinks: { href: string; label: string; auth?: boolean }[] = [
-    { href: "/wishlist", label: "Wishlist" },
+    { href: "/account/wishlist", label: "Wishlist" },
     user
       ? { href: "/account", label: "My Account" }
       : { href: "/login", label: "Sign In", auth: true },
@@ -912,7 +912,7 @@ export default function Header({
                 </div>
               )}
             </form>
-            <Link href="/wishlist" className="hdr__icon hdr__icon--labeled" aria-label="Wishlist">
+            <Link href="/account/wishlist" className="hdr__icon hdr__icon--labeled" aria-label="Wishlist">
               <IconHeart />
               <span className="hdr__icon-label" aria-hidden>Wishlist</span>
               {wishlist.length > 0 && (

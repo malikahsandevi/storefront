@@ -82,7 +82,7 @@ export default function Footer({
                 <li><Link href="/track-order">Track Your Order</Link></li>
                 <li><Link href="/account">My Account</Link></li>
                 <li><Link href="/account/orders">My Orders</Link></li>
-                <li><Link href="/wishlist">Wishlist</Link></li>
+                <li><Link href="/account/wishlist">Wishlist</Link></li>
                 <li><Link href="/cart">Cart</Link></li>
               </ul>
             </nav>
@@ -92,7 +92,7 @@ export default function Footer({
                 <FooterAuthLinks />
                 <li><Link href="/account">My Account</Link></li>
                 <li><Link href="/account/orders">My Orders</Link></li>
-                <li><Link href="/wishlist">Wishlist</Link></li>
+                <li><Link href="/account/wishlist">Wishlist</Link></li>
               </ul>
             </nav>
           </div>
