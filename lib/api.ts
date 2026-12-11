@@ -503,6 +503,7 @@ export async function apiCall<T>(
   try {
     res = await fetch(`${API_URL}${path}`, {
       method,
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
