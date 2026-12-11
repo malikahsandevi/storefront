@@ -5405,6 +5405,8 @@ body {
   }
 }
 .pcard__cat {
+  display: inline-block;
+  padding: 4px 0;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.08em;

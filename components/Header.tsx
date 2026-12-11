@@ -753,7 +753,7 @@ export default function Header({
           <Link href="/" className="hdr__logo" aria-label={`${storeName} home`}>
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logo} alt={storeName} loading="lazy" />
+              <img src={logo} alt={storeName} width={160} height={44} />
             ) : (
               <span className="hdr__wordmark">{wordmark}</span>
             )}
