@@ -7567,3 +7567,7 @@ body {
   background: rgba(247,158,27,.85);
   margin-left: -14px;
 }
+
+.range-custom{appearance:none;-webkit-appearance:none;height:4px;border-radius:999px;background:var(--sf-line);cursor:pointer}
+.range-custom::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--sf-primary);border:2px solid var(--sf-surface);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.range-custom::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--sf-primary);border:2px solid var(--sf-surface)}

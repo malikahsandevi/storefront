@@ -219,8 +219,7 @@ export default function ImageCropper({
               disabled={!natural || applying}
               onChange={(e) => setZoom(Number(e.target.value))}
               aria-label="Zoom"
-              className="flex-1"
-              style={{ accentColor: "var(--sf-primary)" }}
+              className="range-custom flex-1"
             />
             <span className="w-10 text-right text-[11px] font-semibold text-muted">
               {Math.round(zoom * 100)}%
