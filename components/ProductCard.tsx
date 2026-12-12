@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { discountPercent, type CatalogProduct } from "@/lib/api";
-import { AddToCartButton, WishlistButton } from "./buttons";
+import { DualAddButton, WishlistButton } from "./buttons";
 import Badge from "./ui/Badge";
 import Price from "./ui/Price";
 import Rating from "./ui/Rating";
@@ -77,7 +77,7 @@ export default function ProductCard({
           prefix={(product.variantItems?.length ?? 0) > 0 ? "From" : undefined}
           className="pcard__price"
         />
-        <AddToCartButton product={product} className="pcard__add" />
+        <DualAddButton product={product} className="pcard__add" />
       </div>
     </article>
   );

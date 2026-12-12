@@ -5,7 +5,8 @@ import Link from "next/link";
 import type { CatalogProduct } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { useCartUI } from "./CartDrawer";
-import { IconCheck, IconHeart } from "./icons";
+import { IconArrow, IconBox, IconCheck, IconHeart } from "./icons";
+import { useRouter } from "next/navigation";
 
 /**
  * The card and buy-box actions. Same wiring as before (the shop
@@ -70,6 +71,66 @@ export function AddToCartButton({
         label
       )}
     </button>
+  );
+}
+
+/** Product-card dual button (Ahsan, 2026-12-12): Add to Cart on
+ * the left, Buy Now on the right — same slanted-divider dual
+ * shell as the cart drawer, hover expands the side. */
+export function DualAddButton({ product, className = "" }: { product: CatalogProduct; className?: string }) {
+  const { addToCart } = useShop();
+  const { setOpen } = useCartUI();
+  const router = useRouter();
+  const [side, setSide] = useState<"left" | "right" | null>(null);
+  const [added, setAdded] = useState(false);
+  const out = product.stock <= 0;
+  const hasVariants = (product.variantItems?.length ?? 0) > 0;
+  const zone = (which: "left" | "right") => ({
+    onMouseEnter: () => setSide(which),
+    onMouseLeave: () => setSide(null),
+    onFocus: () => setSide(which),
+    onBlur: () => setSide(null),
+  });
+  return (
+    <div className={`dualbtn dualbtn--card ${side ? `dualbtn--${side}` : ""} ${className}`}>
+      {hasVariants || out ? (
+        <Link href={`/product/${product.slug}`} className="dualbtn__zone dualbtn__zone--left" {...zone("left")}>
+          <span className="dualbtn__label">{out ? "Out of Stock" : "Select Options"}</span>
+          <IconArrow className="dualbtn__icon" />
+        </Link>
+      ) : (
+        <button
+          type="button"
+          className="dualbtn__zone dualbtn__zone--left"
+          {...zone("left")}
+          onClick={() => {
+            addToCart(product, 1);
+            setAdded(true);
+            setTimeout(() => { setAdded(false); setOpen(true); }, 350);
+          }}
+        >
+          <span className="dualbtn__label">{added ? "Added" : "Add to Cart"}</span>
+          {added ? <IconCheck className="dualbtn__icon" /> : <IconArrow className="dualbtn__icon" />}
+        </button>
+      )}
+      <span className="dualbtn__divider" aria-hidden />
+      {hasVariants || out ? (
+        <Link href={`/product/${product.slug}`} className="dualbtn__zone dualbtn__zone--right" {...zone("right")}>
+          <IconBox className="dualbtn__icon" />
+          <span className="dualbtn__label">View</span>
+        </Link>
+      ) : (
+        <button
+          type="button"
+          className="dualbtn__zone dualbtn__zone--right"
+          {...zone("right")}
+          onClick={() => { addToCart(product, 1); router.push("/checkout"); }}
+        >
+          <IconBox className="dualbtn__icon" />
+          <span className="dualbtn__label">Buy Now</span>
+        </button>
+      )}
+    </div>
   );
 }
 
