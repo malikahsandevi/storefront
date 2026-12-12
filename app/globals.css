@@ -3924,7 +3924,7 @@ a.tick__fact:hover {
   white-space: nowrap;
   overflow: hidden;
   transition:
-    flex-grow 0.28s var(--ease),
+    flex-grow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.25s ease;
 }
 .dualbtn__zone:hover {
