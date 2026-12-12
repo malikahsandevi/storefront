@@ -298,16 +298,24 @@ export default function MyProfilePage() {
           {defaultCard && (
             <div className="mt-5 flex flex-wrap items-center gap-4">
               <span
-                className="flex h-[52px] w-[84px] flex-none items-center justify-center rounded-xl p-2.5 text-white"
+                className="flex h-[52px] w-[84px] flex-none items-center justify-center overflow-hidden rounded-xl text-white"
                 style={{
                   background:
                     "linear-gradient(135deg, var(--sf-primary-dark), var(--sf-primary) 65%, #0d9488 140%)",
                 }}
                 aria-hidden
               >
-                <span className="font-display text-[15px] font-bold uppercase tracking-widest">
-                  {defaultCard.brand}
-                </span>
+                {defaultCard.brand.toLowerCase() === "mastercard" ? (
+                  <span className="acct-creditcard__mc"><i /><i /></span>
+                ) : defaultCard.brand.toLowerCase() === "visa" ? (
+                  <span className="font-display text-[17px] font-bold italic tracking-wide">VISA</span>
+                ) : defaultCard.brand.toLowerCase() === "american express" ? (
+                  <span className="font-display text-[13px] font-bold tracking-widest">AMEX</span>
+                ) : defaultCard.brand.toLowerCase() === "discover" ? (
+                  <span className="font-display text-[11px] font-bold tracking-widest">DISCOVER</span>
+                ) : (
+                  <span className="acct-creditcard__chip" />
+                )}
               </span>
               <div>
                 <p className="font-display font-semibold text-cream">

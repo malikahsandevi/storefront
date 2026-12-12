@@ -29,13 +29,18 @@ interface SavedCard {
 
 const labelCls = "mb-1.5 block text-[13px] font-medium text-muted";
 
+// Proper IIN/BIN ranges (industry standard). Order matters where
+// ranges overlap (Discover inside UnionPay's 62, PayPak at 2200).
 function detectBrand(digits: string): string {
+  const n = (len: number) => Number(digits.slice(0, len));
   if (/^4/.test(digits)) return "Visa";
-  if (/^(5[1-5]|2[2-7])/.test(digits)) return "Mastercard";
   if (/^3[47]/.test(digits)) return "American Express";
-  if (/^6(011|5)/.test(digits)) return "Discover";
-  if (/^35/.test(digits)) return "JCB";
-  if (/^62/.test(digits)) return "UnionPay";
+  if ((n(2) >= 51 && n(2) <= 55) || (n(4) >= 2221 && n(4) <= 2720)) return "Mastercard";
+  if (n(4) >= 2200 && n(4) <= 2204) return "PayPak";
+  if (n(4) === 6011 || (n(3) >= 644 && n(3) <= 649) || n(2) === 65 || (n(6) >= 622126 && n(6) <= 622925)) return "Discover";
+  if ((n(3) >= 300 && n(3) <= 305) || [36, 38, 39].includes(n(2))) return "Diners Club";
+  if (n(4) >= 3528 && n(4) <= 3589) return "JCB";
+  if (n(2) === 62) return "UnionPay";
   return "Card";
 }
 
