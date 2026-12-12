@@ -10,7 +10,7 @@ import Footer from "@/components/Footer";
 import Motion from "@/components/Motion";
 import ErrorReporter from "@/components/ErrorReporter";
 import { ShopProvider } from "@/lib/store";
-import { themeBootScript, themeCss, themeInlineVars, themeMode } from "@/lib/theme";
+import { themeBootScript, themeCss, themeMode } from "@/lib/theme";
 import {
   SITE_URL,
   fetchCategories,
@@ -123,18 +123,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-mode={themeMode(config.appearance)}
-      style={
-        {
-          ...themeInlineVars(config.appearance),
-          // No blink: the page background itself is the set
-          // theme's background from the first byte.
-          backgroundColor:
-            config.appearance.mode === "light"
-              ? config.appearance.colorsLight.background
-              : config.appearance.colorsDark.background,
-          colorScheme: config.appearance.mode === "light" ? "light" : "dark",
-        } as React.CSSProperties
-      }
       suppressHydrationWarning
       className={`h-full antialiased ${body.variable} ${display.variable}`}
     >

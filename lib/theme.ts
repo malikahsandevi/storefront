@@ -56,8 +56,8 @@ export function themeInlineVars(appearance: StoreAppearance): Record<string, str
 
 export function themeCss(appearance: StoreAppearance): string {
   return (
-    `:root[data-mode="dark"]{${varsFor(appearance.colorsDark, false)}}` +
-    `:root[data-mode="light"]{${varsFor(appearance.colorsLight, true)}}`
+    `:root[data-mode="dark"]{${varsFor(appearance.colorsDark, false)};background-color:${appearance.colorsDark.background};color-scheme:dark}` +
+    `:root[data-mode="light"]{${varsFor(appearance.colorsLight, true)};background-color:${appearance.colorsLight.background};color-scheme:light}`
   );
 }
 
