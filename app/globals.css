@@ -7836,3 +7836,34 @@ body {
   width: 0;
   height: 0;
 }
+
+.hdr__menu-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 12px;
+  background: var(--mkt-card, var(--sf-bg-2));
+  border-bottom: 1px solid var(--sf-line);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sf-text);
+}
+.hdr__menu-head button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--sf-line);
+  border-radius: 50%;
+  background: none;
+  color: var(--sf-text);
+  font-size: 15px;
+  cursor: pointer;
+}
+.hdr__menu-head button:hover {
+  background: color-mix(in srgb, var(--sf-text) 6%, transparent);
+}

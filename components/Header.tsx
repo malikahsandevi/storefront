@@ -1062,6 +1062,10 @@ export default function Header({
           createPortal(
           <div className="hdr__panel">
             <div className="hdr__panel-card">
+              <div className="hdr__menu-head">
+                <span>Categories</span>
+                <button type="button" aria-label="Close categories" onClick={() => setPanel("none")}>✕</button>
+              </div>
               <nav className="hdr__mobile-links" aria-label="Menu">
                 {menuRows.map((row) =>
                   row.auth ? (
