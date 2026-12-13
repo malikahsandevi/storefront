@@ -7913,3 +7913,16 @@ button.hdr__nav-link {
     width: auto;
   }
 }
+
+/* Wider searchbar in 768-1023 viewport range. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hdr__search {
+    width: 320px;
+    flex: 0 1 320px;
+    min-width: 200px;
+  }
+  .hdr__search:focus-within {
+    width: 380px;
+    flex: 0 1 380px;
+  }
+}
