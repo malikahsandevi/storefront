@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { discountPercent, type CatalogProduct } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { useCartUI } from "./CartDrawer";
@@ -23,11 +23,78 @@ export function ProductGallery({ product }: { product: CatalogProduct }) {
       ? [{ url: product.image, alt: product.name, isMain: true }]
       : [];
   const [active, setActive] = useState(0);
+  const [prev, setPrev] = useState<number | null>(null);
+  const [paused, setPaused] = useState(false);
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const current = images[active] || images[0];
   const discount = discountPercent(product);
+
+  const go = useCallback(
+    (next: number, fromThumb = false) => {
+      if (images.length < 2) return;
+      const target = (next + images.length) % images.length;
+      if (target === active) return;
+      const gallery = galleryRef.current;
+      const thumb = thumbRefs.current[target];
+      if (fromThumb && gallery && thumb) {
+        // Fly a clone from the small thumbnail box up over the big image.
+        const g = gallery.getBoundingClientRect();
+        const t = thumb.getBoundingClientRect();
+        const clone = document.createElement("img");
+        clone.src = images[target].url;
+        clone.alt = "";
+        Object.assign(clone.style, {
+          position: "fixed",
+          left: `${t.left}px`,
+          top: `${t.top}px`,
+          width: `${t.width}px`,
+          height: `${t.height}px`,
+          objectFit: "cover",
+          borderRadius: "14px",
+          zIndex: "9999",
+          pointerEvents: "none",
+          margin: "0",
+        });
+        document.body.appendChild(clone);
+        const anim = clone.animate(
+          [
+            { left: `${t.left}px`, top: `${t.top}px`, width: `${t.width}px`, height: `${t.height}px`, borderRadius: "14px", opacity: 1 },
+            { left: `${g.left}px`, top: `${g.top}px`, width: `${g.width}px`, height: `${g.height}px`, borderRadius: "20px", opacity: 1 },
+          ],
+          { duration: 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        );
+        anim.onfinish = () => clone.remove();
+      }
+      setPrev(active);
+      setActive(target);
+    },
+    [active, images],
+  );
+
+  // Auto-change every 4s; pauses on hover/focus and after manual picks
+  // the interval simply restarts from the newly shown image.
+  useEffect(() => {
+    if (images.length < 2 || paused) return;
+    timerRef.current = setInterval(() => go(active + 1), 4000);
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [active, images.length, paused, go]);
+
   return (
-    <div>
-      <div className="mk-gallery">
+    <div
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="mk-gallery" ref={galleryRef}>
+        {prev !== null && images[prev] && prev !== active && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={images[prev].url} alt="" loading="lazy" className="mk-gallery__img mk-gallery__img--under" />
+        )}
         {current ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -47,14 +114,30 @@ export function ProductGallery({ product }: { product: CatalogProduct }) {
             −{discount}%
           </Badge>
         )}
+        {images.length > 1 && (
+          <>
+            <button type="button" className="mk-gallery__nav mk-gallery__nav--prev" aria-label="Previous image" onClick={() => go(active - 1)}>
+              ‹
+            </button>
+            <button type="button" className="mk-gallery__nav mk-gallery__nav--next" aria-label="Next image" onClick={() => go(active + 1)}>
+              ›
+            </button>
+            <span className="mk-gallery__count" aria-hidden>
+              {active + 1} / {images.length}
+            </span>
+          </>
+        )}
       </div>
       {images.length > 1 && (
         <div className="mk-thumbs">
           {images.map((image, i) => (
             <button
               key={`${image.url}-${i}`}
+              ref={(el) => {
+                thumbRefs.current[i] = el;
+              }}
               type="button"
-              onClick={() => setActive(i)}
+              onClick={() => go(i, true)}
               aria-label={`View image ${i + 1}`}
               aria-pressed={i === active}
               className={`mk-thumb${i === active ? " is-on" : ""}`}
