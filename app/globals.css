@@ -7883,3 +7883,10 @@ body {
     display: none;
   }
 }
+
+button.hdr__nav-link {
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
