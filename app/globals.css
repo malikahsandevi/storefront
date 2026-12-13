@@ -390,10 +390,10 @@ textarea:focus-visible {
   inset: 0;
   z-index: -1;
   background: linear-gradient(
-    125deg,
-    transparent 38%,
-    rgb(255 255 255 / 0.26) 50%,
-    transparent 62%
+    140deg,
+    transparent 42%,
+    rgb(255 255 255 / 0.3) 50%,
+    transparent 58%
   );
   transform: translateX(-120%);
   transition: transform 0.8s var(--ease);
