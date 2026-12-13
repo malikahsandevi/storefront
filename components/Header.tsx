@@ -896,7 +896,7 @@ export default function Header({
                 autoComplete="off"
                 className="hdr__search-field"
               />
-              <span className="hdr__kbd" aria-hidden>⌘K</span>
+              
               {/* Search dropdown (Ahsan, 2026-12-07: the expanded
                   search panel is REMOVED — typing happens in the
                   bar's own field, and the live results hang in this
