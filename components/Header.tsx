@@ -812,36 +812,36 @@ export default function Header({
                       }
                     }}
                   >
-                    <Link
-                      href={`/category/${category.slug}`}
+                    {subs.length ? (
+                    <button
+                      type="button"
                       className="hdr__nav-link"
-                      onClick={(e) => {
-                        // Click opens the popup like hover, no
-                        // page redirect (Ahsan, 2026-12-13).
-                        if (subs.length) {
-                          e.preventDefault();
-                          const id = String(category._id);
-                          if (mega === id && megaClickRef.current === id) {
-                            megaClickRef.current = null;
-                            closeMega();
-                          } else {
-                            megaClickRef.current = id;
-                            openMega(id);
-                          }
-                        } else closeMega();
+                      onClick={() => {
+                        // Click opens popup, never redirects.
+                        const id = String(category._id);
+                        if (mega === id && megaClickRef.current === id) {
+                          megaClickRef.current = null;
+                          closeMega();
+                        } else {
+                          megaClickRef.current = id;
+                          openMega(id);
+                        }
                       }}
-                      aria-haspopup={subs.length ? "true" : undefined}
-                      aria-expanded={
-                        subs.length ? mega === String(category._id) : undefined
-                      }
+                      aria-haspopup="true"
+                      aria-expanded={mega === String(category._id)}
                     >
                       {category.name}
                       {/* Dropdown caret: only on categories WITH
                           subcategories — the same set that opens
                           the mega panel — so visitors can tell
                           which pill items open it. */}
-                      {subs.length > 0 && <IconCaretDown className="hdr__nav-caret" />}
+                      <IconCaretDown className="hdr__nav-caret" />
+                    </button>
+                    ) : (
+                    <Link href={`/category/${category.slug}`} className="hdr__nav-link" onClick={() => closeMega()}>
+                      {category.name}
                     </Link>
+                    )}
                   </li>
                 );
               })}
