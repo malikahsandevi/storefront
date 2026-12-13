@@ -2600,7 +2600,7 @@ a.tick__fact:hover {
 .hdr__nav-fade--prev {
   left: 0;
   justify-content: flex-start;
-  padding-left: 7px;
+  padding-left: 5px;
   border-radius: 999px 0 0 999px;
   background: linear-gradient(
     to right,
@@ -2611,7 +2611,7 @@ a.tick__fact:hover {
 .hdr__nav-fade--next {
   right: 0;
   justify-content: flex-end;
-  padding-right: 7px;
+  padding-right: 5px;
   border-radius: 0 999px 999px 0;
   background: linear-gradient(
     to left,
