@@ -7794,3 +7794,15 @@ body {
 /* Menu open: header STAYS sticky at the top (Ahsan,
    2026-12-13) — the grown header sticks, categories scroll
    inside their own list, page scrolls underneath. */
+
+/* Menu open: backdrop blocks clicks to the page behind;
+   clicking it closes the menu. Header (z 90) stays above. */
+.hdr__menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  border: 0;
+  padding: 0;
+  background: rgb(0 0 0 / 0.35);
+  cursor: pointer;
+}

@@ -1055,6 +1055,17 @@ export default function Header({
           </div>
         )}
 
+        {panel === "menu" &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <button
+              type="button"
+              className="hdr__menu-backdrop"
+              aria-label="Close categories"
+              onClick={() => setPanel("none")}
+            />,
+            document.body,
+          )}
         {/* Mobile menu panel */}
         {panel === "menu" && (
           <div className="hdr__panel hdr__panel--inline">
