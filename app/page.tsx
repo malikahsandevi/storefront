@@ -131,7 +131,7 @@ export default async function HomePage() {
         .filter((p) => p.brand)
         .map((p) => [p.brand!.slug || p.brand!.name, p.brand!] as const),
     ).values(),
-  ].slice(0, 6);
+  ];
   // The hero lead names only categories that actually carry
   // products right now — never a hard-coded department the
   // catalog may not have.
@@ -382,9 +382,18 @@ export default async function HomePage() {
             <SectionHeading title="Shop by brand" id="brands-heading" />
             <div className="mk-brands" data-reveal>
               {brands.map((brand) => (
-                <div key={brand.slug || brand.name} className="mk-brand">
-                  {brand.name}
-                </div>
+                <Link
+                  key={brand.slug || brand.name}
+                  href={`/shop?brand=${encodeURIComponent(brand.slug || brand.name)}`}
+                  className="mk-brand"
+                  aria-label={`Shop ${brand.name} products`}
+                >
+                  {brand.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={brand.logo} alt={brand.name} loading="lazy" className="mk-brand__logo" />
+                  ) : null}
+                  <span>{brand.name}</span>
+                </Link>
               ))}
             </div>
           </div>

@@ -35,6 +35,7 @@ export default async function ShopPage({
   const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const filters: CatalogFilters = {
     category: one(params.category),
+    brand: one(params.brand),
     q: one(params.q),
     min: one(params.min),
     max: one(params.max),
@@ -46,6 +47,7 @@ export default async function ShopPage({
     fetchCategories(),
     fetchProducts({
       category: filters.category,
+      brand: filters.brand,
       search: filters.q,
       minPrice: filters.min,
       maxPrice: filters.max,

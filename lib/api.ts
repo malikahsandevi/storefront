@@ -89,7 +89,7 @@ export interface CatalogProduct {
   image: string;
   images: ProductImage[];
   category: { _id: string; name: string; slug: string } | null;
-  brand: { _id: string; name: string; slug: string } | null;
+  brand: { _id: string; name: string; slug: string; logo?: string } | null;
   variants: { name: string; options: string[] }[];
   /** The sellable combinations (Phase 10): each owns its price/stock,
    *  keyed by its label ("Size: M, Color: Red"). Empty for simple
@@ -398,6 +398,7 @@ export async function fetchCategories(): Promise<CatalogCategory[]> {
 
 export interface ProductQuery {
   category?: string;
+  brand?: string;
   search?: string;
   minPrice?: string;
   maxPrice?: string;
@@ -411,6 +412,7 @@ export async function fetchProducts(
 ): Promise<{ products: CatalogProduct[]; total: number; page: number; pages: number }> {
   const params = new URLSearchParams();
   if (query.category) params.set("category", query.category);
+  if (query.brand) params.set("brand", query.brand);
   if (query.search) params.set("search", query.search);
   if (query.minPrice) params.set("minPrice", query.minPrice);
   if (query.maxPrice) params.set("maxPrice", query.maxPrice);

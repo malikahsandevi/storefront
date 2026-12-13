@@ -7933,3 +7933,24 @@ button.hdr__nav-link {
     flex: 0 1 440px;
   }
 }
+
+.mk-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.mk-brand:hover {
+  border-color: var(--sf-primary);
+  color: var(--sf-text);
+  transform: translateY(-2px);
+}
+.mk-brand__logo {
+  height: 36px;
+  width: auto;
+  max-width: 80%;
+  object-fit: contain;
+}

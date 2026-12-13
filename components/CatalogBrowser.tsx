@@ -10,6 +10,7 @@ import type { CatalogCategory, CatalogProduct } from "@/lib/api";
 
 export interface CatalogFilters {
   category?: string;
+  brand?: string;
   q?: string;
   min?: string;
   max?: string;
@@ -29,6 +30,7 @@ const SORTS: { value: string; label: string }[] = [
 function pageHref(basePath: string, filters: CatalogFilters, page: number): string {
   const params = new URLSearchParams();
   if (filters.category) params.set("category", filters.category);
+  if (filters.brand) params.set("brand", filters.brand);
   if (filters.q) params.set("q", filters.q);
   if (filters.min) params.set("min", filters.min);
   if (filters.max) params.set("max", filters.max);
@@ -80,6 +82,7 @@ export default function CatalogBrowser({
   const activeCount =
     (filters.q ? 1 : 0) +
     (!lockedCategory && filters.category ? 1 : 0) +
+    (filters.brand ? 1 : 0) +
     (filters.min ? 1 : 0) +
     (filters.max ? 1 : 0) +
     (filters.sort && filters.sort !== "newest" ? 1 : 0);
@@ -96,6 +99,7 @@ export default function CatalogBrowser({
           <label htmlFor="f-q" className="flabel">Search</label>
           <div className="mk-fsearch">
             <IconSearch className="mk-fsearch__icon" />
+            {filters.brand ? <input type="hidden" name="brand" value={filters.brand} /> : null}
             <input id="f-q" name="q" type="search" defaultValue={filters.q || ""} placeholder="Product name…" className="input mk-fsearch__input" />
           </div>
         </div>
