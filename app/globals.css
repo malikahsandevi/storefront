@@ -389,11 +389,14 @@ textarea:focus-visible {
   position: absolute;
   inset: 0;
   z-index: -1;
+  /* 116deg = band parallel to the dual divider's skewX(-26deg)
+     line, so the glass shine and the thick divider share the
+     exact same slant. */
   background: linear-gradient(
-    140deg,
-    transparent 42%,
+    116deg,
+    transparent 43%,
     rgb(255 255 255 / 0.3) 50%,
-    transparent 58%
+    transparent 57%
   );
   transform: translateX(-120%);
   transition: transform 0.8s var(--ease);
