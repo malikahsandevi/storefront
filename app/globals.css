@@ -4590,7 +4590,7 @@ body {
     border: 0;
     box-shadow: none;
     border-radius: 0;
-    padding: 0;
+    padding: 0 59px;
     gap: 26px;
   }
   .hdr__nav-link {
@@ -7858,7 +7858,7 @@ body {
     border: 0;
     box-shadow: none;
     border-radius: 0;
-    padding: 0;
+    padding: 0 59px;
     gap: 22px;
   }
   .hdr__nav-link {
