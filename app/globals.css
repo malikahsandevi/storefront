@@ -7822,3 +7822,17 @@ body {
 @media (min-width: 1180px) {
   .hdr__searchpop-results { margin-inline: auto; }
 }
+
+/* Category popup: page-width card, centred, clean scrollbar. */
+.hdr__panel:has(.hdr__mobile-links) {
+  padding: 10px 16px 0;
+}
+.hdr__panel-card:has(.hdr__mobile-links) {
+  width: min(1140px, 100%);
+  margin-inline: auto;
+  scrollbar-width: none;
+}
+.hdr__panel-card:has(.hdr__mobile-links)::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
