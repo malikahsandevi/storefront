@@ -2675,7 +2675,7 @@ a.tick__fact:hover {
   display: flex;
   align-items: center;
   height: 40px;
-  padding: 0 16px;
+  padding: 5px 16px 0;
   font-family: var(--font-display);
   font-size: 13px;
   font-weight: 500;
