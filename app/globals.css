@@ -7830,3 +7830,40 @@ body {
     flex: 0 1 260px;
   }
 }
+
+/* Tablet is its OWN layout (Ahsan, 2026-12-13), not big
+   mobile: no bottom nav, no burger — category nav row sits
+   under the bar like desktop, full icon set in the bar. */
+@media (min-width: 750px) and (max-width: 1199px) {
+  .mk-bnav { display: none; }
+  body { padding-bottom: 0; }
+  .hdr__burger { display: none; }
+  .hdr__bar { height: auto; }
+  .hdr__bar-in {
+    flex-wrap: wrap;
+    padding-top: 10px;
+    row-gap: 0;
+    gap: 14px;
+  }
+  .hdr__nav {
+    display: block;
+    order: 3;
+    flex: 1 1 100%;
+    margin-top: 8px;
+    padding: 8px 0 10px;
+    border-top: 1px solid var(--mkt-line);
+  }
+  .hdr__nav-list {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    gap: 22px;
+  }
+  .hdr__nav-link {
+    height: auto;
+    padding: 4px 0;
+    font-size: 13.5px;
+  }
+}
