@@ -289,7 +289,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <ul className="grid gap-3">
               {reviews.map((review) => (
                 <li key={review._id}>
-                  <Card className="mk-review" data-reveal>
+                  <Card className="mk-review">
                     <div className="flex items-center gap-3">
                       <ReviewAvatar name={review.author.name} avatar={review.author.avatar} />
                       <div>
