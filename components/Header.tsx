@@ -296,7 +296,9 @@ export default function Header({
   const navItemRefs = useRef(new Map<string, HTMLLIElement>());
   const megaReducedMotion = () =>
     typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      // Tablet: no morph animation, panel appears directly.
+      window.innerWidth < 1200);
   const clearMegaTimer = () => {
     if (megaTimerRef.current !== null) {
       window.clearTimeout(megaTimerRef.current);
