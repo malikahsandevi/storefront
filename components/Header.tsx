@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { apiCall, discountPercent, formatMoney, type CatalogCategory, type CatalogProduct } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { useCartUI } from "./CartDrawer";
@@ -1053,7 +1054,9 @@ export default function Header({
         )}
 
         {/* Mobile menu panel */}
-        {panel === "menu" && (
+        {panel === "menu" &&
+          typeof document !== "undefined" &&
+          createPortal(
           <div className="hdr__panel">
             <div className="hdr__panel-card">
               <nav className="hdr__mobile-links" aria-label="Menu">
@@ -1094,8 +1097,9 @@ export default function Header({
                 )}
               </nav>
             </div>
-          </div>
-        )}
+          </div>,
+          document.body,
+          )}
       </header>
       </div>
     </>
