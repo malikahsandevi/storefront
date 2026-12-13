@@ -7868,22 +7868,6 @@ body {
   }
 }
 
-/* Tablet mega popup: in header flow under the nav row so it
-   always shows on hover/click at tablet widths. */
-@media (min-width: 750px) and (max-width: 1199px) {
-  .hdr__mega {
-    position: static;
-    padding: 0 16px 14px;
-    pointer-events: auto;
-  }
-  .hdr__mega-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  }
-  .hdr__mega-grid > *:last-child {
-    display: none;
-  }
-}
-
 button.hdr__nav-link {
   background: none;
   border: 0;
