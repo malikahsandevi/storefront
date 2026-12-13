@@ -7629,51 +7629,6 @@ body {
 .range-custom::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--sf-primary);border:2px solid var(--sf-surface);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .range-custom::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--sf-primary);border:2px solid var(--sf-surface)}
 
-/* ── Category popup redesign (2026-12-13) ─────────────────────
-   The popup itself scrolls (page locked behind it); main
-   categories read as tinted group headers, subcategories as
-   compact rows under them. */
-.hdr__panel-card:has(.hdr__mobile-links) {
-  max-height: calc(100dvh - 130px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-.hdr__mobile-links {
-  gap: 4px;
-  padding: 14px;
-}
-.hdr__mobile-links a:not(.hdr__mobile-sublink),
-.hdr__mobile-links button.hdr__mobile-authrow,
-.hdr__mobile-links button.hdr__mobile-theme {
-  margin-top: 10px;
-  padding: 14px 16px;
-  font-size: 16px;
-  font-weight: 700;
-  background: color-mix(in srgb, var(--sf-primary) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--sf-primary) 16%, transparent);
-  border-radius: 16px;
-}
-.hdr__mobile-links > :first-child {
-  margin-top: 0;
-}
-.hdr__mobile-links a:not(.hdr__mobile-sublink):hover,
-.hdr__mobile-links button.hdr__mobile-authrow:hover,
-.hdr__mobile-links button.hdr__mobile-theme:hover {
-  background: color-mix(in srgb, var(--sf-primary) 14%, transparent);
-}
-.hdr__mobile-links a.hdr__mobile-sublink {
-  padding: 10px 16px 10px 46px;
-  font-size: 14.5px;
-  border-radius: 12px;
-}
-.hdr__mobile-links a.hdr__mobile-sublink:hover {
-  background: color-mix(in srgb, var(--sf-text) 5%, transparent);
-}
-.hdr__mobile-links a.hdr__mobile-sublink .idx {
-  color: color-mix(in srgb, var(--sf-primary) 55%, transparent);
-}
-
 /* ── Mobile header icons (2026-12-13) ─────────────────────────
    Phone bar: burger + logo + Wishlist + Theme. Search, account,
    cart and currency live in the bottom nav on phones. Tablet
@@ -7732,21 +7687,6 @@ body {
 }
 .hdr__mega .hdr__panel-card {
   pointer-events: auto;
-}
-
-/* Category popup must appear over the CURRENT scroll position:
-   fixed under the bar, never anchored to the page top. */
-.hdr__panel:has(.hdr__mobile-links) {
-  position: fixed;
-  top: 76px;
-  left: 0;
-  right: 0;
-  z-index: 95;
-}
-@media (max-width: 1199px) {
-  .hdr__panel:has(.hdr__mobile-links) {
-    top: 64px;
-  }
 }
 
 /* Bottom-nav search popup (phones): fixed over current scroll. */
@@ -7823,47 +7763,3 @@ body {
   .hdr__searchpop-results { margin-inline: auto; }
 }
 
-/* Category popup: page-width card, centred, clean scrollbar. */
-.hdr__panel:has(.hdr__mobile-links) {
-  padding: 10px 16px 0;
-}
-.hdr__panel-card:has(.hdr__mobile-links) {
-  width: min(1140px, 100%);
-  margin-inline: auto;
-  scrollbar-width: none;
-}
-.hdr__panel-card:has(.hdr__mobile-links)::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-}
-
-.hdr__menu-head {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 18px 12px;
-  background: var(--mkt-card, var(--sf-bg-2));
-  border-bottom: 1px solid var(--sf-line);
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--sf-text);
-}
-.hdr__menu-head button {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--sf-line);
-  border-radius: 50%;
-  background: none;
-  color: var(--sf-text);
-  font-size: 15px;
-  cursor: pointer;
-}
-.hdr__menu-head button:hover {
-  background: color-mix(in srgb, var(--sf-text) 6%, transparent);
-}

@@ -124,16 +124,6 @@ export default function Header({
   };
   const [term, setTerm] = useState("");
   const [panel, setPanel] = useState<"none" | "menu">("none");
-  // Category popup open: page behind must not scroll — only the
-  // popup list scrolls (standing popup rule).
-  useEffect(() => {
-    if (panel !== "menu") return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [panel]);
   // The search dropdown (live results under the bar) — open
   // while the visitor is working in the header search field.
   const [searchOpen, setSearchOpen] = useState(false);
@@ -166,9 +156,8 @@ export default function Header({
       setSearchPanel(true);
     };
     const onMenu = () => {
-      // Popup only: never scroll the page — it opens over the
-      // current position and closing returns to the same spot.
       setPanel("menu");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
     window.addEventListener("mk:open-search", onSearch);
     window.addEventListener("mk:open-menu", onMenu);
@@ -567,6 +556,13 @@ export default function Header({
       storeName
     );
 
+  const tailLinks: { href: string; label: string; auth?: boolean }[] = [
+    { href: "/account/wishlist", label: "Wishlist" },
+    user
+      ? { href: "/account", label: "My Account" }
+      : { href: "/login", label: "Sign In", auth: true },
+  ];
+
   // Mobile menu rows: main entries keep the panel's sequential
   // numbering; subcategories ride directly under their main category
   // as indented rows (no hover on touch — they must be reachable).
@@ -602,6 +598,7 @@ export default function Header({
         main(`/category/${category.slug}`, category.name),
         ...walkSubs(category._id, 1),
       ]),
+      ...tailLinks.map((link) => main(link.href, link.label, link.auth)),
     ];
   })();
 
@@ -1057,15 +1054,9 @@ export default function Header({
         )}
 
         {/* Mobile menu panel */}
-        {panel === "menu" &&
-          typeof document !== "undefined" &&
-          createPortal(
+        {panel === "menu" && (
           <div className="hdr__panel">
             <div className="hdr__panel-card">
-              <div className="hdr__menu-head">
-                <span>Categories</span>
-                <button type="button" aria-label="Close categories" onClick={() => setPanel("none")}>✕</button>
-              </div>
               <nav className="hdr__mobile-links" aria-label="Menu">
                 {menuRows.map((row) =>
                   row.auth ? (
@@ -1102,11 +1093,28 @@ export default function Header({
                     </Link>
                   ),
                 )}
+                {/* The visitor's own theme switch, reachable on
+                    mobile too — same behaviour as the header icon:
+                    flips this device only, the menu stays open so
+                    the change is visible at once. */}
+                <button
+                  type="button"
+                  className="hdr__mobile-theme"
+                  aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                  onClick={toggleMode}
+                >
+                  <span className="idx" aria-hidden>–</span>
+                  <span>{mode === "dark" ? "Light Mode" : "Dark Mode"}</span>
+                  {mode === "dark" ? (
+                    <IconSun className="h-4 w-4 text-primary" />
+                  ) : (
+                    <IconMoon className="h-4 w-4 text-primary" />
+                  )}
+                </button>
               </nav>
             </div>
-          </div>,
-          document.body,
-          )}
+          </div>
+        )}
         {searchPanel &&
           typeof document !== "undefined" &&
           createPortal(
