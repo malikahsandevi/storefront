@@ -7791,8 +7791,6 @@ body {
   background: transparent;
 }
 
-/* Menu open: header stops being sticky so the page scrolls
-   normally past the grown header (Ahsan, 2026-12-13). */
-.hdr--menu-open {
-  position: static;
-}
+/* Menu open: header STAYS sticky at the top (Ahsan,
+   2026-12-13) — the grown header sticks, categories scroll
+   inside their own list, page scrolls underneath. */
