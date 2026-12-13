@@ -7725,3 +7725,13 @@ body {
     overflow: visible;
   }
 }
+
+/* Mega panel rough area: the full-width strip around the card
+   must not keep the popup alive — only the card itself does.
+   Hovering the rough sides closes it like leaving the panel. */
+.hdr__mega {
+  pointer-events: none;
+}
+.hdr__mega .hdr__panel-card {
+  pointer-events: auto;
+}

@@ -967,13 +967,11 @@ export default function Header({
             from the nav down into the panel keeps it open and
             leaving the bar shuts it. */}
         {megaCategory && panel === "none" && (
-          <div
-            className="hdr__panel hdr__mega"
-            onMouseEnter={cancelMegaGrace}
-            onMouseLeave={scheduleMegaClose}
-          >
+          <div className="hdr__panel hdr__mega">
             <div
               ref={megaCardRef}
+              onMouseEnter={cancelMegaGrace}
+              onMouseLeave={scheduleMegaClose}
               className={`hdr__panel-card${megaMorph ? " hdr__mega-card--morph" : ""}${megaMorph?.closing ? " hdr__mega-card--closing" : ""}${megaMorph?.stage === "to" ? " hdr__mega-card--paintin" : ""}`}
               style={megaMorphCardStyle}
             >
