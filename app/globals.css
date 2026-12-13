@@ -7926,3 +7926,10 @@ button.hdr__nav-link {
     flex: 0 1 380px;
   }
 }
+
+/* Desktop searchbar a bit narrower. */
+@media (min-width: 1024px) {
+  .hdr__search {
+    flex: 0 1 440px;
+  }
+}
