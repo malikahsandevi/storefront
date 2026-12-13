@@ -85,16 +85,28 @@ export function DualAddButton({ product, className = "" }: { product: CatalogPro
   const [added, setAdded] = useState(false);
   const out = product.stock <= 0;
   const hasVariants = (product.variantItems?.length ?? 0) > 0;
+  const [armed, setArmed] = useState<"left" | "right" | null>(null);
   const zone = (which: "left" | "right") => ({
     onMouseEnter: () => setSide(which),
     onMouseLeave: () => setSide(null),
     onFocus: () => setSide(which),
     onBlur: () => setSide(null),
   });
+  // Touch has no hover: first tap expands the side and shows the full
+  // label, second tap on the same side performs the action.
+  const touchGate = (which: "left" | "right") => (e: { preventDefault: () => void }) => {
+    if (typeof window !== "undefined" && window.matchMedia("(hover: none)").matches && armed !== which) {
+      e.preventDefault();
+      setArmed(which);
+      setSide(which);
+      return true;
+    }
+    return false;
+  };
   return (
     <div className={`dualbtn dualbtn--card ${side ? `dualbtn--${side}` : ""} ${className}`}>
       {hasVariants || out ? (
-        <Link href={`/product/${product.slug}`} className="dualbtn__zone dualbtn__zone--left" {...zone("left")}>
+        <Link href={`/product/${product.slug}`} className="dualbtn__zone dualbtn__zone--left" {...zone("left")} onClick={(e) => touchGate("left")(e)}>
           <span className="dualbtn__label">{out ? "Sold Out" : side === "left" ? "Select Options" : "Options"}</span>
           <IconArrow className="dualbtn__icon" />
         </Link>
@@ -103,7 +115,8 @@ export function DualAddButton({ product, className = "" }: { product: CatalogPro
           type="button"
           className="dualbtn__zone dualbtn__zone--left"
           {...zone("left")}
-          onClick={() => {
+          onClick={(e) => {
+            if (touchGate("left")(e)) return;
             addToCart(product, 1);
             setAdded(true);
             setTimeout(() => { setAdded(false); setOpen(true); }, 350);
@@ -115,7 +128,7 @@ export function DualAddButton({ product, className = "" }: { product: CatalogPro
       )}
       <span className="dualbtn__divider" aria-hidden />
       {hasVariants || out ? (
-        <Link href={`/product/${product.slug}`} className="dualbtn__zone dualbtn__zone--right" {...zone("right")}>
+        <Link href={`/product/${product.slug}`} className="dualbtn__zone dualbtn__zone--right" {...zone("right")} onClick={(e) => touchGate("right")(e)}>
           <IconBox className="dualbtn__icon" />
           <span className="dualbtn__label">View</span>
         </Link>
@@ -124,7 +137,7 @@ export function DualAddButton({ product, className = "" }: { product: CatalogPro
           type="button"
           className="dualbtn__zone dualbtn__zone--right"
           {...zone("right")}
-          onClick={() => { addToCart(product, 1); router.push("/checkout"); }}
+          onClick={(e) => { if (touchGate("right")(e)) return; addToCart(product, 1); router.push("/checkout"); }}
         >
           <IconBox className="dualbtn__icon" />
           <span className="dualbtn__label">Buy Now</span>

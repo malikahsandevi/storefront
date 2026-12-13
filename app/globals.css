@@ -3991,6 +3991,11 @@ a.tick__fact:hover {
     height: 15px;
   }
 }
+@media (hover: none) {
+  .dualbtn__zone:active {
+    background: rgb(255 255 255 / 0.14);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .dualbtn__zone,
   .dualbtn__label,
