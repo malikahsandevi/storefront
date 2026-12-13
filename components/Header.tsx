@@ -163,8 +163,9 @@ export default function Header({
       window.setTimeout(() => searchInputRef.current?.focus(), 350);
     };
     const onMenu = () => {
+      // Popup only: never scroll the page — it opens over the
+      // current position and closing returns to the same spot.
       setPanel("menu");
-      window.scrollTo({ top: 0, behavior: "smooth" });
     };
     window.addEventListener("mk:open-search", onSearch);
     window.addEventListener("mk:open-menu", onMenu);
