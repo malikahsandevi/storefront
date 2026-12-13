@@ -262,6 +262,7 @@ export default function Header({
   /** False only for a morph's first render (placed, not yet morphing). */
   const [megaPrimed, setMegaPrimed] = useState(false);
   const megaRef = useRef<string | null>(null);
+  const megaClickRef = useRef<string | null>(null);
   const megaMorphRef = useRef<MegaMorph | null>(null);
   const megaClosingRef = useRef(false);
   /** Category whose open morph starts once its panel has rendered. */
@@ -817,8 +818,14 @@ export default function Header({
                         // page redirect (Ahsan, 2026-12-13).
                         if (subs.length) {
                           e.preventDefault();
-                          if (mega === String(category._id)) closeMega();
-                          else openMega(String(category._id));
+                          const id = String(category._id);
+                          if (mega === id && megaClickRef.current === id) {
+                            megaClickRef.current = null;
+                            closeMega();
+                          } else {
+                            megaClickRef.current = id;
+                            openMega(id);
+                          }
                         } else closeMega();
                       }}
                       aria-haspopup={subs.length ? "true" : undefined}
