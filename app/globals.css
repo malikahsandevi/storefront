@@ -7811,8 +7811,9 @@ body {
    (not collapsed to icon) so typing works in tablet view. */
 @media (min-width: 750px) and (max-width: 1199px) {
   .hdr__search {
-    width: 170px;
-    flex: none;
+    width: 200px;
+    flex: 0 1 200px;
+    min-width: 130px;
   }
   .hdr__search-field {
     flex: 1;
@@ -7825,6 +7826,7 @@ body {
     right: auto;
     top: auto;
     height: 40px;
-    width: 220px;
+    width: 260px;
+    flex: 0 1 260px;
   }
 }
