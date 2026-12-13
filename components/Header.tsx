@@ -157,8 +157,9 @@ export default function Header({
     };
     const onMenu = () => {
       // Header is sticky, so the menu opens in place at the
-      // top — never scroll the page.
-      setPanel("menu");
+      // top — never scroll the page. Toggle: same button
+      // opens and closes it.
+      setPanel((p) => (p === "menu" ? "none" : "menu"));
     };
     window.addEventListener("mk:open-search", onSearch);
     window.addEventListener("mk:open-menu", onMenu);
