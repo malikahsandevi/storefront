@@ -168,16 +168,6 @@ export default function Header({
       window.removeEventListener("mk:open-menu", onMenu);
     };
   }, []);
-  useEffect(() => {
-    if (!mega) return;
-    const onDown = (e: MouseEvent) => {
-      const t = e.target as HTMLElement;
-      if (!t.closest(".hdr__nav") && !t.closest(".hdr__mega")) closeMega();
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mega]);
   // A press anywhere outside the search field and its dropdown
   // shuts the dropdown.
   useEffect(() => {
@@ -465,6 +455,16 @@ export default function Header({
       });
     });
   };
+  useEffect(() => {
+    if (!mega) return;
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as HTMLElement;
+      if (!t.closest(".hdr__nav") && !t.closest(".hdr__mega")) closeMega();
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mega]);
   const openMega = (id: string) => {
     // Re-entrant enter for the item already open/opening: while
     // the card morphs, it sweeps over the resting pointer, the
