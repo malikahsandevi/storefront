@@ -562,13 +562,6 @@ export default function Header({
       storeName
     );
 
-  const tailLinks: { href: string; label: string; auth?: boolean }[] = [
-    { href: "/account/wishlist", label: "Wishlist" },
-    user
-      ? { href: "/account", label: "My Account" }
-      : { href: "/login", label: "Sign In", auth: true },
-  ];
-
   // Mobile menu rows: main entries keep the panel's sequential
   // numbering; subcategories ride directly under their main category
   // as indented rows (no hover on touch — they must be reachable).
@@ -604,7 +597,6 @@ export default function Header({
         main(`/category/${category.slug}`, category.name),
         ...walkSubs(category._id, 1),
       ]),
-      ...tailLinks.map((link) => main(link.href, link.label, link.auth)),
     ];
   })();
 
