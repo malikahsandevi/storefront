@@ -137,6 +137,7 @@ export default function Header({
   // The search dropdown (live results under the bar) — open
   // while the visitor is working in the header search field.
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchPanel, setSearchPanel] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchFormRef = useRef<HTMLFormElement>(null);
   const searchDropRef = useRef<HTMLDivElement>(null);
@@ -160,8 +161,9 @@ export default function Header({
   // search field, so typing happens in the bar itself.
   useEffect(() => {
     const onSearch = () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      window.setTimeout(() => searchInputRef.current?.focus(), 350);
+      // Bottom-nav Search opens a search popup over the current
+      // position (the header field is hidden on phones).
+      setSearchPanel(true);
     };
     const onMenu = () => {
       // Popup only: never scroll the page — it opens over the
@@ -549,6 +551,7 @@ export default function Header({
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setSearchOpen(false);
+    setSearchPanel(false);
     searchInputRef.current?.blur();
     router.push(term.trim() ? `/shop?q=${encodeURIComponent(term.trim())}` : "/shop");
   };
@@ -1099,6 +1102,25 @@ export default function Header({
             </div>
           </div>,
           document.body,
+          )}
+        {searchPanel &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="hdr__searchpop" role="dialog" aria-label="Search">
+              <button type="button" className="hdr__searchpop-back" aria-label="Close search" onClick={() => setSearchPanel(false)} />
+              <form className="hdr__searchpop-card" onSubmit={submitSearch}>
+                <IconSearch />
+                <input
+                  autoFocus
+                  value={term}
+                  onChange={(e) => setTerm(e.target.value)}
+                  placeholder="Search products..."
+                  aria-label="Search products"
+                />
+                <button type="submit">Search</button>
+              </form>
+            </div>,
+            document.body,
           )}
       </header>
       </div>

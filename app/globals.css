@@ -7748,3 +7748,61 @@ body {
     top: 64px;
   }
 }
+
+/* Bottom-nav search popup (phones): fixed over current scroll. */
+.hdr__searchpop {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+}
+.hdr__searchpop-back {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgb(0 0 0 / 0.45);
+  cursor: pointer;
+}
+.hdr__searchpop-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1140px;
+  margin: 76px 16px 0;
+  padding: 10px 12px;
+  background: var(--mkt-card, var(--sf-bg-2));
+  border: 1.5px solid var(--sf-primary);
+  border-radius: 18px;
+  box-shadow: var(--shadow-overlay);
+  animation: panelin 0.35s var(--ease);
+}
+@media (min-width: 1180px) {
+  .hdr__searchpop-card { margin-inline: auto; }
+}
+.hdr__searchpop-card svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--sf-muted);
+}
+.hdr__searchpop-card input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--sf-text);
+  font: inherit;
+  font-size: 16px;
+}
+.hdr__searchpop-card button[type="submit"] {
+  flex: none;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sf-primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
