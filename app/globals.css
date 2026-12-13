@@ -7790,3 +7790,9 @@ body {
 .hdr__panel--inline .hdr__panel-card::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Menu open: header stops being sticky so the page scrolls
+   normally past the grown header (Ahsan, 2026-12-13). */
+.hdr--menu-open {
+  position: static;
+}

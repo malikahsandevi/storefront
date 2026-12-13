@@ -737,7 +737,7 @@ export default function Header({
   return (
     <>
       {announcement && <div className="mk-announce">{announcement}</div>}
-      <div className={`hdr${scrolled ? " is-scrolled" : ""}`}>
+      <div className={`hdr${scrolled ? " is-scrolled" : ""}${panel === "menu" ? " hdr--menu-open" : ""}`}>
       {/* Main bar. The mega panel's hover region is the nav row
           plus the panel itself (handlers on both below) — leaving
           that region, not just the bar, closes the panel. */}
