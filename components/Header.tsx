@@ -696,7 +696,7 @@ export default function Header({
           <Link
             href={`/product/${product.slug}`}
             className="hdr__search-main"
-            onClick={() => setSearchOpen(false)}
+            onClick={() => { setSearchOpen(false); setSearchPanel(false); }}
           >
             <span className="hdr__search-thumb">
               {thumb ? (
@@ -1119,6 +1119,37 @@ export default function Header({
                 />
                 <button type="submit">Search</button>
               </form>
+              {term.trim() && (
+                <div className="hdr__searchpop-results">
+                  <div className="hdr__search-results">
+                    {searchBusy && !searchResults ? (
+                      <p className="hdr__search-note">Searching…</p>
+                    ) : resultList.length > 0 ? (
+                      <>
+                        <ul>{resultList.map(renderSearchRow)}</ul>
+                        <Link
+                          href={`/shop?q=${encodeURIComponent(term.trim())}`}
+                          className="hdr__search-foot"
+                          onClick={() => setSearchPanel(false)}
+                        >
+                          <span>See all results for &ldquo;{term.trim()}&rdquo;</span>
+                          <IconArrow className="h-4 w-4 shrink-0" />
+                        </Link>
+                      </>
+                    ) : searchResults ? (
+                      <p className="hdr__search-note">No products match &ldquo;{term.trim()}&rdquo;.</p>
+                    ) : (
+                      <p className="hdr__search-note">Searching…</p>
+                    )}
+                    {picks.length > 0 && (
+                      <>
+                        <p className="hdr__search-picks-head">You may also like</p>
+                        <ul>{picks.map(renderSearchRow)}</ul>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>,
             document.body,
           )}

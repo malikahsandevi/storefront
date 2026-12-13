@@ -7806,3 +7806,19 @@ body {
   font-weight: 700;
   cursor: pointer;
 }
+
+.hdr__searchpop-results {
+  position: relative;
+  max-width: 1140px;
+  margin: 10px 16px 0;
+  max-height: calc(100dvh - 190px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--mkt-card, var(--sf-bg-2));
+  border: 1px solid var(--sf-line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-overlay);
+}
+@media (min-width: 1180px) {
+  .hdr__searchpop-results { margin-inline: auto; }
+}
