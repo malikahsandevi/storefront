@@ -123,6 +123,16 @@ export default function Header({
   };
   const [term, setTerm] = useState("");
   const [panel, setPanel] = useState<"none" | "menu">("none");
+  // Category popup open: page behind must not scroll — only the
+  // popup list scrolls (standing popup rule).
+  useEffect(() => {
+    if (panel !== "menu") return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [panel]);
   // The search dropdown (live results under the bar) — open
   // while the visitor is working in the header search field.
   const [searchOpen, setSearchOpen] = useState(false);
