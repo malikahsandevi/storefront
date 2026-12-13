@@ -7896,3 +7896,20 @@ button.hdr__nav-link {
     color: var(--sf-primary-dark);
   }
 }
+
+/* Desktop searchbar from 1024 up (not 1200). */
+@media (min-width: 1024px) {
+  .hdr__search-field {
+    flex: 1;
+    width: 100%;
+    opacity: 1;
+  }
+  .hdr__search:focus-within {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    height: 46px;
+    width: auto;
+  }
+}
