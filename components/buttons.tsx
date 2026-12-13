@@ -95,7 +95,7 @@ export function DualAddButton({ product, className = "" }: { product: CatalogPro
     <div className={`dualbtn dualbtn--card ${side ? `dualbtn--${side}` : ""} ${className}`}>
       {hasVariants || out ? (
         <Link href={`/product/${product.slug}`} className="dualbtn__zone dualbtn__zone--left" {...zone("left")}>
-          <span className="dualbtn__label">{out ? "Out of Stock" : "Select Options"}</span>
+          <span className="dualbtn__label">{out ? "Sold Out" : side === "left" ? "Select Options" : "Options"}</span>
           <IconArrow className="dualbtn__icon" />
         </Link>
       ) : (
@@ -109,7 +109,7 @@ export function DualAddButton({ product, className = "" }: { product: CatalogPro
             setTimeout(() => { setAdded(false); setOpen(true); }, 350);
           }}
         >
-          <span className="dualbtn__label">{added ? "Added" : "Add to Cart"}</span>
+          <span className="dualbtn__label">{added ? "Added" : side === "left" ? "Add to Cart" : "Add"}</span>
           {added ? <IconCheck className="dualbtn__icon" /> : <IconArrow className="dualbtn__icon" />}
         </button>
       )}
