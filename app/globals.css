@@ -7735,3 +7735,18 @@ body {
 .hdr__mega .hdr__panel-card {
   pointer-events: auto;
 }
+
+/* Category popup must appear over the CURRENT scroll position:
+   fixed under the bar, never anchored to the page top. */
+.hdr__panel:has(.hdr__mobile-links) {
+  position: fixed;
+  top: 76px;
+  left: 0;
+  right: 0;
+  z-index: 95;
+}
+@media (max-width: 1199px) {
+  .hdr__panel:has(.hdr__mobile-links) {
+    top: 64px;
+  }
+}
