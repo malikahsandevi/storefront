@@ -1555,7 +1555,7 @@ a.tick__fact:hover {
 }
 .chain__node {
   position: relative;
-  width: 78px;
+  width: 96px;
   height: 78px;
   display: grid;
   place-items: center;
@@ -2604,7 +2604,7 @@ a.tick__fact:hover {
   border-radius: 999px 0 0 999px;
   background: linear-gradient(
     to right,
-    color-mix(in srgb, var(--sf-text) 4%, var(--sf-bg)) 22%,
+    color-mix(in srgb, var(--sf-text) 4%, var(--sf-bg)) 62%,
     transparent
   );
 }
@@ -2615,7 +2615,7 @@ a.tick__fact:hover {
   border-radius: 0 999px 999px 0;
   background: linear-gradient(
     to left,
-    color-mix(in srgb, var(--sf-text) 4%, var(--sf-bg)) 22%,
+    color-mix(in srgb, var(--sf-text) 4%, var(--sf-bg)) 62%,
     transparent
   );
 }
