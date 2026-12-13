@@ -2808,7 +2808,7 @@ a.tick__fact:hover {
   border-bottom-width: 2px;
   border-radius: 6px;
 }
-@media (max-width: 1399px) {
+@media (max-width: 1023px) {
   .hdr__kbd {
     display: none;
   }
