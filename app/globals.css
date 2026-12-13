@@ -383,8 +383,7 @@ textarea:focus-visible {
    primary buttons, the drawer's dual button shell and any ghost
    button carrying .btn--shine (the drawer's Shop More). */
 .btn--primary::after,
-.btn--shine::after,
-.dualbtn::after {
+.btn--shine::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -410,8 +409,7 @@ textarea:focus-visible {
     0 18px 50px -10px var(--sf-glow);
 }
 .btn--primary:hover::after,
-.btn--shine:hover::after,
-.dualbtn:hover::after {
+.btn--shine:hover::after {
   transform: translateX(120%);
 }
 .btn--primary:active {
