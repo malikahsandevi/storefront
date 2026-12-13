@@ -922,7 +922,7 @@ export default function Header({
                 </div>
               )}
             </form>
-            <Link href="/account/wishlist" className="hdr__icon hdr__icon--labeled" aria-label="Wishlist">
+            <Link href="/account/wishlist" className="hdr__icon hdr__icon--labeled hdr__wish" aria-label="Wishlist">
               <IconHeart />
               <span className="hdr__icon-label" aria-hidden>Wishlist</span>
               {wishlist.length > 0 && (
@@ -937,7 +937,7 @@ export default function Header({
                 mid-validation and read as already-signed-in, which
                 is why he ordered it gone. */}
             {user ? (
-              <Link href="/account" className="hdr__icon hdr__icon--labeled" aria-label="My account">
+              <Link href="/account" className="hdr__icon hdr__icon--labeled hdr__acct" aria-label="My account">
                 <IconUser />
                 <span className="hdr__icon-label" aria-hidden>Account</span>
               </Link>
@@ -955,7 +955,7 @@ export default function Header({
             >
               {mode === "dark" ? <IconSun /> : <IconMoon />}
             </button>
-            <button type="button" className="hdr__icon hdr__icon--labeled" aria-label="Cart" onClick={() => setCartOpen(true)}>
+            <button type="button" className="hdr__icon hdr__icon--labeled hdr__cartbtn" aria-label="Cart" onClick={() => setCartOpen(true)}>
               <IconBag />
               <span className="hdr__icon-label" aria-hidden>Cart</span>
               {cartCount > 0 && (

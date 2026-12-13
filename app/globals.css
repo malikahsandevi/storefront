@@ -7672,3 +7672,53 @@ body {
 .hdr__mobile-links a.hdr__mobile-sublink .idx {
   color: color-mix(in srgb, var(--sf-primary) 55%, transparent);
 }
+
+/* ── Mobile header icons (2026-12-13) ─────────────────────────
+   Phone bar: burger + logo + Wishlist + Theme. Search, account,
+   cart and currency live in the bottom nav on phones. Tablet
+   keeps the full set, labels off, nothing squeezed out. */
+@media (max-width: 749px) {
+  .hdr__theme-toggle {
+    display: grid;
+  }
+  .hdr__actions .hdr__search,
+  .hdr__actions .hdr__login,
+  .hdr__actions .hdr__acct,
+  .hdr__actions .hdr__cartbtn,
+  .hdr__actions .cur-switch {
+    display: none;
+  }
+  .hdr__actions {
+    margin-left: auto;
+    flex: none;
+  }
+}
+@media (min-width: 750px) and (max-width: 1199px) {
+  .hdr__theme-toggle {
+    display: grid;
+  }
+  .hdr__actions {
+    flex: none;
+    margin-left: auto;
+  }
+  .hdr__search {
+    flex: 0 1 260px;
+    min-width: 0;
+  }
+}
+/* Card dual button on narrow cards: BUY NOW must never truncate. */
+@media (max-width: 560px) {
+  .dualbtn--card .dualbtn__zone {
+    gap: 4px;
+    padding: 0 6px;
+    font-size: 9.5px;
+  }
+  .dualbtn--card .dualbtn__icon {
+    width: 13px;
+    height: 13px;
+    flex: none;
+  }
+  .dualbtn--card .dualbtn__label {
+    overflow: visible;
+  }
+}

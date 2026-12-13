@@ -52,7 +52,7 @@ export default function CurrencySwitcher({
   const options = [baseCurrency, ...exchangeRates.map((entry) => entry.code)];
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="relative cur-switch">
       <button
         type="button"
         className="hdr__icon"
