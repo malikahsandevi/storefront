@@ -7633,7 +7633,7 @@ body {
    Phone bar: burger + logo + Wishlist + Theme. Search, account,
    cart and currency live in the bottom nav on phones. Tablet
    keeps the full set, labels off, nothing squeezed out. */
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .hdr__theme-toggle {
     display: grid;
   }
@@ -7649,7 +7649,7 @@ body {
     flex: none;
   }
 }
-@media (min-width: 750px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .hdr__theme-toggle {
     display: grid;
   }
@@ -7809,7 +7809,7 @@ body {
 
 /* Tablet: search field stays visible and usable in the bar
    (not collapsed to icon) so typing works in tablet view. */
-@media (min-width: 750px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .hdr__search {
     width: 200px;
     flex: 0 1 200px;
@@ -7834,7 +7834,7 @@ body {
 /* Tablet is its OWN layout (Ahsan, 2026-12-13), not big
    mobile: no bottom nav, no burger — category nav row sits
    under the bar like desktop, full icon set in the bar. */
-@media (min-width: 750px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .mk-bnav { display: none; }
   body { padding-bottom: 0; }
   .hdr__burger { display: none; }
@@ -7876,7 +7876,7 @@ button.hdr__nav-link {
 }
 
 /* Tablet category bar exactly like big screen. */
-@media (min-width: 750px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .hdr__nav-link {
     font-family: var(--font-body);
     font-weight: 600;
@@ -7915,7 +7915,7 @@ button.hdr__nav-link {
 }
 
 /* Wider searchbar in 768-1023 viewport range. */
-@media (min-width: 750px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .hdr__search {
     width: 320px;
     flex: 0 1 320px;
