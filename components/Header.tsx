@@ -168,6 +168,16 @@ export default function Header({
       window.removeEventListener("mk:open-menu", onMenu);
     };
   }, []);
+  useEffect(() => {
+    if (!mega) return;
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as HTMLElement;
+      if (!t.closest(".hdr__nav") && !t.closest(".hdr__mega")) closeMega();
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mega]);
   // A press anywhere outside the search field and its dropdown
   // shuts the dropdown.
   useEffect(() => {
@@ -802,7 +812,15 @@ export default function Header({
                     <Link
                       href={`/category/${category.slug}`}
                       className="hdr__nav-link"
-                      onClick={() => closeMega()}
+                      onClick={(e) => {
+                        // Click opens the popup like hover, no
+                        // page redirect (Ahsan, 2026-12-13).
+                        if (subs.length) {
+                          e.preventDefault();
+                          if (mega === String(category._id)) closeMega();
+                          else openMega(String(category._id));
+                        } else closeMega();
+                      }}
                       aria-haspopup={subs.length ? "true" : undefined}
                       aria-expanded={
                         subs.length ? mega === String(category._id) : undefined
