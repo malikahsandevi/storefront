@@ -7874,3 +7874,25 @@ button.hdr__nav-link {
   font: inherit;
   cursor: pointer;
 }
+
+/* Tablet category bar exactly like big screen. */
+@media (min-width: 750px) and (max-width: 1199px) {
+  .hdr__nav-link {
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--sf-text);
+    border-radius: 0;
+  }
+  .hdr__nav-link:hover {
+    color: var(--sf-primary-dark);
+    background: none;
+    box-shadow: none;
+  }
+  .hdr__nav-caret { color: var(--sf-muted-2); }
+  .hdr__nav-link:hover .hdr__nav-caret,
+  .hdr__nav-link[aria-expanded="true"] .hdr__nav-caret {
+    color: var(--sf-primary-dark);
+  }
+}
