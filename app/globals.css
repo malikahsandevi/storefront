@@ -202,7 +202,7 @@ textarea:focus-visible {
   margin-inline: auto;
   padding-inline: 32px;
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .wrap,
   .hwrap {
     padding-inline: 16px;
@@ -239,7 +239,7 @@ textarea:focus-visible {
     padding: 96px 0;
   }
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .sec {
     padding: 72px 0;
   }
@@ -322,7 +322,7 @@ textarea:focus-visible {
 .head--split > div {
   max-width: 760px;
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .head--split {
     display: block;
   }
@@ -481,7 +481,7 @@ textarea:focus-visible {
 .panel--pad {
   padding: 26px;
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .panel--pad {
     padding: 20px;
   }
@@ -527,7 +527,7 @@ a.panel:hover {
 /* Phones: fields render at 16px so iOS Safari does not auto-zoom
    the page on focus (its threshold is 16px; the desktop 15px made
    every form on a real phone lurch on tap). */
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .input {
     font-size: 16px;
   }
@@ -558,7 +558,7 @@ input[type="search"]::-webkit-search-decoration {
 .filterbar__toggle {
   display: none;
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .filterbar__toggle {
     display: flex;
     align-items: center;
@@ -808,7 +808,7 @@ input.rdo:focus-visible {
    line, Add to Cart gets a full-width line of its own — in one
    row the three controls squeeze the primary button until its
    label clips ("D TO CA…"). Desktop keeps the single row. */
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .buyrow__wish {
     order: 2;
     flex: 1;
@@ -1145,7 +1145,7 @@ input.rdo:focus-visible {
     display: none;
   }
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .hero__h1 {
     font-size: clamp(38px, 11.4vw, 58px);
     letter-spacing: -0.03em;
@@ -1261,7 +1261,7 @@ input.rdo:focus-visible {
 a.tick__fact:hover {
   color: var(--sf-primary);
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .tick__row {
     grid-template-columns: 1fr;
   }
@@ -1312,12 +1312,12 @@ a.tick__fact:hover {
     flex: 1 1 0;
   }
 }
-@media (max-width: 1199px) {
+@media (max-width: 1023px) {
   .pgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .pgrid {
     display: flex;
     gap: 14px;
@@ -1354,7 +1354,7 @@ a.tick__fact:hover {
 .pgrid--3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-@media (max-width: 1199px) {
+@media (max-width: 1023px) {
   .pgrid--3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1688,7 +1688,7 @@ a.tick__fact:hover {
     margin-top: 12px;
   }
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .chain__step {
     grid-template-columns: 56px minmax(0, 1fr);
     column-gap: 14px;
@@ -1823,7 +1823,7 @@ a.tick__fact:hover {
 .tile:hover .tile__go .arr {
   transform: translateX(4px);
 }
-@media (min-width: 750px) {
+@media (min-width: 768px) {
   .bento > .tile:nth-child(4):last-child {
     grid-column: span 2;
   }
@@ -1838,7 +1838,7 @@ a.tick__fact:hover {
     min-height: 460px;
   }
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .bento {
     grid-template-columns: 1fr;
     margin-top: 36px;
@@ -1951,7 +1951,7 @@ a.tick__fact:hover {
   .ledg__act { grid-area: act; }
   .ledg__blk { grid-area: blk; margin-top: 6px; }
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .ledg__row {
     grid-template-columns: 1fr;
     grid-template-areas: "label" "val" "act" "blk";
@@ -2036,7 +2036,7 @@ a.tick__fact:hover {
     padding: 36px 28px;
   }
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .help__body {
     padding: 28px 20px 30px;
   }
@@ -2179,7 +2179,7 @@ a.tick__fact:hover {
   line-height: 1.6;
   color: var(--sf-muted);
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .fin {
     padding: 100px 0 96px;
   }
@@ -2496,7 +2496,7 @@ a.tick__fact:hover {
     position: static;
   }
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .find__opts {
     grid-template-columns: 1fr;
   }
@@ -2965,7 +2965,7 @@ a.tick__fact:hover {
    steps aside (the mobile menu carries the same switch), a wide
    logo image is capped, and the store name ellipsises instead of
    pushing the cart out of reach. */
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .hdr__bar-in {
     gap: 10px;
   }
@@ -3498,7 +3498,7 @@ a.tick__fact:hover {
     order: 3;
   }
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .ftr {
     padding: 56px 0 36px;
   }
@@ -3731,7 +3731,7 @@ a.tick__fact:hover {
 /* Wider variant for the account page's Edit Profile popup — at
    920px the details and address forms run three fields to a row
    (Ahsan, 2026-11-30: "popup edit details ko wide set karo, aik
-   line me teen fields"). The ≤749px sheet rule below still takes
+   line me teen fields"). The ≤767px sheet rule below still takes
    the card full-width on mobile. */
 .auth__card--wide {
   width: min(920px, 100%);
@@ -3794,7 +3794,7 @@ a.tick__fact:hover {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sf-primary) 45%, transparent);
   color: var(--sf-text);
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .auth-root {
     align-items: flex-end;
     padding: 0;
@@ -5917,7 +5917,7 @@ body {
 .mk-scope .csel__option--selected {
   color: var(--sf-primary-dark);
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .mk-catalog .filterbar__toggle {
     border-color: var(--mkt-line);
     border-radius: 16px;
@@ -6981,7 +6981,7 @@ body {
   border-color: var(--sf-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-primary) 20%, transparent);
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .auth-root .input {
     font-size: 16px;
   }
@@ -6998,7 +6998,7 @@ body {
 /* ── Auth popup skin ───────────────────────────────────────────
    Card, tabs and title in the marketplace language. The wide
    variant keeps its settled 920px (account Edit Profile popup);
-   the mobile bottom-sheet shape is preserved below 750px. */
+   the mobile bottom-sheet shape is preserved below 768px. */
 .auth__card {
   background: var(--mkt-card);
   border-color: var(--mkt-line);
@@ -7025,7 +7025,7 @@ body {
 .auth__tab:not([aria-selected="true"]):hover {
   color: var(--sf-primary-dark);
 }
-@media (max-width: 749px) {
+@media (max-width: 767px) {
   .auth__card {
     border-radius: 22px 22px 0 0;
   }
