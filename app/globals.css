@@ -7763,3 +7763,30 @@ body {
   .hdr__searchpop-results { margin-inline: auto; }
 }
 
+
+/* Category menu lives INSIDE the header (Ahsan, 2026-12-13):
+   opening it grows the header height and the categories sit
+   under the bar in normal flow — no separate floating popup,
+   so no page-scroll or positioning issues. The list scrolls
+   inside itself with a visible scrollbar. */
+.hdr__panel--inline {
+  position: static;
+  padding: 10px 16px 14px;
+}
+.hdr__panel--inline .hdr__panel-card {
+  max-height: min(62dvh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sf-primary) transparent;
+}
+.hdr__panel--inline .hdr__panel-card::-webkit-scrollbar {
+  width: 8px;
+}
+.hdr__panel--inline .hdr__panel-card::-webkit-scrollbar-thumb {
+  background: var(--sf-primary);
+  border-radius: 8px;
+}
+.hdr__panel--inline .hdr__panel-card::-webkit-scrollbar-track {
+  background: transparent;
+}

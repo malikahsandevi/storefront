@@ -1055,7 +1055,7 @@ export default function Header({
 
         {/* Mobile menu panel */}
         {panel === "menu" && (
-          <div className="hdr__panel">
+          <div className="hdr__panel hdr__panel--inline">
             <div className="hdr__panel-card">
               <nav className="hdr__mobile-links" aria-label="Menu">
                 {menuRows.map((row) =>
