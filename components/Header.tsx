@@ -1101,24 +1101,6 @@ export default function Header({
                     </Link>
                   ),
                 )}
-                {/* The visitor's own theme switch, reachable on
-                    mobile too — same behaviour as the header icon:
-                    flips this device only, the menu stays open so
-                    the change is visible at once. */}
-                <button
-                  type="button"
-                  className="hdr__mobile-theme"
-                  aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                  onClick={toggleMode}
-                >
-                  <span className="idx" aria-hidden>–</span>
-                  <span>{mode === "dark" ? "Light Mode" : "Dark Mode"}</span>
-                  {mode === "dark" ? (
-                    <IconSun className="h-4 w-4 text-primary" />
-                  ) : (
-                    <IconMoon className="h-4 w-4 text-primary" />
-                  )}
-                </button>
               </nav>
             </div>
           </div>
