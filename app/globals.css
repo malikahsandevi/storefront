@@ -500,7 +500,7 @@ a.panel:hover {
   border-radius: 14px;
   border: 1px solid var(--line-2);
   background: color-mix(in srgb, var(--sf-text) 4%, transparent);
-  padding: 12px 16px;
+  padding: 4px 6px;
   font-size: 15px;
   color: var(--sf-text);
   outline: none;
@@ -7969,7 +7969,7 @@ button.hdr__nav-link {
   height: 96px;
   width: 160px;
   max-width: 100%;
-  padding: 12px 16px;
+  padding: 4px 6px;
   object-fit: contain;
   background: #fff;
   border-radius: 12px;
