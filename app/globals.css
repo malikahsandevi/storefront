@@ -7966,9 +7966,10 @@ button.hdr__nav-link {
 }
 .mk-brand:hover::before { opacity: 1; }
 .mk-brand__logo {
-  height: 72px;
-  width: 120px;
-  padding: 10px 14px;
+  height: 96px;
+  width: 160px;
+  max-width: 100%;
+  padding: 12px 16px;
   object-fit: contain;
   background: #fff;
   border-radius: 12px;
