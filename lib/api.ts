@@ -38,6 +38,7 @@ export interface StoreConfig {
   /** Owner-set display-currency rates (Settings → General). */
   exchangeRates?: { code: string; rate: number }[];
   tagline: string;
+  footerText?: string;
   logo: string;
   favicon: string;
   currency: string;
@@ -330,6 +331,7 @@ export const FALLBACK_APPEARANCE: StoreAppearance = {
 export const FALLBACK_CONFIG: StoreConfig = {
   storeName: "",
   tagline: "",
+  footerText: "",
   logo: "",
   favicon: "",
   currency: "PKR",

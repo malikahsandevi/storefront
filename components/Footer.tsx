@@ -52,7 +52,7 @@ export default function Footer({
             </Link>
             {config.tagline && <p className="ftr__claim">{config.tagline}</p>}
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-2">
-              Quality products, honest prices and delivery you can track — shop with confidence.
+              {config.footerText || "Quality products, honest prices and delivery you can track — shop with confidence."}
             </p>
             <ul className="ftr__ticks">
               <li>
