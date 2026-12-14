@@ -7949,22 +7949,12 @@ button.hdr__nav-link {
   border-radius: 16px;
   transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
-.mk-brand::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--sf-primary), transparent);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
 .mk-brand:hover {
   border-color: color-mix(in srgb, var(--sf-primary) 60%, transparent);
   color: var(--sf-text);
   transform: translateY(-4px);
   box-shadow: 0 16px 32px -18px rgb(0 0 0 / 0.65);
 }
-.mk-brand:hover::before { opacity: 1; }
 .mk-brand__logo {
   height: 96px;
   width: 160px;
