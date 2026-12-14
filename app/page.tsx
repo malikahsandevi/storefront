@@ -157,6 +157,30 @@ export default async function HomePage() {
   const paymentNames = config.paymentMethods.map((m) => m.name).filter(Boolean);
   const catalogEmpty =
     featured.products.length === 0 && arrivalProducts.length === 0 && tiles.length === 0;
+  // Page Management (Settings): section visibility/order + promos.
+  const pm = config.pageManagement;
+  const DEFAULT_SECTIONS = ["hero", "categories", "deals", "arrivals", "bestsellers", "finder", "brands", "trust", "faq", "newsletter"];
+  const sectionOrder = (id: string) => {
+    const saved = pm.sections.find((entry) => entry.id === id);
+    return (saved ? saved.order : DEFAULT_SECTIONS.indexOf(id)) * 10;
+  };
+  const sectionOn = (id: string) =>
+    pm.sections.find((entry) => entry.id === id)?.enabled !== false;
+  const promosAt = (placement: string) => pm.promos.filter((promo) => promo.placement === placement);
+  const promoBlock = (placement: string, order: number) =>
+    promosAt(placement).map((promo) => (
+      <div key={promo.id} className="wrap" style={{ order }}>
+        <section className={`mk-promo mk-promo--${promo.template}`} aria-label={promo.title}>
+          <div>
+            <span className="mk-promo__title">{promo.title}</span>
+            {promo.subtitle && <span className="mk-promo__sub">{promo.subtitle}</span>}
+          </div>
+          {promo.ctaText && promo.ctaLink && (
+            <Link href={promo.ctaLink} className="mk-promo__cta">{promo.ctaText}</Link>
+          )}
+        </section>
+      </div>
+    ));
 
   // Structured data for the store itself (Phase C, PC5-08): the
   // product pages already carry Product JSON-LD; the home page now
@@ -188,19 +212,21 @@ export default async function HomePage() {
   };
 
   return (
-    <>
+    <div className="flex flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {promoBlock("home-top", sectionOrder("hero") - 5)}
       {/* ── Hero ─────────────────────────────────────────────── */}
-      <div className="wrap">
+      {sectionOn("hero") && (
+      <div className="wrap" style={{ order: sectionOrder("hero") }}>
         <section className="mk-hero" aria-label={`Welcome to ${name}`}>
           <div className="mk-hero__grid">
             <div>
               <p className="mk-hero__kick">{config.tagline || name}</p>
-              <h1 className="mk-hero__h1">Fresh stock, fair prices, delivered to your home</h1>
-              <p className="mk-hero__lead">{heroLead}</p>
+              <h1 className="mk-hero__h1">{pm.hero.title || "Fresh stock, fair prices, delivered to your home"}</h1>
+              <p className="mk-hero__lead">{pm.hero.subtitle || heroLead}</p>
               <div className="mk-hero__ctas">
-                <Link href="/shop" className="mk-hero__cta mk-hero__cta--solid">
-                  Shop now <IconArrow className="h-[18px] w-[18px]" />
+                <Link href={pm.hero.ctaLink || "/shop"} className="mk-hero__cta mk-hero__cta--solid">
+                  {pm.hero.ctaText || "Shop now"} <IconArrow className="h-[18px] w-[18px]" />
                 </Link>
                 <Link
                   href={tiles.length ? "#categories" : "/shop"}
@@ -249,10 +275,12 @@ export default async function HomePage() {
           </div>
         </section>
       </div>
+      )}
+      {promoBlock("below-hero", sectionOrder("hero") + 5)}
 
       {/* ── Categories ───────────────────────────────────────── */}
-      {tiles.length > 0 && (
-        <section id="categories" className="mk-sec scroll-mt-36" aria-labelledby="categories-heading">
+      {sectionOn("categories") && tiles.length > 0 && (
+        <section id="categories" style={{ order: sectionOrder("categories") }} className="mk-sec scroll-mt-36" aria-labelledby="categories-heading">
           <div className="wrap">
             <SectionHeading title="Shop by category" id="categories-heading" href="/shop" hrefLabel="See all categories" />
             <div className="mk-cats" data-reveal>
@@ -289,12 +317,12 @@ export default async function HomePage() {
       )}
 
       {/* ── Deals of the day ─────────────────────────────────── */}
-      {dealGrid.length > 0 && (
-        <section aria-label="Deals of the day">
+      {sectionOn("deals") && dealGrid.length > 0 && (
+        <section aria-label="Deals of the day" style={{ order: sectionOrder("deals") }}>
           <div className="wrap">
             <div className="mk-deal" data-reveal>
               <div>
-                <span className="mk-deal__title">Deals of the day</span>
+                <span className="mk-deal__title">{pm.dealsTitle || "Deals of the day"}</span>
                 <span className="mk-deal__sub">
                   {bestSaving
                     ? `Up to ${bestSaving.pct}% off ${bestSaving.product.category?.name || "selected products"}`
@@ -315,8 +343,8 @@ export default async function HomePage() {
       )}
 
       {/* ── New arrivals ─────────────────────────────────────── */}
-      {arrivalProducts.length > 0 && (
-        <section className="mk-sec" aria-labelledby="arrivals-heading">
+      {sectionOn("arrivals") && arrivalProducts.length > 0 && (
+        <section className="mk-sec" style={{ order: sectionOrder("arrivals") }} aria-labelledby="arrivals-heading">
           <div className="wrap">
             <SectionHeading title="New arrivals" id="arrivals-heading" href="/shop?sort=newest" />
             <div className="mk-grid">
@@ -329,8 +357,8 @@ export default async function HomePage() {
       )}
 
       {/* ── Best sellers (admin-flagged featured) ────────────── */}
-      {featured.products.length > 0 && (
-        <section className="mk-sec" aria-labelledby="bestsellers-heading">
+      {sectionOn("bestsellers") && featured.products.length > 0 && (
+        <section className="mk-sec" style={{ order: sectionOrder("bestsellers") }} aria-labelledby="bestsellers-heading">
           <div className="wrap">
             <SectionHeading title="Best sellers" id="bestsellers-heading" href="/shop" />
             <div className="mk-grid">
@@ -344,7 +372,7 @@ export default async function HomePage() {
 
       {/* ── Empty catalog ────────────────────────────────────── */}
       {catalogEmpty && (
-        <section className="mk-sec" aria-label="Catalog status">
+        <section className="mk-sec" style={{ order: 35 }} aria-label="Catalog status">
           <div className="wrap">
             <EmptyState
               icon={<IconBag />}
@@ -357,8 +385,8 @@ export default async function HomePage() {
       )}
 
       {/* ── Product finder ───────────────────────────────────── */}
-      {!catalogEmpty && (
-        <section className="mk-sec" aria-labelledby="finder-heading">
+      {sectionOn("finder") && !catalogEmpty && (
+        <section className="mk-sec" style={{ order: sectionOrder("finder") }} aria-labelledby="finder-heading">
           <div className="wrap find__grid">
             <div className="find__intro">
               <SectionHeading
@@ -387,8 +415,9 @@ export default async function HomePage() {
       )}
 
       {/* ── Brands ───────────────────────────────────────────── */}
-      {brands.length >= 2 && (
-        <section className="mk-sec" aria-labelledby="brands-heading">
+      {promoBlock("above-brands", sectionOrder("brands") - 5)}
+      {sectionOn("brands") && brands.length >= 2 && (
+        <section className="mk-sec" style={{ order: sectionOrder("brands") }} aria-labelledby="brands-heading">
           <div className="wrap">
             <SectionHeading title="Top Brands" id="brands-heading" />
             <div className="mk-brands" data-reveal>
@@ -411,7 +440,8 @@ export default async function HomePage() {
       )}
 
       {/* ── Trust row (the store's service facts, once) ──────── */}
-      <section className="mk-sec" aria-label="Why shop with us">
+      {sectionOn("trust") && (
+      <section className="mk-sec" style={{ order: sectionOrder("trust") }} aria-label="Why shop with us">
         <div className="wrap">
           <Card className="mk-trust" >
             {TRUST.map(({ Icon, color, title, text }) => (
@@ -428,23 +458,31 @@ export default async function HomePage() {
           </Card>
         </div>
       </section>
+      )}
 
       {/* ── FAQ ──────────────────────────────────────────────── */}
-      <section className="mk-sec" aria-labelledby="faq-heading">
+      {sectionOn("faq") && (
+      <section className="mk-sec" style={{ order: sectionOrder("faq") }} aria-labelledby="faq-heading">
         <div className="wrap">
           <SectionHeading title="Good to know" id="faq-heading" />
           <Faq items={faqItems(config)} />
         </div>
       </section>
+      )}
 
       {/* ── Newsletter ───────────────────────────────────────── */}
-      <div className="wrap">
+      {sectionOn("newsletter") && pm.newsletter.enabled && (
+      <div className="wrap" style={{ order: sectionOrder("newsletter") }}>
         <NewsletterBand
           storeName={name}
           contactEmail={config.contactEmail}
           whatsappUrl={whatsAppUrl(config.whatsapp)}
+          title={pm.newsletter.title}
+          text={pm.newsletter.text}
         />
       </div>
-    </>
+      )}
+      {promoBlock("above-footer", 1000)}
+    </div>
   );
 }

@@ -69,7 +69,29 @@ export interface StoreConfig {
    *  gateway is not configured. */
   stripePublishableKey: string;
   appearance: StoreAppearance;
+  /** Settings → Page Management: announcement, promos, home layout. */
+  pageManagement: PageManagement;
 }
+
+export interface PromoBanner {
+  id: string; template: string; title: string; subtitle: string;
+  ctaText: string; ctaLink: string; placement: string;
+}
+export interface PageManagement {
+  announcement: { enabled: boolean; mode: string; text: string; link: string; style: string };
+  promos: PromoBanner[];
+  sections: { id: string; enabled: boolean; order: number }[];
+  hero: { title: string; subtitle: string; ctaText: string; ctaLink: string };
+  newsletter: { enabled: boolean; title: string; text: string };
+  dealsTitle: string;
+}
+export const FALLBACK_PAGE_MANAGEMENT: PageManagement = {
+  announcement: { enabled: true, mode: "auto", text: "", link: "", style: "primary" },
+  promos: [], sections: [],
+  hero: { title: "", subtitle: "", ctaText: "", ctaLink: "" },
+  newsletter: { enabled: true, title: "", text: "" },
+  dealsTitle: "",
+};
 
 export interface ProductImage {
   url: string;
@@ -322,6 +344,7 @@ export const FALLBACK_CONFIG: StoreConfig = {
   stripePayAvailable: false,
   stripePublishableKey: "",
   appearance: FALLBACK_APPEARANCE,
+  pageManagement: FALLBACK_PAGE_MANAGEMENT,
 };
 
 /** The store's display name: the admin panel's value wins; the env
@@ -382,6 +405,7 @@ export async function fetchStoreConfig(): Promise<StoreConfig> {
       socials: { ...FALLBACK_CONFIG.socials, ...(config.socials || {}) },
       address: { ...FALLBACK_CONFIG.address, ...(config.address || {}) },
       appearance: config.appearance || FALLBACK_APPEARANCE,
+      pageManagement: config.pageManagement || FALLBACK_PAGE_MANAGEMENT,
     };
   } catch {
     return FALLBACK_CONFIG;

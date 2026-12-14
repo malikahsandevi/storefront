@@ -7969,3 +7969,27 @@ button.hdr__nav-link {
   transition: transform 0.25s ease;
 }
 .mk-brand:hover .mk-brand__logo { transform: scale(1.06); }
+
+/* ── Page Management: announcement styles + promo templates ── */
+.mk-announce--dark { background: #17171f; }
+.mk-announce--soft { background: color-mix(in srgb, var(--sf-primary) 16%, var(--sf-bg)); color: var(--sf-text); }
+.mk-announce a { color: inherit; text-decoration: none; }
+.mk-promo {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px; border-radius: 18px; padding: 22px 26px; margin: 18px 0 6px;
+}
+.mk-promo__title { display: block; font-family: var(--font-display); font-size: clamp(20px, 3vw, 28px); font-weight: 700; }
+.mk-promo__sub { display: block; margin-top: 4px; font-size: 14px; opacity: 0.85; }
+.mk-promo__cta {
+  flex: none; border-radius: 999px; padding: 11px 22px; font-weight: 700; font-size: 14px;
+  background: #fff; color: #111; text-decoration: none;
+}
+.mk-promo--gradient { background: linear-gradient(90deg, var(--sf-primary), var(--sf-secondary)); color: #fff; }
+.mk-promo--dark { background: #17171f; color: #fff; }
+.mk-promo--dark .mk-promo__cta { background: var(--sf-primary); color: #fff; }
+.mk-promo--soft { background: color-mix(in srgb, var(--sf-primary) 14%, var(--sf-bg)); color: var(--sf-text); }
+.mk-promo--soft .mk-promo__cta { background: var(--sf-primary); color: #fff; }
+.mk-promo--outline { background: transparent; color: var(--sf-text); border: 1.5px solid var(--sf-primary); }
+.mk-promo--outline .mk-promo__cta { background: var(--sf-primary); color: #fff; }
+.mk-promo--split { background: var(--mkt-card); color: var(--sf-text); border: 1px solid var(--mkt-line); }
+.mk-promo--split .mk-promo__cta { background: var(--sf-primary); color: #fff; }

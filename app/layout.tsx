@@ -90,15 +90,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     shipping?.methods.find((m) => m.freeAbove) ??
     null;
   const hasCod = config.paymentMethods.some((m) => /cash on delivery/i.test(m.name));
-  const announcement =
-    [
-      defaultMethod?.freeAbove
-        ? `Free delivery on orders over ${formatMoney(defaultMethod.freeAbove, config.currency)}`
-        : null,
-      hasCod ? "Cash on Delivery available" : null,
-    ]
-      .filter(Boolean)
-      .join(" · ") || null;
+  const pmAnnouncement = config.pageManagement.announcement;
+  const announcement = !pmAnnouncement.enabled
+    ? null
+    : pmAnnouncement.mode === "custom" && pmAnnouncement.text
+      ? pmAnnouncement.text
+      : [
+          defaultMethod?.freeAbove
+            ? `Free delivery on orders over ${formatMoney(defaultMethod.freeAbove, config.currency)}`
+            : null,
+          hasCod ? "Cash on Delivery available" : null,
+        ]
+          .filter(Boolean)
+          .join(" · ") || null;
   // Featured product for each main category that HAS subcategories —
   // the header's hover mega panel shows one real product of the
   // category (the catalog query for a parent category already
@@ -138,7 +142,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-ground font-sans text-cream">
         <ShopProvider>
           <CartUIProvider>
-            <Header storeName={name} logo={config.logo} tagline={config.tagline} categories={categories} featured={featured} currency={config.currency} exchangeRates={config.exchangeRates || []} contactEmail={config.contactEmail} phone={config.phone} defaultMode={themeMode(config.appearance)} announcement={announcement} />
+            <Header storeName={name} logo={config.logo} tagline={config.tagline} categories={categories} featured={featured} currency={config.currency} exchangeRates={config.exchangeRates || []} contactEmail={config.contactEmail} phone={config.phone} defaultMode={themeMode(config.appearance)} announcement={announcement} announcementLink={pmAnnouncement.mode === "custom" ? pmAnnouncement.link : ""} announcementStyle={pmAnnouncement.style} />
             <main className="w-full flex-1">{children}</main>
             <Footer config={config} categories={categories} />
             <BottomNav />

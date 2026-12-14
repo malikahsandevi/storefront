@@ -13,10 +13,14 @@ export default function NewsletterBand({
   storeName,
   contactEmail,
   whatsappUrl,
+  title,
+  text,
 }: {
   storeName: string;
   contactEmail: string;
   whatsappUrl: string | null;
+  title?: string;
+  text?: string;
 }) {
   const [email, setEmail] = useState("");
   const [note, setNote] = useState<string | null>(null);
@@ -54,8 +58,8 @@ export default function NewsletterBand({
   return (
     <div className="mk-news" data-reveal>
       <div>
-        <h3 className="mk-news__title">Get offers in your inbox</h3>
-        <p className="mk-news__text">One short email when prices drop. No spam.</p>
+        <h3 className="mk-news__title">{title || "Get offers in your inbox"}</h3>
+        <p className="mk-news__text">{text || "One short email when prices drop. No spam."}</p>
       </div>
       <form className="mk-news__form" onSubmit={join}>
         <label className="sr-only" htmlFor="mk-news-email">

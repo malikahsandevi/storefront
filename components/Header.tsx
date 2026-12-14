@@ -71,6 +71,8 @@ export default function Header({
   exchangeRates = [],
   defaultMode,
   announcement,
+  announcementLink,
+  announcementStyle,
 }: {
   storeName: string;
   logo: string;
@@ -90,6 +92,8 @@ export default function Header({
    *  composed by the layout from the store's settings); null
    *  hides the bar. */
   announcement?: string | null;
+  announcementLink?: string;
+  announcementStyle?: string;
 }) {
   const { cartCount, wishlist, user, openAuth, addToCart } = useShop();
   const { setOpen: setCartOpen } = useCartUI();
@@ -749,7 +753,11 @@ export default function Header({
 
   return (
     <>
-      {announcement && <div className="mk-announce">{announcement}</div>}
+      {announcement && (
+        <div className={`mk-announce mk-announce--${announcementStyle || "primary"}`}>
+          {announcementLink ? <a href={announcementLink}>{announcement}</a> : announcement}
+        </div>
+      )}
       <div className={`hdr${scrolled ? " is-scrolled" : ""}${panel === "menu" ? " hdr--menu-open" : ""}`}>
       {/* Main bar. The mega panel's hover region is the nav row
           plus the panel itself (handlers on both below) — leaving
