@@ -4428,6 +4428,7 @@ body {
   overflow: hidden;
   color: #f59e0b;
 }
+.uirating svg { flex: none; }
 
 .uiskel {
   position: relative;
