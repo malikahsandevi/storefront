@@ -7944,7 +7944,8 @@ button.hdr__nav-link {
   padding: 22px 10px 18px;
   text-decoration: none;
   overflow: hidden;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--sf-text) 6%, var(--mkt-card)), var(--mkt-card) 55%);
+  background: none;
+  border: 0;
   border-radius: 16px;
   transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
@@ -7965,9 +7966,9 @@ button.hdr__nav-link {
 }
 .mk-brand:hover::before { opacity: 1; }
 .mk-brand__logo {
-  height: 52px;
-  width: 76px;
-  padding: 7px 10px;
+  height: 72px;
+  width: 120px;
+  padding: 10px 14px;
   object-fit: contain;
   background: #fff;
   border-radius: 12px;
