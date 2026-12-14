@@ -397,7 +397,6 @@ export default async function HomePage() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={brand.logo} alt={brand.name} loading="lazy" className="mk-brand__logo" />
                   ) : null}
-                  <span>{brand.name}</span>
                 </Link>
               ))}
             </div>
