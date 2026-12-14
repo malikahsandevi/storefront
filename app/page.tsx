@@ -125,8 +125,14 @@ export default async function HomePage() {
     ? `/category/${bestSaving.product.category.slug}`
     : "/shop";
   // Top brands: ranked by how many live products each brand has.
+  const brandPages = await Promise.all(
+    Array.from({ length: Math.max(0, catalog.pages - 1) }, (_, i) =>
+      fetchProducts({ sort: "newest", limit: 100, page: i + 2 }),
+    ),
+  );
+  const allCatalogProducts = [...catalog.products, ...brandPages.flatMap((x) => x.products)];
   const brandCounts = new Map<string, { brand: NonNullable<(typeof catalog.products)[number]["brand"]>; count: number }>();
-  for (const p of catalog.products) {
+  for (const p of allCatalogProducts) {
     if (!p.brand) continue;
     const key = p.brand.slug || p.brand.name;
     const entry = brandCounts.get(key);
