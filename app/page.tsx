@@ -124,14 +124,19 @@ export default async function HomePage() {
   const dealHref = bestSaving?.product.category
     ? `/category/${bestSaving.product.category.slug}`
     : "/shop";
-  // Brands that actually appear in the live catalog.
-  const brands = [
-    ...new Map(
-      catalog.products
-        .filter((p) => p.brand)
-        .map((p) => [p.brand!.slug || p.brand!.name, p.brand!] as const),
-    ).values(),
-  ];
+  // Top brands: ranked by how many live products each brand has.
+  const brandCounts = new Map<string, { brand: NonNullable<(typeof catalog.products)[number]["brand"]>; count: number }>();
+  for (const p of catalog.products) {
+    if (!p.brand) continue;
+    const key = p.brand.slug || p.brand.name;
+    const entry = brandCounts.get(key);
+    if (entry) entry.count += 1;
+    else brandCounts.set(key, { brand: p.brand, count: 1 });
+  }
+  const brands = [...brandCounts.values()]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 12)
+    .map((x) => x.brand);
   // The hero lead names only categories that actually carry
   // products right now — never a hard-coded department the
   // catalog may not have.
@@ -379,7 +384,7 @@ export default async function HomePage() {
       {brands.length >= 2 && (
         <section className="mk-sec" aria-labelledby="brands-heading">
           <div className="wrap">
-            <SectionHeading title="Shop by brand" id="brands-heading" />
+            <SectionHeading title="Top Brands" id="brands-heading" />
             <div className="mk-brands" data-reveal>
               {brands.map((brand) => (
                 <Link
