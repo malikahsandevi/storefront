@@ -9,6 +9,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import { apiCall, formatMoney, type ShippingOptionSet, type StoreConfig } from "@/lib/api";
@@ -40,7 +41,7 @@ export function CartUIProvider({ children }: { children: ReactNode }) {
   const setOpen = useCallback((v: boolean) => {
     if (v) { setClosing(false); setOpenState(true); return; }
     setClosing(true);
-    setTimeout(() => { setOpenState(false); setClosing(false); }, 380);
+    setTimeout(() => { setOpenState(false); setClosing(false); }, 440);
   }, []);
   return <CartUIContext.Provider value={{ open, closing, setOpen }}>{children}</CartUIContext.Provider>;
 }
@@ -55,6 +56,16 @@ export default function CartDrawer() {
   // The dual button's expanded side (hover/focus intent); null =
   // the divider rests in the centre with both zones at half width.
   const [dualSide, setDualSide] = useState<"left" | "right" | null>(null);
+  // Lines mid-remove-animation: fade/slide out first, then the
+  // real removal lands so the list never jumps without warning.
+  const [removing, setRemoving] = useState<Set<string>>(new Set());
+  const removeWithAnim = (key: string, productId: string, variant?: string) => {
+    setRemoving((prev) => new Set(prev).add(key));
+    setTimeout(() => {
+      removeLine(productId, variant);
+      setRemoving((prev) => { const next = new Set(prev); next.delete(key); return next; });
+    }, 260);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -99,7 +110,7 @@ export default function CartDrawer() {
     <div className={`drawer-root${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true" aria-label="Cart">
       <button type="button" aria-label="Close cart" className="drawer__backdrop" onClick={() => setOpen(false)} />
       <aside className="drawer">
-        <div className="drawer__head">
+        <div className="drawer__head drawer__rise" style={{ "--i": 0 } as CSSProperties}>
           <h2 className="drawer__title">
             Your Cart{" "}
             <span className="text-base text-[var(--sf-muted)]">
@@ -112,7 +123,7 @@ export default function CartDrawer() {
         </div>
 
         {stockNotice && (
-          <div className="border-b border-warmline bg-amber-500/10 px-[22px] py-3">
+          <div className="drawer__rise border-b border-warmline bg-amber-500/10 px-[22px] py-3" style={{ "--i": 1 } as CSSProperties}>
             <p className="flex items-start justify-between gap-3 text-[13px] text-cream">
               <span>{stockNotice}</span>
               <button
@@ -128,7 +139,7 @@ export default function CartDrawer() {
         )}
 
         {freeShip && cart.length > 0 && (
-          <div className="border-b border-warmline px-[22px] py-4">
+          <div className="drawer__rise border-b border-warmline px-[22px] py-4" style={{ "--i": 1 } as CSSProperties}>
             <p className="text-[13px] text-muted">
               {freeShip.remaining > 0 ? (
                 <>
@@ -146,7 +157,7 @@ export default function CartDrawer() {
         )}
 
         {cart.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
+          <div className="drawer__rise flex flex-1 flex-col items-center justify-center px-8 text-center" style={{ "--i": 1 } as CSSProperties}>
             <p className="font-display text-xl font-semibold text-cream">Your cart is empty.</p>
             <p className="mt-2 text-sm text-muted">Add a product and it will show up here.</p>
             <Button href="/shop" size="sm" className="mt-6" onClick={() => setOpen(false)}>
@@ -156,8 +167,14 @@ export default function CartDrawer() {
         ) : (
           <>
             <ul className="drawer__items divide-y divide-warmline">
-              {cart.map((line) => (
-                <li key={`${line.productId}-${line.variant || ""}`} className="flex gap-3.5 py-4">
+              {cart.map((line, index) => {
+                const lineKey = `${line.productId}-${line.variant || ""}`;
+                return (
+                <li
+                  key={lineKey}
+                  className={`drawer__item flex gap-3.5 py-4${removing.has(lineKey) ? " is-removing" : ""}`}
+                  style={{ "--i": index + 1 } as CSSProperties}
+                >
                   <Link
                     href={`/product/${line.slug}`}
                     className="mk-dthumb h-20 w-20 shrink-0"
@@ -191,7 +208,7 @@ export default function CartDrawer() {
                         >
                           −
                         </button>
-                        <span className="min-w-6 text-sm">{line.quantity}</span>
+                        <span key={line.quantity} className="drawer__qty min-w-6 text-sm">{line.quantity}</span>
                         <button
                           type="button"
                           aria-label="Increase quantity"
@@ -206,19 +223,20 @@ export default function CartDrawer() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => removeLine(line.productId, line.variant)}
+                      onClick={() => removeWithAnim(lineKey, line.productId, line.variant)}
                       className="mk-removelink mt-1 self-start"
                     >
                       Remove
                     </button>
                   </div>
                 </li>
-              ))}
+                );
+              })}
             </ul>
-            <div className="drawer__foot">
+            <div className="drawer__foot drawer__rise" style={{ "--i": 2 } as CSSProperties}>
               <div className="flex items-baseline justify-between">
                 <span className="font-display text-lg text-cream">Subtotal</span>
-                <span className="font-display text-xl font-semibold text-cream">
+                <span key={cartSubtotal} className="drawer__subtotal font-display text-xl font-semibold text-cream">
                   {formatMoney(cartSubtotal, currency)}
                 </span>
               </div>

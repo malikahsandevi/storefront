@@ -3826,18 +3826,19 @@ a.tick__fact:hover {
   position: fixed;
   inset: 0;
   z-index: 120;
+  overflow: hidden;
 }
 .drawer__backdrop {
   position: absolute;
   inset: 0;
   background: rgb(0 0 0 / 0.6);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  animation: fadein 0.3s ease;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: drawer-backdrop-in 0.45s ease both;
 }
-@keyframes fadein {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes drawer-backdrop-in {
+  from { opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+  to { opacity: 1; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 }
 .drawer {
   position: absolute;
@@ -3850,21 +3851,94 @@ a.tick__fact:hover {
   background: var(--sf-bg-2);
   border-left: 1px solid var(--sf-line);
   box-shadow: -40px 0 90px -30px rgb(0 0 0 / 0.8);
-  animation: drawer-in 0.45s var(--ease);
+  will-change: transform;
+  /* Spring-like settle: rushes in, overshoots a touch past its
+     resting edge, then eases back — alive, not mechanical. */
+  animation: drawer-in 0.58s cubic-bezier(0.22, 1.28, 0.36, 1) both;
 }
 @keyframes drawer-in {
-  from { transform: translateX(60px); opacity: 0.4; }
-  to { transform: none; opacity: 1; }
+  0% { transform: translateX(104%); }
+  62% { transform: translateX(-10px); }
+  82% { transform: translateX(4px); }
+  100% { transform: translateX(0); }
 }
-.drawer-root.is-closing .drawer { animation: drawer-out 0.38s var(--ease) forwards; }
-.drawer-root.is-closing .drawer__backdrop { animation: fadeout 0.38s ease forwards; }
+/* Content cascades in behind the panel: header first, then each
+   cart line in turn (--i), footer last. */
+.drawer__rise,
+.drawer__item {
+  animation: drawer-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(0.14s + var(--i, 0) * 0.055s);
+}
+@keyframes drawer-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.drawer__item {
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+.drawer__item.is-removing {
+  opacity: 0;
+  transform: translateX(36px) scale(0.98);
+  pointer-events: none;
+}
+.drawer__item .mk-dthumb { transition: transform 0.3s var(--ease); }
+.drawer__item:hover .mk-dthumb { transform: scale(1.04) rotate(-1deg); }
+.drawer__qty {
+  display: inline-block;
+  text-align: center;
+  animation: drawer-pop 0.28s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+.drawer__subtotal {
+  display: inline-block;
+  animation: drawer-pop 0.32s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+@keyframes drawer-pop {
+  0% { transform: scale(0.72); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.drawer .stepper button { transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease; }
+.drawer .stepper button:active { transform: scale(0.82); }
+.drawer .mk-progress span { transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+/* Close: content exhales first, panel glides out, backdrop clears. */
+.drawer-root.is-closing .drawer { animation: drawer-out 0.42s cubic-bezier(0.55, 0, 0.85, 0.4) forwards; }
+.drawer-root.is-closing .drawer__backdrop { animation: drawer-backdrop-out 0.42s ease forwards; }
+.drawer-root.is-closing .drawer__rise,
+.drawer-root.is-closing .drawer__item {
+  animation: drawer-sink 0.22s ease forwards;
+  animation-delay: 0s;
+}
 @keyframes drawer-out {
-  from { transform: none; opacity: 1; }
-  to { transform: translateX(80px); opacity: 0; }
+  from { transform: translateX(0); }
+  to { transform: translateX(104%); }
 }
-@keyframes fadeout {
-  from { opacity: 1; }
-  to { opacity: 0; }
+@keyframes drawer-backdrop-out {
+  from { opacity: 1; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  to { opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+}
+@keyframes drawer-sink {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer__backdrop,
+  .drawer__rise,
+  .drawer__item,
+  .drawer__qty,
+  .drawer__subtotal,
+  .drawer-root.is-closing .drawer,
+  .drawer-root.is-closing .drawer__backdrop,
+  .drawer-root.is-closing .drawer__rise,
+  .drawer-root.is-closing .drawer__item {
+    animation: none;
+  }
+  .drawer__item,
+  .drawer__item .mk-dthumb,
+  .drawer .stepper button,
+  .drawer .mk-progress span {
+    transition: none;
+  }
 }
 .drawer__head {
   display: flex;
