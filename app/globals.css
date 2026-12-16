@@ -6031,12 +6031,40 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 34px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 38px;
 }
-.mk-pager .uibtn:hover {
-  transform: none;
+.mk-pager__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid var(--mkt-line);
+  background: var(--mkt-card);
+  color: var(--sf-muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
+a.mk-pager__btn:hover {
+  border-color: var(--sf-primary);
+  color: var(--sf-text);
+  transform: translateY(-2px);
+}
+.mk-pager__btn.is-current {
+  background: var(--sf-primary);
+  border-color: var(--sf-primary);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px var(--sf-primary);
+}
+.mk-pager__arrow { font-size: 16px; }
+.mk-pager__btn.is-off { opacity: 0.35; pointer-events: none; }
+.mk-pager__gap { padding: 0 2px; color: var(--sf-muted-2); font-weight: 700; }
 
 /* ═══════════════════════════════════════════════════════════════
    PHASE B — GROUP 2: PRODUCT PAGE (Marketplace)

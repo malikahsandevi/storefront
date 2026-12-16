@@ -204,18 +204,31 @@ export default function CatalogBrowser({
 
       {pages > 1 && (
         <nav className="mk-pager" aria-label="Pagination">
-          {page > 1 && (
-            <Button href={pageHref(basePath, filters, page - 1)} variant="ghost" size="sm">
-              ← Previous
-            </Button>
+          {page > 1 ? (
+            <a className="mk-pager__btn mk-pager__arrow" href={pageHref(basePath, filters, page - 1)} aria-label="Previous page">←</a>
+          ) : (
+            <span className="mk-pager__btn mk-pager__arrow is-off" aria-hidden>←</span>
           )}
-          <span className="uibtn uibtn--primary uibtn--sm" aria-current="page">
-            Page {page} of {pages}
-          </span>
-          {page < pages && (
-            <Button href={pageHref(basePath, filters, page + 1)} variant="ghost" size="sm">
-              Next →
-            </Button>
+          {Array.from({ length: pages }, (_, i) => i + 1)
+            .filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1)
+            .reduce<(number | "…")[]>((acc, n, i, arr) => {
+              if (i > 0 && n - (arr[i - 1] as number) > 1) acc.push("…");
+              acc.push(n);
+              return acc;
+            }, [])
+            .map((n, i) =>
+              n === "…" ? (
+                <span key={`gap-${i}`} className="mk-pager__gap" aria-hidden>…</span>
+              ) : n === page ? (
+                <span key={n} className="mk-pager__btn is-current" aria-current="page">{n}</span>
+              ) : (
+                <a key={n} className="mk-pager__btn" href={pageHref(basePath, filters, n)}>{n}</a>
+              ),
+            )}
+          {page < pages ? (
+            <a className="mk-pager__btn mk-pager__arrow" href={pageHref(basePath, filters, page + 1)} aria-label="Next page">→</a>
+          ) : (
+            <span className="mk-pager__btn mk-pager__arrow is-off" aria-hidden>→</span>
           )}
         </nav>
       )}
