@@ -127,22 +127,10 @@ export function DualAddButton({ product, className = "" }: { product: CatalogPro
         </button>
       )}
       <span className="dualbtn__divider" aria-hidden />
-      {hasVariants || out ? (
-        <Link href={`/product/${product.slug}`} className="dualbtn__zone dualbtn__zone--right" {...zone("right")} onClick={(e) => touchGate("right")(e)}>
-          <IconBox className="dualbtn__icon" />
-          <span className="dualbtn__label">View</span>
-        </Link>
-      ) : (
-        <button
-          type="button"
-          className="dualbtn__zone dualbtn__zone--right"
-          {...zone("right")}
-          onClick={(e) => { if (touchGate("right")(e)) return; addToCart(product, 1); router.push("/checkout"); }}
-        >
-          <IconBox className="dualbtn__icon" />
-          <span className="dualbtn__label">Buy Now</span>
-        </button>
-      )}
+      <Link href={`/product/${product.slug}`} className="dualbtn__zone dualbtn__zone--right" {...zone("right")} onClick={(e) => touchGate("right")(e)}>
+        <IconBox className="dualbtn__icon" />
+        <span className="dualbtn__label">{side === "right" ? "View Product" : "View"}</span>
+      </Link>
     </div>
   );
 }
