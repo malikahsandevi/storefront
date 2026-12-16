@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { discountPercent, type CatalogProduct } from "@/lib/api";
 import { useShop } from "@/lib/store";
 import { useCartUI } from "./CartDrawer";
 import Badge from "./ui/Badge";
 import Price from "./ui/Price";
 import Rating from "./ui/Rating";
-import { IconCheck, IconHeart } from "./icons";
+import { IconArrow, IconBox, IconCheck, IconHeart } from "./icons";
 
 /**
  * Product media, Phase B (Marketplace): the shot sits in a
@@ -157,7 +158,8 @@ export function ProductGallery({ product }: { product: CatalogProduct }) {
  * (real average + count), the Price primitive at large size,
  * the store's own delivery note, the stock line, variant pills
  * (selected = solid primary), the pill quantity stepper, the
- * full-width Marketplace Add to Cart that pops the cart drawer,
+ * dual Add to Cart / Buy Now button (Add pops the cart drawer,
+ * Buy goes straight to checkout),
  * and the wishlist pill beside it. All variant/stock/cart logic
  * is the previous build's, unchanged.
  */
@@ -175,6 +177,8 @@ export function BuyPanel({
 }) {
   const { addToCart, toggleWishlist, isWishlisted } = useShop();
   const { setOpen } = useCartUI();
+  const router = useRouter();
+  const [dualSide, setDualSide] = useState<"left" | "right" | null>(null);
   const [qty, setQty] = useState(1);
   const [variant, setVariant] = useState<Record<string, string>>({});
   const [added, setAdded] = useState(false);
@@ -290,38 +294,63 @@ export function BuyPanel({
             +
           </button>
         </div>
-        <button
-          type="button"
-          disabled={addDisabled}
-          onClick={() => {
-            if (!matched && hasVariants) return;
-            addToCart(
-              matched
-                ? { ...product, price: matched.price, stock: matched.stock }
-                : product,
-              qty,
-              variantLabel,
-            );
-            setAdded(true);
-            setTimeout(() => {
-              setAdded(false);
-              setOpen(true);
-            }, 350);
-          }}
-          className={`madd buyrow__add flex-1${addDisabled ? " madd--off" : ""}`}
+        <div
+          className={`dualbtn dualbtn--buy buyrow__add flex-1${dualSide ? ` dualbtn--${dualSide}` : ""}${addDisabled ? " is-off" : ""}`}
         >
-          {out ? (
-            "Out of Stock"
-          ) : needsSelection ? (
-            "Select Options"
-          ) : added ? (
-            <>
-              Added <IconCheck />
-            </>
-          ) : (
-            "Add to Cart"
-          )}
-        </button>
+          <button
+            type="button"
+            disabled={addDisabled}
+            className="dualbtn__zone dualbtn__zone--left"
+            onMouseEnter={() => setDualSide("left")}
+            onMouseLeave={() => setDualSide(null)}
+            onFocus={() => setDualSide("left")}
+            onBlur={() => setDualSide(null)}
+            onClick={() => {
+              if (!matched && hasVariants) return;
+              addToCart(
+                matched
+                  ? { ...product, price: matched.price, stock: matched.stock }
+                  : product,
+                qty,
+                variantLabel,
+              );
+              setAdded(true);
+              setTimeout(() => {
+                setAdded(false);
+                setOpen(true);
+              }, 350);
+            }}
+          >
+            <span className="dualbtn__label">
+              {out ? "Out of Stock" : needsSelection ? "Select Options" : added ? "Added" : "Add to Cart"}
+            </span>
+            {added ? <IconCheck className="dualbtn__icon" /> : <IconArrow className="dualbtn__icon" />}
+          </button>
+          <span className="dualbtn__divider" aria-hidden />
+          <button
+            type="button"
+            disabled={addDisabled}
+            className="dualbtn__zone dualbtn__zone--right"
+            onMouseEnter={() => setDualSide("right")}
+            onMouseLeave={() => setDualSide(null)}
+            onFocus={() => setDualSide("right")}
+            onBlur={() => setDualSide(null)}
+            onClick={() => {
+              if (!matched && hasVariants) return;
+              addToCart(
+                matched
+                  ? { ...product, price: matched.price, stock: matched.stock }
+                  : product,
+                qty,
+                variantLabel,
+              );
+              router.push("/checkout");
+            }}
+          >
+            <IconBox className="dualbtn__icon" />
+            <span className="dualbtn__label">Buy Now</span>
+          </button>
+        </div>
         <button
           type="button"
           onClick={() => toggleWishlist(product)}

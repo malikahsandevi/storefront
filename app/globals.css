@@ -3994,6 +3994,31 @@ a.tick__fact:hover {
     0 18px 50px -10px var(--sf-glow);
 }
 .dualbtn--card { min-height: 46px; border-radius: 12px; }
+/* Product-page buy row (Ahsan, 2026-12-16): same dual shell,
+   sized to the buy row — 48px tall, 14px radius like the
+   stepper/wishlist beside it, normal-case labels. */
+.dualbtn--buy { min-height: 48px; border-radius: 14px; min-width: 250px; }
+.dualbtn--buy .dualbtn__zone {
+  font-family: var(--font-body);
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 0 14px;
+  cursor: pointer;
+}
+.dualbtn--buy.is-off {
+  background: color-mix(in srgb, var(--sf-text) 10%, transparent);
+  box-shadow: none;
+}
+.dualbtn--buy.is-off .dualbtn__zone {
+  color: var(--sf-muted-2);
+  cursor: not-allowed;
+}
+.dualbtn--buy.is-off .dualbtn__zone:hover { background: transparent; }
+.dualbtn--buy.is-off .dualbtn__divider { background: color-mix(in srgb, var(--sf-text) 18%, transparent); }
+@media (max-width: 767px) {
+  .dualbtn--buy { min-width: 0; }
+}
 .dualbtn__zone {
   display: flex;
   align-items: center;
