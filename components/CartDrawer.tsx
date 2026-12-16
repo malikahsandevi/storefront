@@ -26,20 +26,27 @@ import Button from "./ui/Button";
  * through the existing wiring; the /cart page remains the full
  * version. A small UI context carries only the open/closed flag.
  */
-const CartUIContext = createContext<{ open: boolean; setOpen: (v: boolean) => void }>({
+const CartUIContext = createContext<{ open: boolean; closing: boolean; setOpen: (v: boolean) => void }>({
   open: false,
+  closing: false,
   setOpen: () => {},
 });
 
 export const useCartUI = () => useContext(CartUIContext);
 
 export function CartUIProvider({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  return <CartUIContext.Provider value={{ open, setOpen }}>{children}</CartUIContext.Provider>;
+  const [open, setOpenState] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const setOpen = useCallback((v: boolean) => {
+    if (v) { setClosing(false); setOpenState(true); return; }
+    setClosing(true);
+    setTimeout(() => { setOpenState(false); setClosing(false); }, 380);
+  }, []);
+  return <CartUIContext.Provider value={{ open, closing, setOpen }}>{children}</CartUIContext.Provider>;
 }
 
 export default function CartDrawer() {
-  const { open, setOpen } = useCartUI();
+  const { open, closing, setOpen } = useCartUI();
   const router = useRouter();
   const { cart, updateQty, removeLine, cartSubtotal, cartCount, stockNotice, dismissStockNotice } = useShop();
   const [currency, setCurrency] = useState("PKR");
@@ -89,7 +96,7 @@ export default function CartDrawer() {
   if (!open) return null;
 
   return (
-    <div className="drawer-root" role="dialog" aria-modal="true" aria-label="Cart">
+    <div className={`drawer-root${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true" aria-label="Cart">
       <button type="button" aria-label="Close cart" className="drawer__backdrop" onClick={() => setOpen(false)} />
       <aside className="drawer">
         <div className="drawer__head">

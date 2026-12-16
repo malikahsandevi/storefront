@@ -3856,6 +3856,16 @@ a.tick__fact:hover {
   from { transform: translateX(60px); opacity: 0.4; }
   to { transform: none; opacity: 1; }
 }
+.drawer-root.is-closing .drawer { animation: drawer-out 0.38s var(--ease) forwards; }
+.drawer-root.is-closing .drawer__backdrop { animation: fadeout 0.38s ease forwards; }
+@keyframes drawer-out {
+  from { transform: none; opacity: 1; }
+  to { transform: translateX(80px); opacity: 0; }
+}
+@keyframes fadeout {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
 .drawer__head {
   display: flex;
   align-items: center;
