@@ -8130,3 +8130,152 @@ button.hdr__nav-link {
 .mk-promo--outline .mk-promo__cta { background: var(--sf-primary); color: #fff; }
 .mk-promo--split { background: var(--mkt-card); color: var(--sf-text); border: 1px solid var(--mkt-line); }
 .mk-promo--split .mk-promo__cta { background: var(--sf-primary); color: #fff; }
+
+/* ── Shop filter bar (redesigned 2026-12-17) ───────────────────
+   One clean bar: prominent search, category, compact price
+   range, sort — icons inside, no stacked labels, no Apply
+   button (changes auto-apply). Category chips below scroll
+   sideways in one row, name only. */
+.shopfilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: var(--mkt-card);
+  border: 1px solid var(--mkt-line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+.shopfilters__search {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.shopfilters__icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--sf-muted-2);
+  pointer-events: none;
+  z-index: 1;
+}
+.shopfilters__input {
+  width: 100%;
+  height: 48px;
+  padding: 0 40px 0 42px;
+  border-radius: 13px;
+  border: 1px solid var(--mkt-line);
+  background: var(--sf-bg);
+  color: var(--sf-text);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.shopfilters__input:focus {
+  border-color: var(--sf-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-primary) 20%, transparent);
+}
+.shopfilters__clearfield {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: var(--sf-muted);
+  cursor: pointer;
+}
+.shopfilters__clearfield svg { width: 16px; height: 16px; }
+.shopfilters__group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  border-radius: 13px;
+  border: 1px solid var(--mkt-line);
+  background: var(--sf-bg);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.shopfilters__group:focus-within {
+  border-color: var(--sf-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-primary) 20%, transparent);
+}
+.shopfilters__cat { flex: 0 1 210px; }
+.shopfilters__sort { flex: 0 1 200px; }
+.shopfilters__group .csel { flex: 1; min-width: 0; }
+.shopfilters__group .csel__trigger {
+  height: 46px;
+  width: 100%;
+  padding: 0 34px 0 40px;
+  border: 0;
+  background: transparent;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sf-text);
+  box-shadow: none;
+}
+.shopfilters__price {
+  flex: 0 1 auto;
+  gap: 2px;
+  padding: 0 8px 0 14px;
+}
+.shopfilters__pricelabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sf-muted);
+  margin-right: 6px;
+}
+.shopfilters__priceinput {
+  width: 62px;
+  height: 46px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--sf-text);
+  font-size: 14px;
+  text-align: center;
+  outline: none;
+}
+.shopfilters__dash { color: var(--sf-muted-2); }
+.shopfilters__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 13px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sf-muted);
+  text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.shopfilters__clear svg { width: 15px; height: 15px; }
+.shopfilters__clear:hover {
+  color: var(--sf-primary-dark);
+  background: color-mix(in srgb, var(--sf-primary) 10%, transparent);
+}
+@media (max-width: 767px) {
+  .shopfilters { padding: 8px; gap: 8px; }
+  .shopfilters__search { flex-basis: 100%; }
+  .shopfilters__cat, .shopfilters__sort { flex: 1 1 calc(50% - 4px); }
+  .shopfilters__price { flex: 1 1 auto; }
+  .shopfilters__priceinput { flex: 1; width: auto; min-width: 0; }
+}
+/* Category chips: one sideways-scrolling row, name only. */
+.mk-chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+.mk-chips::-webkit-scrollbar { display: none; }
+.mk-chips .uichip { flex: none; white-space: nowrap; }

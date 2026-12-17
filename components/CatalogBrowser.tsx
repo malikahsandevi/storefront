@@ -1,11 +1,11 @@
 import Link from "next/link";
-import CustomSelect from "./CustomSelect";
 import FilterBar from "./FilterBar";
+import ShopFilterForm from "./ShopFilterForm";
 import ProductCard from "./ProductCard";
 import Button from "./ui/Button";
 import Chip from "./ui/Chip";
 import EmptyState from "./ui/EmptyState";
-import { IconBox, IconSearch } from "./icons";
+import { IconBox } from "./icons";
 import type { CatalogCategory, CatalogProduct } from "@/lib/api";
 
 export interface CatalogFilters {
@@ -17,15 +17,6 @@ export interface CatalogFilters {
   sort?: string;
   page?: number;
 }
-
-const SORTS: { value: string; label: string }[] = [
-  { value: "newest", label: "Newest first" },
-  { value: "featured", label: "Featured" },
-  { value: "price-asc", label: "Price: low to high" },
-  { value: "price-desc", label: "Price: high to low" },
-  { value: "rating", label: "Highest rated" },
-  { value: "name", label: "Name A–Z" },
-];
 
 function pageHref(basePath: string, filters: CatalogFilters, page: number): string {
   const params = new URLSearchParams();
@@ -90,61 +81,13 @@ export default function CatalogBrowser({
   return (
     <div className="mk-catalog mk-scope">
       <FilterBar activeCount={activeCount}>
-      <form
-        method="get"
-        action={basePath}
-        className="mk-filters grid gap-4 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_0.7fr_0.7fr_1fr_auto] xl:items-end"
-      >
-        <div>
-          <label htmlFor="f-q" className="flabel">Search</label>
-          <div className="mk-fsearch">
-            <IconSearch className="mk-fsearch__icon" />
-            {filters.brand ? <input type="hidden" name="brand" value={filters.brand} /> : null}
-            <input id="f-q" name="q" type="search" defaultValue={filters.q || ""} placeholder="Product name…" className="input mk-fsearch__input" />
-          </div>
-        </div>
-        {!lockedCategory && (
-          <div>
-            <label htmlFor="f-cat" className="flabel">Category</label>
-            <CustomSelect
-              id="f-cat"
-              name="category"
-              defaultValue={filters.category || ""}
-              ariaLabel="Category"
-              options={[
-                { value: "", label: "All categories" },
-                ...topCategories.map((category) => ({ value: category.slug, label: category.name })),
-              ]}
-            />
-          </div>
-        )}
-        <div>
-          <label htmlFor="f-min" className="flabel">Min price</label>
-          <input id="f-min" name="min" type="number" min="0" step="0.01" defaultValue={filters.min || ""} placeholder="0" className="input" />
-        </div>
-        <div>
-          <label htmlFor="f-max" className="flabel">Max price</label>
-          <input id="f-max" name="max" type="number" min="0" step="0.01" defaultValue={filters.max || ""} placeholder="0" className="input" />
-        </div>
-        <div>
-          <label htmlFor="f-sort" className="flabel">Sort by</label>
-          <CustomSelect
-            id="f-sort"
-            name="sort"
-            defaultValue={filters.sort || "newest"}
-            ariaLabel="Sort by"
-            options={SORTS}
-          />
-        </div>
-        <div className="mk-filters__actions flex items-center gap-3">
-          <Button type="submit" size="sm">
-            Apply Filters
-          </Button>
-          <Link href={basePath} className="mk-clearlink">
-            Clear all filters
-          </Link>
-        </div>
-      </form>
+      <ShopFilterForm
+        basePath={basePath}
+        filters={filters}
+        categories={topCategories}
+        lockedCategory={lockedCategory}
+        activeCount={activeCount}
+      />
       </FilterBar>
 
       {!lockedCategory && topCategories.length > 0 && (
@@ -156,7 +99,7 @@ export default function CatalogBrowser({
               href={`/category/${category.slug}`}
               selected={filters.category === category.slug}
             >
-              {category.name} · {category.productsCount}
+              {category.name}
             </Chip>
           ))}
         </nav>
@@ -170,7 +113,7 @@ export default function CatalogBrowser({
           </Chip>
           {subcategories.map((sub) => (
             <Chip key={sub._id} href={`/category/${sub.slug}`}>
-              {sub.name} · {sub.productsCount}
+              {sub.name}
             </Chip>
           ))}
         </nav>

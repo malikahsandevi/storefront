@@ -5,7 +5,7 @@
 // stay custom below — Lucide ships no brand logos.
 
 import {
-  ArrowRight, Banknote, Camera, Check, ChevronDown, ChevronRight,
+  ArrowRight, ArrowUpDown, Banknote, Camera, Check, ChevronDown, ChevronRight,
   Clock, Eye, EyeOff, Headset, Heart, House, LayoutGrid, Lock,
   Mail, MapPin, MessageCircle, Moon, Package, Phone, RefreshCcw,
   Search, ShieldCheck, ShoppingBag, Sun, Truck, User, X,
@@ -45,6 +45,7 @@ export const IconCamera = wrap(Camera);
 export const IconLock = wrap(Lock);
 export const IconHome = wrap(House);
 export const IconGrid = wrap(LayoutGrid);
+export const IconSort = wrap(ArrowUpDown);
 export const IconCash = wrap(Banknote);
 export const IconReturns = wrap(RefreshCcw);
 export const IconSupport = wrap(Headset);
